@@ -25,7 +25,7 @@ jobs:
         run: nuget restore src/CapaDatos/ProgramaConcentracion.sln -NonInteractive
 
       - name: Compilar solución Release
-        run: msbuild src/CapaDatos/ProgramaConcentracion.sln /restore /t:Rebuild /p:Configuration=Release /p:Platform="Any CPU" /verbosity:minimal
+        run: msbuild src/CapaDatos/ProgramaConcentracion.sln /restore /t:Rebuild /p:Configuration=Release /p:Platform="Any CPU" /p:CrearPaqueteRelease=true /verbosity:minimal
 
       - name: Verificar que el instalador versionado coincide con Release
         shell: pwsh

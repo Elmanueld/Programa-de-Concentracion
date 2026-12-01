@@ -42,8 +42,11 @@ jobs:
           $assemblyVersionLine = '[assembly: AssemblyVersion("' + $versionText + '")]'
           $fileVersionLine = '[assembly: AssemblyFileVersion("' + $versionText + '")]'
           $informationalLine = '[assembly: AssemblyInformationalVersion("' + $versionText + '")]'
-          $source = [regex]::Replace($source, '(?m)^\[assembly: AssemblyVersion\("[^"]+"\)\]$', $assemblyVersionLine)
-          $source = [regex]::Replace($source, '(?m)^\[assembly: AssemblyFileVersion\("[^"]+"\)\]$', $fileVersionLine)
+          $source = [regex]::Replace($source, '(?m)^\[assembly: AssemblyVersion\("[^"]+"\)\]\r?$', $assemblyVersionLine)
+          $source = [regex]::Replace($source, '(?m)^\[assembly: AssemblyFileVersion\("[^"]+"\)\]\r?$', $fileVersionLine)
+          if (-not $source.Contains($assemblyVersionLine) -or -not $source.Contains($fileVersionLine)) {
+            throw "Could not stamp assembly version $versionText into AssemblyInfo.cs."
+          }
           $source = [regex]::Replace($source, '(?m)^\[assembly: AssemblyInformationalVersion\("[^"]+"\)\]\r?\n?', '')
           $source = $source.TrimEnd() + "`r`n" + $informationalLine + "`r`n"
           Set-Content -LiteralPath $path -Value $source -NoNewline -Encoding UTF8

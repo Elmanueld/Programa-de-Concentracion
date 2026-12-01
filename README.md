@@ -73,3 +73,5 @@ La integración con SQL/SMTP remoto debe hacerse en un entorno de prueba aislado
 ## Publicación
 
 La compilación del Backend y el push a GitHub no publican automáticamente en MonsterASP. La publicación requiere ejecutar el perfil de Web Deploy de forma manual y configurar las variables del sitio. No publiques el perfil local `.pubxml.user`.
+
+La arquitectura permanente de canales de actualización DEV y STABLE está documentada en [`docs/ARQUITECTURA_ACTUALIZACIONES.md`](docs/ARQUITECTURA_ACTUALIZACIONES.md) y debe revisarse antes de cambiar el actualizador o la distribución.

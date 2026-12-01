@@ -2,6 +2,19 @@ SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO
 
+-- Limpia el esquema de la primera versión de esta migración, que guardaba
+-- el nombre y el hash temporalmente junto al código.
+IF EXISTS (SELECT 1 FROM sys.check_constraints
+           WHERE name = 'CK_CodigosVerificacion_DatosRestauracion'
+             AND parent_object_id = OBJECT_ID('dbo.CodigosVerificacion'))
+    ALTER TABLE dbo.CodigosVerificacion DROP CONSTRAINT CK_CodigosVerificacion_DatosRestauracion;
+GO
+IF COL_LENGTH('dbo.CodigosVerificacion', 'NombreRestauracion') IS NOT NULL
+    ALTER TABLE dbo.CodigosVerificacion DROP COLUMN NombreRestauracion;
+GO
+IF COL_LENGTH('dbo.CodigosVerificacion', 'ContrasenaHashRestauracion') IS NOT NULL
+    ALTER TABLE dbo.CodigosVerificacion DROP COLUMN ContrasenaHashRestauracion;
+GO
 IF COL_LENGTH('dbo.CodigosVerificacion', 'EsRestauracion') IS NULL
     ALTER TABLE dbo.CodigosVerificacion ADD EsRestauracion BIT NOT NULL
         CONSTRAINT DF_CodigosVerificacion_EsRestauracion DEFAULT 0;

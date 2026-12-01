@@ -32,6 +32,7 @@ namespace CapaPresentacion
             public bool EventosRegistrados;
             public bool AutoEllipsisOriginal;
             public EventHandler Recalcular;
+            public EventHandler TextoActualizado;
         }
 
         static Tipografia()
@@ -89,9 +90,11 @@ namespace CapaPresentacion
         {
             if (estado.EventosRegistrados) return;
             estado.Recalcular = (s, e) => AjustarFuente(control, estado);
+            estado.TextoActualizado = (s, e) => AjustarFuente(control, estado);
             // Los controles AutoSize cambian sus dimensiones al cambiar su
             // contenido; eso no debe alterar su fuente por una acción del usuario.
             if (!control.AutoSize) control.Resize += estado.Recalcular;
+            control.TextChanged += estado.TextoActualizado;
             estado.EventosRegistrados = true;
         }
 
@@ -113,6 +116,7 @@ namespace CapaPresentacion
             estado.Aplicando = true;
             try
             {
+                AmpliarEtiquetaSiCabe(control, deseada);
                 bool cabe = CabeTexto(control, deseada);
                 Font aplicada = deseada;
                 if (!cabe)
@@ -156,12 +160,15 @@ namespace CapaPresentacion
 
             int ancho = control.ClientSize.Width - control.Padding.Horizontal - 8;
             int alto = control.ClientSize.Height - control.Padding.Vertical - 4;
-            if (control.Name == "lblBienvenida" && control.Parent != null)
+            if (control.Name == "lblBienvenida" && control.AutoSize &&
+                control.Parent is FlowLayoutPanel)
             {
-                ancho = control.Parent.ClientSize.Width - 20;
+                ancho = control.Parent.ClientSize.Width - control.Margin.Horizontal - 8;
                 foreach (Control hermano in control.Parent.Controls)
-                    if (hermano != control) ancho -= hermano.Width + hermano.Margin.Horizontal;
-                alto = control.Parent.ClientSize.Height - control.Margin.Vertical;
+                    if (hermano != control && hermano.Visible &&
+                        hermano.Top < control.Bottom && hermano.Bottom > control.Top)
+                        ancho -= hermano.Width + hermano.Margin.Horizontal;
+                alto = control.Parent.ClientSize.Height - control.Margin.Vertical - 4;
             }
             if (control is ListBox) alto = ((ListBox)control).ItemHeight - 2;
             if (control is DataGridView)
@@ -188,6 +195,40 @@ namespace CapaPresentacion
                 : TextRenderer.MeasureText(texto, fuente,
                     new Size(ancho, Int32.MaxValue / 4), banderas);
             return medido.Width <= ancho && medido.Height <= alto;
+        }
+
+        private static void AmpliarEtiquetaSiCabe(Control control, Font fuente)
+        {
+            if (!(control is Label) && !(control is AntdUI.Label)) return;
+            if (control.AutoSize || control.Parent == null || control.IsDisposed) return;
+
+            string texto = ObtenerTextoMedible(control);
+            if (String.IsNullOrWhiteSpace(texto) || EsUnaLinea(control, texto)) return;
+            int ancho = control.ClientSize.Width - control.Padding.Horizontal - 8;
+            if (ancho <= 0) return;
+
+            const TextFormatFlags banderas = TextFormatFlags.WordBreak |
+                TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix;
+            Size medido = TextRenderer.MeasureText(texto, fuente,
+                new Size(ancho, Int32.MaxValue / 4), banderas);
+            int requerido = medido.Height + control.Padding.Vertical + 8;
+            if (requerido <= control.Height) return;
+
+            Control padre = control.Parent;
+            int disponible = padre.ClientSize.Height - control.Top - padre.Padding.Bottom -
+                control.Margin.Bottom;
+            foreach (Control hermano in padre.Controls)
+            {
+                if (hermano == control || !hermano.Visible || hermano.Top < control.Bottom ||
+                    hermano.Left >= control.Right || hermano.Right <= control.Left) continue;
+                disponible = Math.Min(disponible,
+                    hermano.Top - control.Top - control.Margin.Bottom - hermano.Margin.Top);
+            }
+            if (control.MaximumSize.Height > 0)
+                disponible = Math.Min(disponible, control.MaximumSize.Height);
+
+            if (disponible > control.Height && requerido <= disponible)
+                control.Height = requerido;
         }
 
         private static string ObtenerTextoMedible(Control control)

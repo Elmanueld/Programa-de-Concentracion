@@ -186,7 +186,7 @@ namespace CapaPresentacion
             // lblBienvenida
             // 
             this.lblBienvenida.BackColor = System.Drawing.Color.Transparent;
-            this.lblBienvenida.Font = new System.Drawing.Font("Inter", 20F, System.Drawing.FontStyle.Bold);
+            this.lblBienvenida.Font = new System.Drawing.Font("Inter", 24F, System.Drawing.FontStyle.Bold);
             this.lblBienvenida.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(45)))), ((int)(((byte)(63)))));
             this.lblBienvenida.Location = new System.Drawing.Point(36, 24);
             this.lblBienvenida.Name = "lblBienvenida";
@@ -221,7 +221,7 @@ namespace CapaPresentacion
             this.pnlPaginaVerificacion.Controls.Add(this.estadoVerificacion);
             this.pnlPaginaVerificacion.Location = new System.Drawing.Point(28, 158);
             this.pnlPaginaVerificacion.Name = "pnlPaginaVerificacion";
-            this.pnlPaginaVerificacion.Size = new System.Drawing.Size(534, 460);
+            this.pnlPaginaVerificacion.Size = new System.Drawing.Size(534, 480);
             this.pnlPaginaVerificacion.TabIndex = 4;
             this.pnlPaginaVerificacion.Visible = false;
             // 
@@ -336,7 +336,7 @@ namespace CapaPresentacion
             this.estadoVerificacion.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(107)))), ((int)(((byte)(117)))), ((int)(((byte)(137)))));
             this.estadoVerificacion.Location = new System.Drawing.Point(36, 396);
             this.estadoVerificacion.Name = "estadoVerificacion";
-            this.estadoVerificacion.Size = new System.Drawing.Size(480, 58);
+            this.estadoVerificacion.Size = new System.Drawing.Size(480, 78);
             this.estadoVerificacion.TabIndex = 7;
             this.estadoVerificacion.Text = "Escribe el correo de tu cuenta para solicitar un código.";
             this.estadoVerificacion.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;

@@ -113,17 +113,19 @@ namespace CapaPresentacion
                 var actualizar = new Button
                 {
                     DialogResult = DialogResult.Yes,
-                    Location = new Point(230, 135),
+                    Location = new Point(210, 135),
                     Size = new Size(135, 34),
                     Text = "Actualizar ahora",
+                    TextAlign = ContentAlignment.MiddleCenter,
                     UseVisualStyleBackColor = true
                 };
                 var despues = new Button
                 {
                     DialogResult = DialogResult.No,
-                    Location = new Point(374, 135),
-                    Size = new Size(74, 34),
+                    Location = new Point(352, 135),
+                    Size = new Size(96, 34),
                     Text = "Después",
+                    TextAlign = ContentAlignment.MiddleCenter,
                     UseVisualStyleBackColor = true
                 };
                 dialogo.Controls.Add(texto);

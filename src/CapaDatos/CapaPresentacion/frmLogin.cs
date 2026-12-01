@@ -307,7 +307,7 @@ namespace CapaPresentacion
             timerRegistroPendiente.Stop();
             avisoRegistroPendienteMostrado = false;
             estadoVerificacion.Text = verificacion.RestauracionCuentaPendiente
-                ? "Este correo pertenece a una cuenta eliminada. Te enviamos un código para recuperarla. Al confirmarlo, se aplicarán el nombre y la contraseña que ingresaste."
+                ? "Cuenta eliminada. Te enviamos un código para recuperarla. Al confirmarlo, se usarán el nombre y la contraseña nuevos."
                 : "Si la cuenta existe y está pendiente, recibirá un código. Revisa también el correo no deseado.";
         }
 
@@ -380,7 +380,7 @@ namespace CapaPresentacion
                 codigoVerificacion.Clear();
                 clave.Clear();
                 estadoVerificacion.Text = restaurandoCuenta
-                    ? "Cuenta recuperada. Ya puedes iniciar sesión con el nombre y la contraseña que ingresaste al registrarte."
+                    ? "Cuenta recuperada. Ya puedes iniciar sesión con el nombre y la contraseña nuevos."
                     : "Correo verificado.";
                 ActualizarVista(tabAcceso, true);
                 MessageBox.Show(this,

@@ -49,7 +49,17 @@ jobs:
           Set-Content -LiteralPath $path -Value $source -NoNewline -Encoding UTF8
 
       - name: Build Release installer
-        run: msbuild src/CapaDatos/ProgramaConcentracion.sln /t:Build /p:Configuration=Release /p:CrearPaqueteRelease=true /restore /m /verbosity:minimal
+        run: msbuild src/CapaDatos/ProgramaConcentracion.sln /t:Rebuild /p:Configuration=Release /p:CrearPaqueteRelease=true /restore /m /verbosity:minimal
+
+      - name: Verify executable version
+        shell: pwsh
+        run: |
+          $expected = $env:GITHUB_REF_NAME -replace '^v', ''
+          if (($expected.Split('.')).Count -eq 3) { $expected += '.0' }
+          $actual = (Get-Item 'src/CapaDatos/CapaPresentacion/bin/Release/ProgramaConcentracion.exe').VersionInfo.FileVersion
+          if ($actual -ne $expected) {
+            throw "Executable version $actual does not match release tag $expected."
+          }
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2

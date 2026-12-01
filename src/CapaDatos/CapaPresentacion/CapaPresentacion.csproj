@@ -312,6 +312,6 @@
     <Copy SourceFiles="..\CapaDatos\bin\$(Configuration)\x86\SQLite.Interop.dll"
           DestinationFolder="$(TargetDir)x86" SkipUnchangedFiles="true" />
     <Exec Command="powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\Installer\CrearInstalador.ps1&quot;"
-          Condition=" '$(Configuration)' == 'Release' " />
+          Condition=" '$(Configuration)' == 'Release' and '$(CrearPaqueteRelease)' == 'true' " />
   </Target>
 </Project>

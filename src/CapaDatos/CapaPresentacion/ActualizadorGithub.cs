@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
@@ -175,7 +176,7 @@ namespace CapaPresentacion
                 if (versionActual == null || version.CompareTo(versionActual) <= 0) return null;
 
                 object assetsObjeto;
-                var assets = release.TryGetValue("assets", out assetsObjeto) ? assetsObjeto as object[] : null;
+                var assets = release.TryGetValue("assets", out assetsObjeto) ? assetsObjeto as IEnumerable : null;
                 if (assets == null) return null;
                 foreach (object assetObjeto in assets)
                 {

@@ -25,7 +25,7 @@ public sealed class AccountRegistrationService(IAccountRegistrationRepository re
         return idUsuario ?? throw new AccountRegistrationConflictException();
     }
 
-    private static bool IsValidPasswordHash(string value)
+    internal static bool IsValidPasswordHash(string value)
     {
         if (string.IsNullOrWhiteSpace(value)) return false;
         var parts = value.Split('$');

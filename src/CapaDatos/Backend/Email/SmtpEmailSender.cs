@@ -16,6 +16,15 @@ public sealed class SmtpEmailSender(IOptions<SmtpOptions> options) : IEmailSende
             cancellationToken);
     }
 
+    public async Task SendRestorationCodeAsync(string recipient, string code, CancellationToken cancellationToken)
+    {
+        await SendCodeAsync(
+            recipient,
+            "Recupera tu cuenta - Programa de Concentración",
+            $"Se solicitó recuperar una cuenta eliminada. Tu código es {code}. Vence en 10 minutos y solo se puede usar una vez. Al confirmarlo, se aplicarán el nombre y la contraseña que ingresaste al registrarte. Si no solicitaste esta recuperación, ignora este mensaje.",
+            cancellationToken);
+    }
+
     public async Task SendPasswordRecoveryCodeAsync(string recipient, string code, CancellationToken cancellationToken)
     {
         await SendCodeAsync(

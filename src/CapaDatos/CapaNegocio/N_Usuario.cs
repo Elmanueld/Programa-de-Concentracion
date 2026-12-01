@@ -320,6 +320,27 @@ namespace CapaNegocio
             RegistrosPendientes.Eliminar(idUsuarioLocal);
         }
 
+        internal bool SolicitarRestauracionRemota(string correo)
+        {
+            RegistroPendiente pendiente = RegistrosPendientes.BuscarPorCorreo((correo ?? "").Trim());
+            if (pendiente == null) return false;
+            ClienteApiVerificacion.SolicitarCodigoRestauracion(
+                pendiente.Nombre, pendiente.Correo, DesprotegerHash(pendiente.HashProtegido));
+            return true;
+        }
+
+        internal int ConfirmarRestauracionRemota(string correo, string codigo)
+        {
+            RegistroPendiente pendiente = RegistrosPendientes.BuscarPorCorreo((correo ?? "").Trim());
+            if (pendiente == null)
+                throw new InvalidOperationException("Los datos locales de la restauración ya no están disponibles.");
+            int idUsuarioRemoto = ClienteApiVerificacion.ConfirmarRestauracion(
+                pendiente.Nombre, pendiente.Correo, codigo, DesprotegerHash(pendiente.HashProtegido));
+            RegistrosPendientes.AsociarUsuarioRemoto(pendiente.IdUsuarioLocal, idUsuarioRemoto);
+            RegistrosPendientes.Eliminar(pendiente.IdUsuarioLocal);
+            return idUsuarioRemoto;
+        }
+
         private static string ProtegerHash(string hash)
         {
             byte[] contenido = Encoding.UTF8.GetBytes(hash);

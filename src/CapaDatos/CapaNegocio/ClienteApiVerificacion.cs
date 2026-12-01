@@ -47,6 +47,17 @@ namespace CapaNegocio
                 AsegurarStatus(respuesta, HttpStatusCode.Accepted);
         }
 
+        public static void SolicitarCodigoRestauracion(string nombre, string correo, string hashContrasena)
+        {
+            using (HttpResponseMessage respuesta = Post("api/accounts/restore/send", new
+            {
+                name = nombre,
+                email = correo,
+                passwordHash = hashContrasena
+            }))
+                AsegurarStatus(respuesta, HttpStatusCode.Accepted);
+        }
+
         public static void ConfirmarCodigo(string correo, string codigo)
         {
             using (HttpResponseMessage respuesta = Post("api/email-verification/confirm", new
@@ -55,6 +66,30 @@ namespace CapaNegocio
                 code = codigo
             }))
                 AsegurarStatus(respuesta, HttpStatusCode.NoContent);
+        }
+
+        public static int ConfirmarRestauracion(
+            string nombre, string correo, string codigo, string hashContrasena)
+        {
+            using (HttpResponseMessage respuesta = Post("api/accounts/restore/confirm", new
+            {
+                name = nombre,
+                email = correo,
+                code = codigo,
+                passwordHash = hashContrasena
+            }))
+            {
+                AsegurarExito(respuesta);
+                var resultado = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(
+                    respuesta.Content.ReadAsStringAsync().GetAwaiter().GetResult());
+                object id;
+                if (resultado == null || !resultado.TryGetValue("idUsuario", out id))
+                    throw new InvalidOperationException("La API no devolvió el identificador de la cuenta recuperada.");
+                int idUsuario = Convert.ToInt32(id);
+                if (idUsuario <= 0)
+                    throw new InvalidOperationException("La API devolvió un identificador de cuenta no válido.");
+                return idUsuario;
+            }
         }
 
         public static void SolicitarCodigoRecuperacion(string correo)

@@ -193,6 +193,13 @@ internal sealed class RemitenteCorreoFalso : IEmailSender
         return Task.CompletedTask;
     }
 
+    public Task SendRestorationCodeAsync(string recipient, string code, CancellationToken cancellationToken)
+    {
+        EmailVerificacion = recipient;
+        CodigoVerificacion = code;
+        return Task.CompletedTask;
+    }
+
     public Task SendPasswordRecoveryCodeAsync(string recipient, string code, CancellationToken cancellationToken)
     {
         EmailRecuperacion = recipient;
@@ -217,7 +224,22 @@ internal sealed class RepositorioVerificacionFalso : IVerificationRepository
         return Task.FromResult(true);
     }
 
+    public Task<bool> PrepareRestorationAsync(
+        string email, string salt, string codeHash, CancellationToken cancellationToken)
+    {
+        Email = email;
+        Salt = salt;
+        Hash = codeHash;
+        return Task.FromResult(true);
+    }
+
     public Task<string?> GetSaltAsync(string email, CancellationToken cancellationToken)
+    {
+        ConsultasSal++;
+        return Task.FromResult(Salt);
+    }
+
+    public Task<string?> GetRestorationSaltAsync(string email, CancellationToken cancellationToken)
     {
         ConsultasSal++;
         return Task.FromResult(Salt);
@@ -227,6 +249,13 @@ internal sealed class RepositorioVerificacionFalso : IVerificationRepository
     {
         HashConfirmado = codeHash;
         return Task.FromResult(Hash == codeHash);
+    }
+
+    public Task<int?> ConfirmRestorationAsync(
+        string email, string codeHash, string name, string passwordHash, CancellationToken cancellationToken)
+    {
+        HashConfirmado = codeHash;
+        return Task.FromResult<int?>(Hash == codeHash ? 42 : null);
     }
 }
 

@@ -1,6 +1,7 @@
 using System;
 using System.Net.Http;
 using System.Threading.Tasks;
+using System.Net;
 using CapaDatos;
 
 namespace CapaNegocio
@@ -8,6 +9,7 @@ namespace CapaNegocio
     public class N_VerificacionCorreo
     {
         private readonly N_Usuario usuarios = new N_Usuario();
+        public bool RestauracionCuentaPendiente { get; private set; }
 
         public bool EstaConfigurado()
         {
@@ -21,6 +23,7 @@ namespace CapaNegocio
 
             try
             {
+                RestauracionCuentaPendiente = false;
                 correo = (correo ?? "").Trim();
                 N_Usuario.ValidarCorreo(correo);
                 hayRegistroLocal = usuarios.HayRegistroPendiente(correo);
@@ -29,6 +32,26 @@ namespace CapaNegocio
                 if (idRegistroLocal.HasValue)
                     usuarios.CompletarRegistroRemoto(idRegistroLocal.Value);
                 return null;
+            }
+            catch (ApiVerificacionException ex) when (hayRegistroLocal && ex.StatusCode == HttpStatusCode.Conflict)
+            {
+                RestauracionCuentaPendiente = true;
+                try
+                {
+                    if (usuarios.SolicitarRestauracionRemota(correo)) return null;
+                    RestauracionCuentaPendiente = false;
+                    return ex;
+                }
+                catch (ApiVerificacionException errorRestauracion)
+                {
+                    if (errorRestauracion.StatusCode == HttpStatusCode.Conflict)
+                        RestauracionCuentaPendiente = false;
+                    return errorRestauracion;
+                }
+                catch (Exception errorRestauracion)
+                {
+                    return errorRestauracion;
+                }
             }
             catch (HttpRequestException ex)
             {
@@ -65,7 +88,15 @@ namespace CapaNegocio
                     if (digito < '0' || digito > '9')
                         return new ArgumentException("El código debe contener solo números.");
 
-                ClienteApiVerificacion.ConfirmarCodigo(correo, codigo);
+                if (RestauracionCuentaPendiente)
+                {
+                    usuarios.ConfirmarRestauracionRemota(correo, codigo);
+                    RestauracionCuentaPendiente = false;
+                }
+                else
+                {
+                    ClienteApiVerificacion.ConfirmarCodigo(correo, codigo);
+                }
                 return null;
             }
             catch (Exception ex)

@@ -336,7 +336,7 @@ namespace CapaPresentacion
             this.estadoVerificacion.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(107)))), ((int)(((byte)(117)))), ((int)(((byte)(137)))));
             this.estadoVerificacion.Location = new System.Drawing.Point(36, 396);
             this.estadoVerificacion.Name = "estadoVerificacion";
-            this.estadoVerificacion.Size = new System.Drawing.Size(480, 40);
+            this.estadoVerificacion.Size = new System.Drawing.Size(480, 58);
             this.estadoVerificacion.TabIndex = 7;
             this.estadoVerificacion.Text = "Escribe el correo de tu cuenta para solicitar un código.";
             this.estadoVerificacion.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;

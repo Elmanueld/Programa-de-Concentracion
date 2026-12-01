@@ -75,6 +75,10 @@ namespace CapaDatos
                 SQLiteLocal.Ejecutar(@"INSERT OR IGNORE INTO UsuariosLocales
                     (IdUsuario,Correo,Nombre,SyncUpdatedUtc,SyncDeleted) VALUES(?,?,?,?,0)",
                     idUsuarioRemoto, registros[0].Correo, registros[0].Nombre, ahora);
+                SQLiteLocal.Ejecutar(@"UPDATE UsuariosLocales
+                    SET Correo=?,Nombre=?,SyncUpdatedUtc=?,SyncDeleted=0
+                    WHERE IdUsuario=? AND Correo=?",
+                    registros[0].Correo, registros[0].Nombre, ahora, idUsuarioRemoto, registros[0].Correo);
                 SQLiteLocal.Ejecutar(@"UPDATE RegistrosPendientes SET IdUsuarioRemoto=?
                     WHERE IdUsuarioLocal=?", idUsuarioRemoto, idUsuarioLocal);
             });

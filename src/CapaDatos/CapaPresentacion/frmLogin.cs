@@ -290,6 +290,8 @@ namespace CapaPresentacion
                 else timerRegistroPendiente.Stop();
                 estadoVerificacion.Text = reintentable
                     ? "Tu cuenta quedó guardada en este equipo. Se intentará completar el registro cuando vuelva la conexión."
+                    : verificacion.RestauracionCuentaPendiente
+                        ? "No se pudo enviar el código de recuperación. Inténtalo de nuevo en un momento."
                     : "No se pudo completar el envío. Revisa el mensaje para corregirlo o inténtalo de nuevo.";
                 if (!reintentable || !avisoRegistroPendienteMostrado)
                 {
@@ -304,7 +306,9 @@ namespace CapaPresentacion
             }
             timerRegistroPendiente.Stop();
             avisoRegistroPendienteMostrado = false;
-            estadoVerificacion.Text = "Si la cuenta existe y está pendiente, recibirá un código. Revise también el correo no deseado.";
+            estadoVerificacion.Text = verificacion.RestauracionCuentaPendiente
+                ? "Este correo pertenece a una cuenta eliminada. Te enviamos un código para recuperarla. Al confirmarlo, se aplicarán el nombre y la contraseña que ingresaste."
+                : "Si la cuenta existe y está pendiente, recibirá un código. Revisa también el correo no deseado.";
         }
 
         private async void TimerRegistroPendiente_Tick(object sender, EventArgs e)
@@ -361,6 +365,7 @@ namespace CapaPresentacion
             {
                 string emailVerificacion = correoVerificacion.Text;
                 string codigo = codigoVerificacion.Text;
+                bool restaurandoCuenta = verificacion.RestauracionCuentaPendiente;
                 Exception errorConfirmacion = null;
                 if (!await OperacionUI.EjecutarAsync(this,
                     () => Task.Run(() => errorConfirmacion = verificacion.ConfirmarCodigo(emailVerificacion, codigo))))
@@ -374,9 +379,15 @@ namespace CapaPresentacion
                 correo.Text = emailVerificacion.Trim();
                 codigoVerificacion.Clear();
                 clave.Clear();
-                estadoVerificacion.Text = "Correo verificado.";
+                estadoVerificacion.Text = restaurandoCuenta
+                    ? "Cuenta recuperada. Ya puedes iniciar sesión con el nombre y la contraseña que ingresaste al registrarte."
+                    : "Correo verificado.";
                 ActualizarVista(tabAcceso, true);
-                MessageBox.Show(this, "Correo verificado. Ya puede iniciar sesión.", "Verificación");
+                MessageBox.Show(this,
+                    restaurandoCuenta
+                        ? "Cuenta recuperada. Ya puede iniciar sesión con la contraseña que ingresó al registrarse."
+                        : "Correo verificado. Ya puede iniciar sesión.",
+                    restaurandoCuenta ? "Cuenta recuperada" : "Verificación");
                 clave.Focus();
             }, "No se pudo verificar el correo");
         }
@@ -423,7 +434,7 @@ namespace CapaPresentacion
             {
                 AcceptButton = btnConfirmarCodigo;
                 lblBienvenida.Text = "Confirma tu correo";
-                lblDescripcion.Text = "Escribe el código de verificación que recibiste por correo.";
+                lblDescripcion.Text = "Te enviamos un código para confirmar tu correo.";
             }
         }
 

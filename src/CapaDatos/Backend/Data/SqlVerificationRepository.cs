@@ -14,6 +14,11 @@ public sealed class SqlVerificationRepository(VerificationDbContext db) : IVerif
         ExecuteBooleanAsync("dbo.sp_PrepararVerificacionCorreo", cancellationToken,
             ("@Correo", email, 254), ("@Sal", salt, 24), ("@CodigoHash", codeHash, 64));
 
+    public Task<bool> PrepareRestorationAsync(
+        string email, string salt, string codeHash, CancellationToken cancellationToken) =>
+        ExecuteBooleanAsync("dbo.sp_PrepararRestauracionCuenta", cancellationToken,
+            ("@Correo", email, 254), ("@Sal", salt, 24), ("@CodigoHash", codeHash, 64));
+
     public async Task<string?> GetSaltAsync(string email, CancellationToken cancellationToken)
     {
         await using var command = await CreateCommandAsync("dbo.sp_ConsultarSalVerificacion", cancellationToken);
@@ -22,9 +27,29 @@ public sealed class SqlVerificationRepository(VerificationDbContext db) : IVerif
         return value is null or DBNull ? null : Convert.ToString(value);
     }
 
+    public async Task<string?> GetRestorationSaltAsync(string email, CancellationToken cancellationToken)
+    {
+        await using var command = await CreateCommandAsync("dbo.sp_ConsultarSalRestauracionCuenta", cancellationToken);
+        command.Parameters.Add(new SqlParameter("@Correo", SqlDbType.VarChar, 254) { Value = email });
+        var value = await command.ExecuteScalarAsync(cancellationToken);
+        return value is null or DBNull ? null : Convert.ToString(value);
+    }
+
     public Task<bool> ConfirmAsync(string email, string codeHash, CancellationToken cancellationToken) =>
         ExecuteBooleanAsync("dbo.sp_ConfirmarVerificacionCorreo", cancellationToken,
             ("@Correo", email, 254), ("@CodigoHash", codeHash, 64));
+
+    public async Task<int?> ConfirmRestorationAsync(
+        string email, string codeHash, string name, string passwordHash, CancellationToken cancellationToken)
+    {
+        await using var command = await CreateCommandAsync("dbo.sp_ConfirmarRestauracionCuenta", cancellationToken);
+        command.Parameters.Add(new SqlParameter("@Correo", SqlDbType.VarChar, 254) { Value = email });
+        command.Parameters.Add(new SqlParameter("@CodigoHash", SqlDbType.Char, 64) { Value = codeHash });
+        command.Parameters.Add(new SqlParameter("@Nombre", SqlDbType.VarChar, 50) { Value = name });
+        command.Parameters.Add(new SqlParameter("@ContrasenaHash", SqlDbType.VarChar, 255) { Value = passwordHash });
+        var result = await command.ExecuteScalarAsync(cancellationToken);
+        return result is null or DBNull ? null : Convert.ToInt32(result);
+    }
 
     private async Task<bool> ExecuteBooleanAsync(
         string procedure,

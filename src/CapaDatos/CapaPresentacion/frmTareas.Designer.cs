@@ -73,8 +73,8 @@ namespace CapaPresentacion
             this.btnCerrar = new AntdUI.Button();
             this.lblPanelTop = new System.Windows.Forms.Label();
             this.pnlTop = new System.Windows.Forms.Panel();
-            this.btnCancelar = new AntdUI.Button();
             this.btnTopMinimizar = new AntdUI.Button();
+            this.btnCancelar = new AntdUI.Button();
             this.pnlLayoutLista.SuspendLayout();
             this.pnlTargetaTiempoDescanso.SuspendLayout();
             this.pnlTargetaDescansos.SuspendLayout();
@@ -186,11 +186,11 @@ namespace CapaPresentacion
             // 
             // flLista
             // 
-            this.flLista.AutoScroll = false;
             this.flLista.BackColor = System.Drawing.Color.Transparent;
             this.flLista.Font = new System.Drawing.Font("Inter", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.flLista.Location = new System.Drawing.Point(12, 12);
             this.flLista.Name = "flLista";
+            this.flLista.PaginacionHabilitada = true;
             this.flLista.Size = new System.Drawing.Size(684, 288);
             this.flLista.TabIndex = 47;
             // 
@@ -624,7 +624,7 @@ namespace CapaPresentacion
             this.btnCerrar.BackActive = System.Drawing.Color.Transparent;
             this.btnCerrar.BackColor = System.Drawing.Color.Transparent;
             this.btnCerrar.BackHover = System.Drawing.Color.Transparent;
-            this.btnCerrar.DefaultBack = System.Drawing.Color.Transparent;
+            this.btnCerrar.DefaultBack = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(156)))), ((int)(((byte)(195)))));
             this.btnCerrar.Font = new System.Drawing.Font("Inter", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnCerrar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.btnCerrar.Icon = ((System.Drawing.Image)(resources.GetObject("btnCerrar.Icon")));
@@ -660,6 +660,21 @@ namespace CapaPresentacion
             this.pnlTop.Size = new System.Drawing.Size(1284, 60);
             this.pnlTop.TabIndex = 74;
             // 
+            // btnTopMinimizar
+            // 
+            this.btnTopMinimizar.BackActive = System.Drawing.Color.Transparent;
+            this.btnTopMinimizar.BackColor = System.Drawing.Color.Transparent;
+            this.btnTopMinimizar.BackHover = System.Drawing.Color.Transparent;
+            this.btnTopMinimizar.DefaultBack = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(156)))), ((int)(((byte)(195)))));
+            this.btnTopMinimizar.Font = new System.Drawing.Font("Inter", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnTopMinimizar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.btnTopMinimizar.Icon = ((System.Drawing.Image)(resources.GetObject("btnTopMinimizar.Icon")));
+            this.btnTopMinimizar.IconRatio = 1.2F;
+            this.btnTopMinimizar.Location = new System.Drawing.Point(1152, 0);
+            this.btnTopMinimizar.Name = "btnTopMinimizar";
+            this.btnTopMinimizar.Size = new System.Drawing.Size(60, 60);
+            this.btnTopMinimizar.TabIndex = 80;
+            // 
             // btnCancelar
             // 
             this.btnCancelar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(119)))), ((int)(((byte)(255)))));
@@ -674,24 +689,8 @@ namespace CapaPresentacion
             this.btnCancelar.TabIndex = 85;
             this.btnCancelar.Text = "Cancelar";
             // 
-            // btnTopMinimizar
-            // 
-            this.btnTopMinimizar.BackActive = System.Drawing.Color.Transparent;
-            this.btnTopMinimizar.BackColor = System.Drawing.Color.Transparent;
-            this.btnTopMinimizar.BackHover = System.Drawing.Color.Transparent;
-            this.btnTopMinimizar.DefaultBack = System.Drawing.Color.Transparent;
-            this.btnTopMinimizar.Font = new System.Drawing.Font("Inter", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnTopMinimizar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.btnTopMinimizar.Icon = ((System.Drawing.Image)(resources.GetObject("btnTopMinimizar.Icon")));
-            this.btnTopMinimizar.IconRatio = 1.2F;
-            this.btnTopMinimizar.Location = new System.Drawing.Point(1140, 0);
-            this.btnTopMinimizar.Name = "btnTopMinimizar";
-            this.btnTopMinimizar.Size = new System.Drawing.Size(60, 60);
-            this.btnTopMinimizar.TabIndex = 80;
-            // 
             // frmTareas
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(10F, 21F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
             this.BackColor = System.Drawing.Color.Lavender;
             this.ClientSize = new System.Drawing.Size(1276, 756);
@@ -706,7 +705,7 @@ namespace CapaPresentacion
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
             this.Name = "frmTareas";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = " ";
+            this.Text = " Crea tu tarea";
             this.pnlLayoutLista.ResumeLayout(false);
             this.pnlTargetaTiempoDescanso.ResumeLayout(false);
             this.pnlTargetaDescansos.ResumeLayout(false);

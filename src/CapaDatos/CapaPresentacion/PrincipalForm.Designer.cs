@@ -41,8 +41,8 @@ namespace CapaPresentacion
             this.btnAgregarTarea = new AntdUI.Button();
             this.btnDetener = new AntdUI.Button();
             this.pnlTop = new System.Windows.Forms.Panel();
-            this.flTopText = new System.Windows.Forms.FlowLayoutPanel();
             this.pbFotoDePerfil = new AntdUI.Image3D();
+            this.flTopText = new System.Windows.Forms.FlowLayoutPanel();
             this.lblBienvenida = new System.Windows.Forms.Label();
             this.lblVersionTop = new System.Windows.Forms.Label();
             this.btnTopCerrar = new AntdUI.Button();
@@ -65,9 +65,9 @@ namespace CapaPresentacion
             this.pnlLayoutTareas.SuspendLayout();
             this.pnlLayoutCalendario.SuspendLayout();
             this.SuspendLayout();
-            //
+            // 
             // tlpCalendario
-            //
+            // 
             this.tlpCalendario.BackColor = System.Drawing.Color.Transparent;
             this.tlpCalendario.ColumnCount = 7;
             this.tlpCalendario.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 14.28571F));
@@ -90,9 +90,9 @@ namespace CapaPresentacion
             this.tlpCalendario.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 16.66667F));
             this.tlpCalendario.Size = new System.Drawing.Size(1560, 828);
             this.tlpCalendario.TabIndex = 2;
-            //
+            // 
             // lblPequenaLunes
-            //
+            // 
             this.lblPequenaLunes.BackColor = System.Drawing.Color.Transparent;
             this.lblPequenaLunes.Font = new System.Drawing.Font("Inter", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblPequenaLunes.ForeColor = System.Drawing.Color.White;
@@ -102,9 +102,9 @@ namespace CapaPresentacion
             this.lblPequenaLunes.TabIndex = 3;
             this.lblPequenaLunes.Text = "Lunes";
             this.lblPequenaLunes.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            //
+            // 
             // lblPequenaMartes
-            //
+            // 
             this.lblPequenaMartes.Font = new System.Drawing.Font("Inter", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblPequenaMartes.ForeColor = System.Drawing.Color.White;
             this.lblPequenaMartes.Location = new System.Drawing.Point(0, 0);
@@ -113,9 +113,9 @@ namespace CapaPresentacion
             this.lblPequenaMartes.TabIndex = 4;
             this.lblPequenaMartes.Text = "Martes";
             this.lblPequenaMartes.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            //
+            // 
             // lblPequenaMiercoles
-            //
+            // 
             this.lblPequenaMiercoles.Font = new System.Drawing.Font("Inter", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblPequenaMiercoles.ForeColor = System.Drawing.Color.White;
             this.lblPequenaMiercoles.Location = new System.Drawing.Point(0, 0);
@@ -124,9 +124,9 @@ namespace CapaPresentacion
             this.lblPequenaMiercoles.TabIndex = 5;
             this.lblPequenaMiercoles.Text = "Miércoles";
             this.lblPequenaMiercoles.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            //
+            // 
             // lblPequenaJueves
-            //
+            // 
             this.lblPequenaJueves.Font = new System.Drawing.Font("Inter", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblPequenaJueves.ForeColor = System.Drawing.Color.White;
             this.lblPequenaJueves.Location = new System.Drawing.Point(0, 0);
@@ -135,9 +135,9 @@ namespace CapaPresentacion
             this.lblPequenaJueves.TabIndex = 6;
             this.lblPequenaJueves.Text = "Jueves";
             this.lblPequenaJueves.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            //
+            // 
             // lblPequenaViernes
-            //
+            // 
             this.lblPequenaViernes.Font = new System.Drawing.Font("Inter", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblPequenaViernes.ForeColor = System.Drawing.Color.White;
             this.lblPequenaViernes.Location = new System.Drawing.Point(0, 0);
@@ -146,9 +146,9 @@ namespace CapaPresentacion
             this.lblPequenaViernes.TabIndex = 7;
             this.lblPequenaViernes.Text = "Viernes";
             this.lblPequenaViernes.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            //
+            // 
             // lblPequenaSabado
-            //
+            // 
             this.lblPequenaSabado.Font = new System.Drawing.Font("Inter", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblPequenaSabado.ForeColor = System.Drawing.Color.White;
             this.lblPequenaSabado.Location = new System.Drawing.Point(0, 0);
@@ -157,9 +157,9 @@ namespace CapaPresentacion
             this.lblPequenaSabado.TabIndex = 8;
             this.lblPequenaSabado.Text = "Sábado";
             this.lblPequenaSabado.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            //
+            // 
             // lblPequenaDomingo
-            //
+            // 
             this.lblPequenaDomingo.Font = new System.Drawing.Font("Inter", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblPequenaDomingo.ForeColor = System.Drawing.Color.White;
             this.lblPequenaDomingo.Location = new System.Drawing.Point(0, 0);
@@ -168,9 +168,9 @@ namespace CapaPresentacion
             this.lblPequenaDomingo.TabIndex = 9;
             this.lblPequenaDomingo.Text = "Domingo";
             this.lblPequenaDomingo.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            //
+            // 
             // lblMesAnio
-            //
+            // 
             this.lblMesAnio.BackColor = System.Drawing.Color.Transparent;
             this.lblMesAnio.Font = new System.Drawing.Font("Inter", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblMesAnio.Location = new System.Drawing.Point(72, 96);
@@ -179,9 +179,9 @@ namespace CapaPresentacion
             this.lblMesAnio.TabIndex = 12;
             this.lblMesAnio.Text = "MesAnio";
             this.lblMesAnio.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            //
+            // 
             // flTareas
-            //
+            // 
             this.flTareas.AutoScroll = true;
             this.flTareas.BackColor = System.Drawing.Color.Transparent;
             this.flTareas.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
@@ -191,9 +191,9 @@ namespace CapaPresentacion
             this.flTareas.Size = new System.Drawing.Size(300, 780);
             this.flTareas.TabIndex = 13;
             this.flTareas.WrapContents = false;
-            //
+            // 
             // lblPequenaDiaSeleccionado
-            //
+            // 
             this.lblPequenaDiaSeleccionado.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblPequenaDiaSeleccionado.ForeColor = System.Drawing.Color.White;
             this.lblPequenaDiaSeleccionado.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -204,9 +204,9 @@ namespace CapaPresentacion
             this.lblPequenaDiaSeleccionado.Text = "Tareas del día seleccionado";
             this.lblPequenaDiaSeleccionado.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             this.lblPequenaDiaSeleccionado.Click += new System.EventHandler(this.Label8_Click);
-            //
+            // 
             // pnlPequenoMartes
-            //
+            // 
             this.pnlPequenoMartes.Back = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(119)))), ((int)(((byte)(209)))));
             this.pnlPequenoMartes.BackColor = System.Drawing.Color.Transparent;
             this.pnlPequenoMartes.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(10)))), ((int)(((byte)(15)))), ((int)(((byte)(28)))));
@@ -217,9 +217,9 @@ namespace CapaPresentacion
             this.pnlPequenoMartes.Size = new System.Drawing.Size(204, 36);
             this.pnlPequenoMartes.TabIndex = 57;
             this.pnlPequenoMartes.Text = "panel3";
-            //
+            // 
             // pnlPequenoMiercoles
-            //
+            // 
             this.pnlPequenoMiercoles.Back = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(119)))), ((int)(((byte)(209)))));
             this.pnlPequenoMiercoles.BackColor = System.Drawing.Color.Transparent;
             this.pnlPequenoMiercoles.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(10)))), ((int)(((byte)(15)))), ((int)(((byte)(28)))));
@@ -230,9 +230,9 @@ namespace CapaPresentacion
             this.pnlPequenoMiercoles.Size = new System.Drawing.Size(204, 36);
             this.pnlPequenoMiercoles.TabIndex = 58;
             this.pnlPequenoMiercoles.Text = "panel1";
-            //
+            // 
             // pnlPequenoLunes
-            //
+            // 
             this.pnlPequenoLunes.Back = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(119)))), ((int)(((byte)(209)))));
             this.pnlPequenoLunes.BackColor = System.Drawing.Color.Transparent;
             this.pnlPequenoLunes.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(10)))), ((int)(((byte)(15)))), ((int)(((byte)(28)))));
@@ -243,9 +243,9 @@ namespace CapaPresentacion
             this.pnlPequenoLunes.Size = new System.Drawing.Size(204, 36);
             this.pnlPequenoLunes.TabIndex = 58;
             this.pnlPequenoLunes.Text = "panel2";
-            //
+            // 
             // pnlPequenoJueves
-            //
+            // 
             this.pnlPequenoJueves.Back = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(119)))), ((int)(((byte)(209)))));
             this.pnlPequenoJueves.BackColor = System.Drawing.Color.Transparent;
             this.pnlPequenoJueves.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(10)))), ((int)(((byte)(15)))), ((int)(((byte)(28)))));
@@ -256,9 +256,9 @@ namespace CapaPresentacion
             this.pnlPequenoJueves.Size = new System.Drawing.Size(204, 36);
             this.pnlPequenoJueves.TabIndex = 59;
             this.pnlPequenoJueves.Text = "panel4";
-            //
+            // 
             // pnlPequenoViernes
-            //
+            // 
             this.pnlPequenoViernes.Back = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(119)))), ((int)(((byte)(209)))));
             this.pnlPequenoViernes.BackColor = System.Drawing.Color.Transparent;
             this.pnlPequenoViernes.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(10)))), ((int)(((byte)(15)))), ((int)(((byte)(28)))));
@@ -269,9 +269,9 @@ namespace CapaPresentacion
             this.pnlPequenoViernes.Size = new System.Drawing.Size(204, 36);
             this.pnlPequenoViernes.TabIndex = 60;
             this.pnlPequenoViernes.Text = "panel5";
-            //
+            // 
             // pnlPequenoSabado
-            //
+            // 
             this.pnlPequenoSabado.Back = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(119)))), ((int)(((byte)(209)))));
             this.pnlPequenoSabado.BackColor = System.Drawing.Color.Transparent;
             this.pnlPequenoSabado.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(10)))), ((int)(((byte)(15)))), ((int)(((byte)(28)))));
@@ -282,9 +282,9 @@ namespace CapaPresentacion
             this.pnlPequenoSabado.Size = new System.Drawing.Size(204, 36);
             this.pnlPequenoSabado.TabIndex = 61;
             this.pnlPequenoSabado.Text = "panel6";
-            //
+            // 
             // pnlPequenoDomingo
-            //
+            // 
             this.pnlPequenoDomingo.Back = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(119)))), ((int)(((byte)(209)))));
             this.pnlPequenoDomingo.BackColor = System.Drawing.Color.Transparent;
             this.pnlPequenoDomingo.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(10)))), ((int)(((byte)(15)))), ((int)(((byte)(28)))));
@@ -295,9 +295,9 @@ namespace CapaPresentacion
             this.pnlPequenoDomingo.Size = new System.Drawing.Size(204, 36);
             this.pnlPequenoDomingo.TabIndex = 62;
             this.pnlPequenoDomingo.Text = "panel7";
-            //
+            // 
             // btnSiguiente
-            //
+            // 
             this.btnSiguiente.BackActive = System.Drawing.Color.FromArgb(((int)(((byte)(89)))), ((int)(((byte)(133)))), ((int)(((byte)(225)))));
             this.btnSiguiente.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(89)))), ((int)(((byte)(133)))), ((int)(((byte)(225)))));
             this.btnSiguiente.BackHover = System.Drawing.Color.FromArgb(((int)(((byte)(89)))), ((int)(((byte)(133)))), ((int)(((byte)(225)))));
@@ -313,9 +313,9 @@ namespace CapaPresentacion
             this.btnSiguiente.Size = new System.Drawing.Size(60, 48);
             this.btnSiguiente.TabIndex = 63;
             this.btnSiguiente.Click += new System.EventHandler(this.BtnSiguiente_Click);
-            //
+            // 
             // btnAnterior
-            //
+            // 
             this.btnAnterior.BackActive = System.Drawing.Color.FromArgb(((int)(((byte)(89)))), ((int)(((byte)(133)))), ((int)(((byte)(225)))));
             this.btnAnterior.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(89)))), ((int)(((byte)(133)))), ((int)(((byte)(225)))));
             this.btnAnterior.BackHover = System.Drawing.Color.FromArgb(((int)(((byte)(89)))), ((int)(((byte)(133)))), ((int)(((byte)(225)))));
@@ -331,9 +331,9 @@ namespace CapaPresentacion
             this.btnAnterior.Size = new System.Drawing.Size(60, 48);
             this.btnAnterior.TabIndex = 64;
             this.btnAnterior.Click += new System.EventHandler(this.BtnAnterior_Click);
-            //
+            // 
             // btnAgregarTarea
-            //
+            // 
             this.btnAgregarTarea.BackActive = System.Drawing.Color.FromArgb(((int)(((byte)(89)))), ((int)(((byte)(133)))), ((int)(((byte)(225)))));
             this.btnAgregarTarea.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(89)))), ((int)(((byte)(133)))), ((int)(((byte)(225)))));
             this.btnAgregarTarea.BackHover = System.Drawing.Color.FromArgb(((int)(((byte)(89)))), ((int)(((byte)(133)))), ((int)(((byte)(225)))));
@@ -349,9 +349,9 @@ namespace CapaPresentacion
             this.btnAgregarTarea.TabIndex = 65;
             this.btnAgregarTarea.Text = "Agregar Tarea";
             this.btnAgregarTarea.Click += new System.EventHandler(this.btnAgregarTarea_Click);
-            //
+            // 
             // btnDetener
-            //
+            // 
             this.btnDetener.BackActive = System.Drawing.Color.FromArgb(((int)(((byte)(135)))), ((int)(((byte)(28)))), ((int)(((byte)(38)))));
             this.btnDetener.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(190)))), ((int)(((byte)(45)))), ((int)(((byte)(55)))));
             this.btnDetener.BackHover = System.Drawing.Color.FromArgb(((int)(((byte)(160)))), ((int)(((byte)(35)))), ((int)(((byte)(45)))));
@@ -365,9 +365,9 @@ namespace CapaPresentacion
             this.btnDetener.Size = new System.Drawing.Size(324, 48);
             this.btnDetener.TabIndex = 95;
             this.btnDetener.Text = "Detener tarea actual";
-            //
+            // 
             // pnlTop
-            //
+            // 
             this.pnlTop.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(104)))), ((int)(((byte)(180)))));
             this.pnlTop.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.pnlTop.Controls.Add(this.pbFotoDePerfil);
@@ -381,26 +381,27 @@ namespace CapaPresentacion
             this.pnlTop.Padding = new System.Windows.Forms.Padding(10);
             this.pnlTop.Size = new System.Drawing.Size(1956, 60);
             this.pnlTop.TabIndex = 75;
-            //
-            // flTopText
-            //
-            this.flTopText.Controls.Add(this.lblBienvenida);
-            this.flTopText.Controls.Add(this.lblVersionTop);
-            this.flTopText.Location = new System.Drawing.Point(180, 12);
-            this.flTopText.Name = "flTopText";
-            this.flTopText.Size = new System.Drawing.Size(1188, 36);
-            this.flTopText.TabIndex = 83;
-            //
+            // 
             // pbFotoDePerfil
-            //
+            // 
             this.pbFotoDePerfil.BackColor = System.Drawing.Color.Transparent;
-            this.pbFotoDePerfil.Location = new System.Drawing.Point(120, 0);
+            this.pbFotoDePerfil.Location = new System.Drawing.Point(12, 0);
             this.pbFotoDePerfil.Name = "pbFotoDePerfil";
             this.pbFotoDePerfil.Size = new System.Drawing.Size(57, 57);
             this.pbFotoDePerfil.TabIndex = 79;
-            //
+            // 
+            // flTopText
+            // 
+            this.flTopText.BackColor = System.Drawing.Color.Transparent;
+            this.flTopText.Controls.Add(this.lblBienvenida);
+            this.flTopText.Controls.Add(this.lblVersionTop);
+            this.flTopText.Location = new System.Drawing.Point(72, 12);
+            this.flTopText.Name = "flTopText";
+            this.flTopText.Size = new System.Drawing.Size(1188, 36);
+            this.flTopText.TabIndex = 83;
+            // 
             // lblBienvenida
-            //
+            // 
             this.lblBienvenida.AutoSize = true;
             this.lblBienvenida.BackColor = System.Drawing.Color.Transparent;
             this.lblBienvenida.Font = new System.Drawing.Font("Inter", 14F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
@@ -411,9 +412,9 @@ namespace CapaPresentacion
             this.lblBienvenida.TabIndex = 80;
             this.lblBienvenida.Text = "Bienvenido, Nombre";
             this.lblBienvenida.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            //
+            // 
             // lblVersionTop
-            //
+            // 
             this.lblVersionTop.AutoSize = true;
             this.lblVersionTop.BackColor = System.Drawing.Color.Transparent;
             this.lblVersionTop.Font = new System.Drawing.Font("Inter", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
@@ -424,9 +425,9 @@ namespace CapaPresentacion
             this.lblVersionTop.TabIndex = 82;
             this.lblVersionTop.Text = "Versión";
             this.lblVersionTop.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            //
+            // 
             // btnTopCerrar
-            //
+            // 
             this.btnTopCerrar.BackActive = System.Drawing.Color.FromArgb(((int)(((byte)(89)))), ((int)(((byte)(133)))), ((int)(((byte)(225)))));
             this.btnTopCerrar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(89)))), ((int)(((byte)(133)))), ((int)(((byte)(225)))));
             this.btnTopCerrar.BackHover = System.Drawing.Color.FromArgb(((int)(((byte)(89)))), ((int)(((byte)(133)))), ((int)(((byte)(225)))));
@@ -440,9 +441,9 @@ namespace CapaPresentacion
             this.btnTopCerrar.Size = new System.Drawing.Size(60, 60);
             this.btnTopCerrar.TabIndex = 81;
             this.btnTopCerrar.Click += new System.EventHandler(this.BtnTopCerrar_Click);
-            //
+            // 
             // btnTopMinimizar
-            //
+            // 
             this.btnTopMinimizar.BackActive = System.Drawing.Color.FromArgb(((int)(((byte)(89)))), ((int)(((byte)(133)))), ((int)(((byte)(225)))));
             this.btnTopMinimizar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(89)))), ((int)(((byte)(133)))), ((int)(((byte)(225)))));
             this.btnTopMinimizar.BackHover = System.Drawing.Color.FromArgb(((int)(((byte)(89)))), ((int)(((byte)(133)))), ((int)(((byte)(225)))));
@@ -456,9 +457,9 @@ namespace CapaPresentacion
             this.btnTopMinimizar.Size = new System.Drawing.Size(60, 60);
             this.btnTopMinimizar.TabIndex = 78;
             this.btnTopMinimizar.Click += new System.EventHandler(this.btnMinimizar_Click);
-            //
+            // 
             // btnTopConfiguracion
-            //
+            // 
             this.btnTopConfiguracion.BackActive = System.Drawing.Color.FromArgb(((int)(((byte)(89)))), ((int)(((byte)(133)))), ((int)(((byte)(225)))));
             this.btnTopConfiguracion.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(89)))), ((int)(((byte)(133)))), ((int)(((byte)(225)))));
             this.btnTopConfiguracion.BackHover = System.Drawing.Color.FromArgb(((int)(((byte)(89)))), ((int)(((byte)(133)))), ((int)(((byte)(225)))));
@@ -467,13 +468,13 @@ namespace CapaPresentacion
             this.btnTopConfiguracion.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.btnTopConfiguracion.Icon = ((System.Drawing.Image)(resources.GetObject("btnTopConfiguracion.Icon")));
             this.btnTopConfiguracion.IconRatio = 1.2F;
-            this.btnTopConfiguracion.Location = new System.Drawing.Point(0, 0);
+            this.btnTopConfiguracion.Location = new System.Drawing.Point(1752, 0);
             this.btnTopConfiguracion.Name = "btnTopConfiguracion";
             this.btnTopConfiguracion.Size = new System.Drawing.Size(60, 60);
             this.btnTopConfiguracion.TabIndex = 77;
-            //
+            // 
             // btnTopCerrarSesion
-            //
+            // 
             this.btnTopCerrarSesion.BackActive = System.Drawing.Color.FromArgb(((int)(((byte)(89)))), ((int)(((byte)(133)))), ((int)(((byte)(225)))));
             this.btnTopCerrarSesion.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(89)))), ((int)(((byte)(133)))), ((int)(((byte)(225)))));
             this.btnTopCerrarSesion.BackHover = System.Drawing.Color.FromArgb(((int)(((byte)(89)))), ((int)(((byte)(133)))), ((int)(((byte)(225)))));
@@ -482,14 +483,14 @@ namespace CapaPresentacion
             this.btnTopCerrarSesion.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.btnTopCerrarSesion.Icon = ((System.Drawing.Image)(resources.GetObject("btnTopCerrarSesion.Icon")));
             this.btnTopCerrarSesion.IconRatio = 1.2F;
-            this.btnTopCerrarSesion.Location = new System.Drawing.Point(60, 0);
+            this.btnTopCerrarSesion.Location = new System.Drawing.Point(1692, 0);
             this.btnTopCerrarSesion.Name = "btnTopCerrarSesion";
             this.btnTopCerrarSesion.Size = new System.Drawing.Size(60, 60);
             this.btnTopCerrarSesion.TabIndex = 76;
             this.btnTopCerrarSesion.Click += new System.EventHandler(this.BtnCerrarSesion_Click);
-            //
+            // 
             // pnlPequenoDiaSeleccionado
-            //
+            // 
             this.pnlPequenoDiaSeleccionado.Back = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(119)))), ((int)(((byte)(209)))));
             this.pnlPequenoDiaSeleccionado.BackColor = System.Drawing.Color.Transparent;
             this.pnlPequenoDiaSeleccionado.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
@@ -501,9 +502,9 @@ namespace CapaPresentacion
             this.pnlPequenoDiaSeleccionado.Size = new System.Drawing.Size(324, 36);
             this.pnlPequenoDiaSeleccionado.TabIndex = 85;
             this.pnlPequenoDiaSeleccionado.Text = "panel8";
-            //
+            // 
             // pnlLayoutTareas
-            //
+            // 
             this.pnlLayoutTareas.Back = System.Drawing.Color.LightSteelBlue;
             this.pnlLayoutTareas.BackColor = System.Drawing.Color.Transparent;
             this.pnlLayoutTareas.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
@@ -515,9 +516,9 @@ namespace CapaPresentacion
             this.pnlLayoutTareas.Size = new System.Drawing.Size(324, 804);
             this.pnlLayoutTareas.TabIndex = 93;
             this.pnlLayoutTareas.Text = "pnlLista";
-            //
+            // 
             // pnlLayoutCalendario
-            //
+            // 
             this.pnlLayoutCalendario.Back = System.Drawing.Color.LightSteelBlue;
             this.pnlLayoutCalendario.BackColor = System.Drawing.Color.Transparent;
             this.pnlLayoutCalendario.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
@@ -529,9 +530,9 @@ namespace CapaPresentacion
             this.pnlLayoutCalendario.Size = new System.Drawing.Size(1584, 852);
             this.pnlLayoutCalendario.TabIndex = 94;
             this.pnlLayoutCalendario.Text = "panel9";
-            //
+            // 
             // PrincipalForm
-            //
+            // 
             this.BackColor = System.Drawing.Color.Lavender;
             this.ClientSize = new System.Drawing.Size(1946, 1050);
             this.Controls.Add(this.pnlPequenoDiaSeleccionado);
@@ -553,6 +554,7 @@ namespace CapaPresentacion
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
             this.Name = "PrincipalForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
+            this.Text = "Calendario de Tareas";
             this.pnlPequenoMartes.ResumeLayout(false);
             this.pnlPequenoMiercoles.ResumeLayout(false);
             this.pnlPequenoLunes.ResumeLayout(false);

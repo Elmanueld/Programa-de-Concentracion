@@ -55,7 +55,7 @@
             this.lblTexto.Font = new System.Drawing.Font("Trebuchet MS", 24F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblTexto.Location = new System.Drawing.Point(276, 36);
             this.lblTexto.Name = "lblTexto";
-            this.lblTexto.Size = new System.Drawing.Size(480, 84);
+            this.lblTexto.Size = new System.Drawing.Size(516, 84);
             this.lblTexto.TabIndex = 1;
             this.lblTexto.Text = "Acción no permitida";
             this.lblTexto.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -80,7 +80,7 @@
             this.lblContexto.BackColor = System.Drawing.Color.Transparent;
             this.lblContexto.Location = new System.Drawing.Point(276, 132);
             this.lblContexto.Name = "lblContexto";
-            this.lblContexto.Size = new System.Drawing.Size(468, 144);
+            this.lblContexto.Size = new System.Drawing.Size(492, 144);
             this.lblContexto.TabIndex = 3;
             // 
             // panel1
@@ -114,7 +114,7 @@
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
             this.Name = "frmAviso";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "frmAviso";
+            this.Text = "Acción no permitida";
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
             this.panel1.ResumeLayout(false);
             this.pnlTop.ResumeLayout(false);

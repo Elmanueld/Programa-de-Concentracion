@@ -84,23 +84,25 @@ namespace CapaPresentacion
 
         private void ActualizarColor()
         {
+            PreferenciasApariencia aparienciaActiva = TemaAplicacion.ModoOscuroActual
+                ? PreferenciasApariencia.PorDefecto : apariencia;
             bool esHoy = Fecha.Date == RelojNegocio.Hoy;
             Color colorDia;
             if (Seleccionado)
-                colorDia = Color.FromArgb(apariencia.DiaSeleccionado);
+                colorDia = Color.FromArgb(aparienciaActiva.DiaSeleccionado);
             else if (esHoy)
-                colorDia = Color.FromArgb(apariencia.DiaActual);
+                colorDia = Color.FromArgb(aparienciaActiva.DiaActual);
             else if (!mesActual)
-                colorDia = Color.FromArgb(apariencia.DiaFueraDeMes);
+                colorDia = Color.FromArgb(aparienciaActiva.DiaFueraDeMes);
             else
-                colorDia = Color.FromArgb(apariencia.DiaNormal);
+                colorDia = Color.FromArgb(aparienciaActiva.DiaNormal);
 
             // La tarjeta y la lista usan siempre el color real del panel que
             // tienen detrás; en modo oscuro se evita volver a los tonos claros.
-            Color colorPanel = TemaAplicacion.SuperficieParaModo(Color.FromArgb(apariencia.PanelDia));
-            Color colorBorde = TemaAplicacion.BordeParaModo(Color.FromArgb(apariencia.BordeSuave));
+            Color colorPanel = TemaAplicacion.SuperficieParaModo(Color.FromArgb(aparienciaActiva.PanelDia));
+            Color colorBorde = TemaAplicacion.BordeParaModo(Color.FromArgb(aparienciaActiva.BordeSuave));
             Color colorDiaActual = TemaAplicacion.AcentoParaModo(colorDia);
-            Color colorHoy = TemaAplicacion.AcentoParaModo(Color.FromArgb(apariencia.DiaActual));
+            Color colorHoy = TemaAplicacion.AcentoParaModo(Color.FromArgb(aparienciaActiva.DiaActual));
 
             pnlDia.Back = colorDiaActual;
             // El día de hoy conserva un borde propio incluso cuando está

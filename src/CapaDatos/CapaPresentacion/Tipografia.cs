@@ -5,6 +5,7 @@ using System.Drawing.Text;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Windows.Forms;
 
@@ -27,6 +28,10 @@ namespace CapaPresentacion
         private sealed class FuenteBase
         {
             public Font Fuente;
+            public bool Aplicando;
+            public bool EventosRegistrados;
+            public bool AutoEllipsisOriginal;
+            public EventHandler Recalcular;
         }
 
         static Tipografia()
@@ -51,7 +56,184 @@ namespace CapaPresentacion
 
         public static void Aplicar(Control control)
         {
-            // La sustitución de fuentes queda desactivada para respetar el diseñador.
+            if (control == null || control.IsDisposed) return;
+
+            FuenteBase baseControl = FuentesBase.GetValue(control,
+                CapturarFuenteBase);
+            AjustarFuente(control, baseControl);
+            RegistrarEventos(control, baseControl);
+
+            foreach (Control hijo in control.Controls) Aplicar(hijo);
+        }
+
+        private static FuenteBase CapturarFuenteBase(Control control)
+        {
+            Font fuente = control.Font;
+            FuenteBase padre;
+            if (control.Parent != null && control.Font.Equals(control.Parent.Font) &&
+                FuentesBase.TryGetValue(control.Parent, out padre) && padre.Fuente != null)
+                fuente = padre.Fuente;
+
+            PropertyInfo propiedad = control.GetType().GetProperty("AutoEllipsis");
+            bool autoEllipsis = false;
+            try
+            {
+                if (propiedad != null && propiedad.PropertyType == typeof(bool) && propiedad.CanRead)
+                    autoEllipsis = (bool)propiedad.GetValue(control, null);
+            }
+            catch { }
+            return new FuenteBase { Fuente = fuente, AutoEllipsisOriginal = autoEllipsis };
+        }
+
+        private static void RegistrarEventos(Control control, FuenteBase estado)
+        {
+            if (estado.EventosRegistrados) return;
+            estado.Recalcular = (s, e) => AjustarFuente(control, estado);
+            // Los controles AutoSize cambian sus dimensiones al cambiar su
+            // contenido; eso no debe alterar su fuente por una acción del usuario.
+            if (!control.AutoSize) control.Resize += estado.Recalcular;
+            estado.EventosRegistrados = true;
+        }
+
+        private static void AjustarFuente(Control control, FuenteBase estado)
+        {
+            if (estado.Aplicando || control == null || control.IsDisposed || estado.Fuente == null)
+                return;
+
+            Font deseada = Obtener(estado.Fuente.Size * escalaActual,
+                estado.Fuente.Style, estado.Fuente.Unit);
+            if (deseada == null)
+            {
+                FontFamily familia = ObtenerFamilia(familiaActual) ?? estado.Fuente.FontFamily;
+                deseada = ObtenerDesdeFamilia(familia, estado.Fuente.Size * escalaActual,
+                    estado.Fuente.Style, estado.Fuente.Unit);
+            }
+            if (deseada == null) return;
+
+            estado.Aplicando = true;
+            try
+            {
+                bool cabe = CabeTexto(control, deseada);
+                Font aplicada = deseada;
+                if (!cabe)
+                {
+                    float minimo = Math.Min(7f, deseada.Size);
+                    float bajo = minimo;
+                    float alto = deseada.Size;
+                    Font queCabe = null;
+                    for (int intento = 0; intento < 12; intento++)
+                    {
+                        float medio = (bajo + alto) / 2f;
+                        Font candidata = ObtenerDesdeFamilia(deseada.FontFamily,
+                            medio, deseada.Style, deseada.Unit);
+                        if (CabeTexto(control, candidata))
+                        {
+                            queCabe = candidata;
+                            bajo = medio;
+                        }
+                        else alto = medio;
+                    }
+
+                    if (queCabe != null) aplicada = queCabe;
+                    else
+                    {
+                        aplicada = ObtenerDesdeFamilia(deseada.FontFamily,
+                            minimo, deseada.Style, deseada.Unit) ?? deseada;
+                        EstablecerAutoEllipsis(control, estado, true);
+                    }
+                }
+                else EstablecerAutoEllipsis(control, estado, estado.AutoEllipsisOriginal);
+
+                if (!control.Font.Equals(aplicada)) control.Font = aplicada;
+            }
+            finally { estado.Aplicando = false; }
+        }
+
+        private static bool CabeTexto(Control control, Font fuente)
+        {
+            string texto = ObtenerTextoMedible(control);
+            if (String.IsNullOrWhiteSpace(texto)) return true;
+
+            int ancho = control.ClientSize.Width - control.Padding.Horizontal - 8;
+            int alto = control.ClientSize.Height - control.Padding.Vertical - 4;
+            if (control.Name == "lblBienvenida" && control.Parent != null)
+            {
+                ancho = control.Parent.ClientSize.Width - 20;
+                foreach (Control hermano in control.Parent.Controls)
+                    if (hermano != control) ancho -= hermano.Width + hermano.Margin.Horizontal;
+                alto = control.Parent.ClientSize.Height - control.Margin.Vertical;
+            }
+            if (control is ListBox) alto = ((ListBox)control).ItemHeight - 2;
+            if (control is DataGridView)
+                alto = Math.Min(((DataGridView)control).RowTemplate.Height,
+                    ((DataGridView)control).ColumnHeadersHeight) - 2;
+
+            bool unaLinea = EsUnaLinea(control, texto);
+            if (control is TextBoxBase && !((TextBoxBase)control).Multiline)
+                ancho = Int32.MaxValue / 4;
+            if (control is AntdUI.Button)
+            {
+                Image icono = ((AntdUI.Button)control).Icon;
+                if (icono != null) ancho -= Math.Min(ancho / 3, icono.Width + 8);
+            }
+            else if (control is Button && ((Button)control).Image != null)
+                ancho -= Math.Min(ancho / 3, ((Button)control).Image.Width + 8);
+
+            if (ancho <= 0 || alto <= 0) return false;
+            TextFormatFlags banderas = TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix;
+            if (unaLinea) banderas |= TextFormatFlags.SingleLine;
+            else banderas |= TextFormatFlags.WordBreak;
+            Size medido = unaLinea
+                ? TextRenderer.MeasureText(texto, fuente, Size.Empty, banderas)
+                : TextRenderer.MeasureText(texto, fuente,
+                    new Size(ancho, Int32.MaxValue / 4), banderas);
+            return medido.Width <= ancho && medido.Height <= alto;
+        }
+
+        private static string ObtenerTextoMedible(Control control)
+        {
+            if (control is Form || control is Panel || control is UserControl)
+                return String.Empty;
+            if (control is TextBoxBase) return "Ag";
+            if (control is ListBox)
+            {
+                ListBox lista = (ListBox)control;
+                return lista.Items.Count == 0 ? "Ag" : lista.GetItemText(lista.Items[0]);
+            }
+            if (control is DataGridView) return "Ag";
+            if (control is AntdUI.Input && String.IsNullOrWhiteSpace(control.Text))
+            {
+                try
+                {
+                    PropertyInfo placeholder = control.GetType().GetProperty("PlaceholderText");
+                    if (placeholder != null) return placeholder.GetValue(control, null) as string ?? String.Empty;
+                }
+                catch { }
+            }
+            return control.Text;
+        }
+
+        private static bool EsUnaLinea(Control control, string texto)
+        {
+            if (texto.IndexOfAny(new[] { '\r', '\n' }) >= 0) return false;
+            if (control is Label) return ((Label)control).AutoSize;
+            if (control is AntdUI.Label) return ((AntdUI.Label)control).AutoSize;
+            TextBoxBase caja = control as TextBoxBase;
+            return caja == null || !caja.Multiline;
+        }
+
+        private static void EstablecerAutoEllipsis(Control control, FuenteBase estado, bool valor)
+        {
+            try
+            {
+                PropertyInfo propiedad = control.GetType().GetProperty("AutoEllipsis");
+                if (propiedad == null || propiedad.PropertyType != typeof(bool) ||
+                    !propiedad.CanRead || !propiedad.CanWrite) return;
+                bool actual = (bool)propiedad.GetValue(control, null);
+                bool aplicar = valor || estado.AutoEllipsisOriginal;
+                if (actual != aplicar) propiedad.SetValue(control, aplicar, null);
+            }
+            catch { }
         }
 
         public static void Configurar(string familia, string tamano)
@@ -63,10 +245,10 @@ namespace CapaPresentacion
             {
                 case "pequeño":
                 case "pequeno":
-                    escalaActual = 0.92f;
+                    escalaActual = 0.88f;
                     break;
                 case "grande":
-                    escalaActual = 1.10f;
+                    escalaActual = 1.18f;
                     break;
                 default:
                     escalaActual = 1f;
@@ -74,8 +256,31 @@ namespace CapaPresentacion
             }
         }
 
+        private static Font ObtenerDesdeFamilia(FontFamily familia, float tamano,
+            FontStyle estilo, GraphicsUnit unidad)
+        {
+            if (familia == null) return null;
+            tamano = NormalizarTamano(tamano);
+            FontStyle estiloBase = estilo & (FontStyle.Bold | FontStyle.Italic);
+            FontStyle estiloFinal = familia.IsStyleAvailable(estiloBase)
+                ? estilo
+                : (estilo & ~(FontStyle.Bold | FontStyle.Italic));
+            string clave = familia.Name + "|" + tamano.ToString("R", CultureInfo.InvariantCulture) +
+                "|" + ((int)estiloFinal).ToString(CultureInfo.InvariantCulture) +
+                "|" + ((int)unidad).ToString(CultureInfo.InvariantCulture);
+            lock (Cache)
+            {
+                Font fuente;
+                if (Cache.TryGetValue(clave, out fuente)) return fuente;
+                fuente = new Font(familia, Math.Max(7f, Math.Min(28f, tamano)), estiloFinal, unidad);
+                Cache.Add(clave, fuente);
+                return fuente;
+            }
+        }
+
         private static Font Obtener(float tamano, FontStyle estilo, GraphicsUnit unidad)
         {
+            tamano = NormalizarTamano(tamano);
             FontStyle estiloBase = estilo & (FontStyle.Bold | FontStyle.Italic);
             string clave = familiaActual + "|" + tamano.ToString("R", CultureInfo.InvariantCulture) + "|" +
                 ((int)estilo).ToString(CultureInfo.InvariantCulture) + "|" + ((int)unidad).ToString(CultureInfo.InvariantCulture);
@@ -92,6 +297,11 @@ namespace CapaPresentacion
                 Cache.Add(clave, fuente);
                 return fuente;
             }
+        }
+
+        private static float NormalizarTamano(float tamano)
+        {
+            return Math.Max(7f, Math.Min(28f, (float)Math.Floor(tamano * 4f) / 4f));
         }
 
         private static FontFamily ObtenerFamilia(string nombre)

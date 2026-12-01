@@ -31,6 +31,7 @@ namespace CapaPresentacion
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(frmSeleccionarApp));
             this.txtBuscar = new AntdUI.Input();
             this.pnlTop = new System.Windows.Forms.Panel();
+            this.btnTopMinimizar = new AntdUI.Button();
             this.btnCerrar = new AntdUI.Button();
             this.lblPanelTop = new System.Windows.Forms.Label();
             this.btnCancelar = new AntdUI.Button();
@@ -39,7 +40,6 @@ namespace CapaPresentacion
             this.chkAppsAbiertas = new System.Windows.Forms.CheckBox();
             this.pnlLayoutApp = new AntdUI.Panel();
             this.flApps = new CapaPresentacion.BufferedFlowLayoutPanel();
-            this.btnTopMinimizar = new AntdUI.Button();
             this.pnlTop.SuspendLayout();
             this.pnlLayoutApp.SuspendLayout();
             this.SuspendLayout();
@@ -66,12 +66,27 @@ namespace CapaPresentacion
             this.pnlTop.Size = new System.Drawing.Size(1200, 60);
             this.pnlTop.TabIndex = 72;
             // 
+            // btnTopMinimizar
+            // 
+            this.btnTopMinimizar.BackActive = System.Drawing.Color.Transparent;
+            this.btnTopMinimizar.BackColor = System.Drawing.Color.Transparent;
+            this.btnTopMinimizar.BackHover = System.Drawing.Color.Transparent;
+            this.btnTopMinimizar.DefaultBack = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(156)))), ((int)(((byte)(195)))));
+            this.btnTopMinimizar.Font = new System.Drawing.Font("Inter", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnTopMinimizar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.btnTopMinimizar.Icon = ((System.Drawing.Image)(resources.GetObject("btnTopMinimizar.Icon")));
+            this.btnTopMinimizar.IconRatio = 1.2F;
+            this.btnTopMinimizar.Location = new System.Drawing.Point(1068, 0);
+            this.btnTopMinimizar.Name = "btnTopMinimizar";
+            this.btnTopMinimizar.Size = new System.Drawing.Size(60, 60);
+            this.btnTopMinimizar.TabIndex = 79;
+            // 
             // btnCerrar
             // 
             this.btnCerrar.BackActive = System.Drawing.Color.Transparent;
             this.btnCerrar.BackColor = System.Drawing.Color.Transparent;
             this.btnCerrar.BackHover = System.Drawing.Color.Transparent;
-            this.btnCerrar.DefaultBack = System.Drawing.Color.Transparent;
+            this.btnCerrar.DefaultBack = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(156)))), ((int)(((byte)(195)))));
             this.btnCerrar.Font = new System.Drawing.Font("Inter", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnCerrar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.btnCerrar.Icon = ((System.Drawing.Image)(resources.GetObject("btnCerrar.Icon")));
@@ -145,13 +160,14 @@ namespace CapaPresentacion
             // chkAppsAbiertas
             // 
             this.chkAppsAbiertas.AutoSize = true;
+            this.chkAppsAbiertas.BackColor = System.Drawing.Color.Transparent;
             this.chkAppsAbiertas.Font = new System.Drawing.Font("Inter", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.chkAppsAbiertas.Location = new System.Drawing.Point(492, 84);
             this.chkAppsAbiertas.Name = "chkAppsAbiertas";
             this.chkAppsAbiertas.Size = new System.Drawing.Size(238, 27);
             this.chkAppsAbiertas.TabIndex = 6;
             this.chkAppsAbiertas.Text = "Mostrar solo apps abiertas";
-            this.chkAppsAbiertas.UseVisualStyleBackColor = true;
+            this.chkAppsAbiertas.UseVisualStyleBackColor = false;
             // 
             // pnlLayoutApp
             // 
@@ -169,31 +185,15 @@ namespace CapaPresentacion
             // 
             // flApps
             // 
-            this.flApps.AutoScroll = false;
             this.flApps.BackColor = System.Drawing.Color.Transparent;
             this.flApps.Location = new System.Drawing.Point(12, 12);
             this.flApps.Name = "flApps";
+            this.flApps.PaginacionHabilitada = true;
             this.flApps.Size = new System.Drawing.Size(1140, 576);
             this.flApps.TabIndex = 0;
             // 
-            // btnTopMinimizar
-            // 
-            this.btnTopMinimizar.BackActive = System.Drawing.Color.Transparent;
-            this.btnTopMinimizar.BackColor = System.Drawing.Color.Transparent;
-            this.btnTopMinimizar.BackHover = System.Drawing.Color.Transparent;
-            this.btnTopMinimizar.DefaultBack = System.Drawing.Color.Transparent;
-            this.btnTopMinimizar.Font = new System.Drawing.Font("Inter", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnTopMinimizar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.btnTopMinimizar.Icon = ((System.Drawing.Image)(resources.GetObject("btnTopMinimizar.Icon")));
-            this.btnTopMinimizar.IconRatio = 1.2F;
-            this.btnTopMinimizar.Location = new System.Drawing.Point(1056, 0);
-            this.btnTopMinimizar.Name = "btnTopMinimizar";
-            this.btnTopMinimizar.Size = new System.Drawing.Size(60, 60);
-            this.btnTopMinimizar.TabIndex = 79;
-            // 
             // frmSeleccionarApp
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
             this.BackColor = System.Drawing.Color.Lavender;
             this.ClientSize = new System.Drawing.Size(1195, 771);
@@ -207,7 +207,7 @@ namespace CapaPresentacion
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
             this.Name = "frmSeleccionarApp";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "frmSeleccionarApp";
+            this.Text = "Selecciona Apps";
             this.pnlTop.ResumeLayout(false);
             this.pnlLayoutApp.ResumeLayout(false);
             this.ResumeLayout(false);

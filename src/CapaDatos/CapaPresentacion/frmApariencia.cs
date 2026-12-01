@@ -27,6 +27,9 @@ namespace CapaPresentacion
         private readonly PreferenciasApariencia preferenciasOriginales;
         private PreferenciasApariencia preferencias;
         private bool cierreAutorizado;
+        private readonly System.Windows.Forms.Timer temporizadorVistaColor = new System.Windows.Forms.Timer { Interval = 65 };
+        private Panel muestraColorTextoOscuro;
+        private Panel muestraColorTextoClaro;
         private static bool selectorColorAbierto;
         private static Form selectorColorPopup;
         private static System.Windows.Forms.Timer verificadorSelectorColor;
@@ -49,6 +52,11 @@ namespace CapaPresentacion
         {
             InitializeComponent();
             if (EnModoDiseno) return;
+            temporizadorVistaColor.Tick += (s, e) =>
+            {
+                temporizadorVistaColor.Stop();
+                if (!IsDisposed) AplicarVistaPrevia(false);
+            };
             // Guarda los colores del diseñador antes de pintar la vista previa:
             // así "Restablecer" puede devolver exactamente esos valores.
             TemaAplicacion.Preparar(this);
@@ -56,9 +64,7 @@ namespace CapaPresentacion
             IconosGoogle.Aplicar(pbTargetaEjemplo, "font_download");
             IconosGoogle.Aplicar(pbSubTargetaEjemplo, "font_download");
             IconosGoogle.Aplicar(btnCerrar, "close");
-            IconosGoogle.Aplicar(btnTopMinimizar, "minimize");
             IconosGoogle.Aplicar(btnGuardar, "save");
-            btnTopMinimizar.Click += (s, e) => WindowState = FormWindowState.Minimized;
             ArrastreFormulario.Habilitar(this, pnlTop);
             ControlesPresentacion.PrepararPaginacion(flTareas);
             ConfigurarListasTransparentes();
@@ -69,7 +75,6 @@ namespace CapaPresentacion
             ConfigurarEditorFuente();
             ConfigurarCuentagotas();
 
-            btnCambiarFuente.Click += (s, e) => AlternarEditorFuente();
             lblFuenteActual.Click += (s, e) => ElegirFuente();
             lblTamanoFuente.Click += (s, e) => ElegirTamanoFuente();
             lblFondoOscuro.Click += (s, e) => ElegirColorTexto(true);
@@ -78,6 +83,7 @@ namespace CapaPresentacion
             btnRestablecerApariencia.Click += BtnRestablecer_Click;
             btnCancelar.Click += BtnCancelar_Click;
             FormClosing += FrmApariencia_FormClosing;
+            FormClosed += (s, e) => temporizadorVistaColor.Dispose();
             AplicarVistaPrevia();
         }
 
@@ -97,17 +103,47 @@ namespace CapaPresentacion
 
         private void ConfigurarEditorFuente()
         {
-            // Se conserva la visibilidad establecida por el diseñador.
+            lblFuenteActual.AutoEllipsis = true;
+            lblTamanoFuente.AutoEllipsis = true;
+            muestraColorTextoOscuro = CrearMuestraColor(lblFondoOscuro);
+            muestraColorTextoClaro = CrearMuestraColor(lblFondoClaro);
+            ActualizarValoresVistaPrevia();
         }
 
-        private void AlternarEditorFuente()
+        private Panel CrearMuestraColor(Control etiqueta)
         {
-            // El cambio visual del editor queda desactivado temporalmente.
+            var muestra = new Panel
+            {
+                Name = "muestra" + etiqueta.Name,
+                Size = new Size(12, 12),
+                BorderStyle = BorderStyle.FixedSingle,
+                TabStop = false,
+                Location = new Point(Math.Max(2, etiqueta.Left - 17),
+                    etiqueta.Top + Math.Max(0, (etiqueta.Height - 12) / 2))
+            };
+            etiqueta.Parent.Controls.Add(muestra);
+            muestra.BringToFront();
+            return muestra;
         }
 
-        private void ActualizarValoresFuente()
+        private void ActualizarValoresVistaPrevia()
         {
-            // Se conservan los textos configurados por el diseñador.
+            if (preferencias == null) return;
+            lblFuenteActual.Text = preferencias.FuenteActual;
+            lblTamanoFuente.Text = preferencias.TamanoFuente;
+            lblFondoOscuro.Text = TextoColor(preferencias.ColorTextoOscuro);
+            lblFondoClaro.Text = TextoColor(preferencias.ColorTextoClaro);
+            lblFondoOscuro.BackColor = Color.Transparent;
+            lblFondoClaro.BackColor = Color.Transparent;
+            if (muestraColorTextoOscuro != null) muestraColorTextoOscuro.BackColor = preferencias.ColorTextoOscuro;
+            if (muestraColorTextoClaro != null) muestraColorTextoClaro.BackColor = preferencias.ColorTextoClaro;
+        }
+
+        private static string TextoColor(Color color)
+        {
+            if (color.ToArgb() == Color.White.ToArgb()) return "Blanco";
+            if (color.ToArgb() == Color.Black.ToArgb()) return "Negro";
+            return String.Format("#{0:X2}{1:X2}{2:X2}", color.R, color.G, color.B);
         }
 
         private void ConfigurarCuentagotas()
@@ -120,7 +156,7 @@ namespace CapaPresentacion
         private void RegistrarCursorYSeleccionColor(Control control)
         {
             if (control == pnlEditor) return;
-            if (control == btnTopMinimizar)
+            if (String.Equals(control.Name, "btnTopMinimizar", StringComparison.Ordinal))
             {
                 control.Cursor = Cursors.Hand;
                 control.MouseDown += (s, e) =>
@@ -128,6 +164,12 @@ namespace CapaPresentacion
                     if (e.Button == MouseButtons.Right)
                         ControlVistaPrevia_Click(s, EventArgs.Empty);
                 };
+                return;
+            }
+            if (control == lblFuenteActual || control == lblTamanoFuente ||
+                control == lblFondoOscuro || control == lblFondoClaro)
+            {
+                control.Cursor = Cursors.Hand;
                 return;
             }
             control.Cursor = Cursors.Cross;
@@ -220,8 +262,8 @@ namespace CapaPresentacion
             if (control == null) return null;
             string nombre = control.Name ?? String.Empty;
             if (nombre == "pnlTop") return RolColor.Cabecera;
-            if (nombre == "btnCerrar") return RolColor.BotonCerrar;
-            if (nombre == "btnTopMinimizar") return RolColor.BotonMinimizar;
+            if (nombre == "btnCerrar" || nombre.StartsWith("btnTop", StringComparison.Ordinal))
+                return RolColor.BotonCerrar;
             if (nombre == "btnCancelar") return RolColor.Primario;
             if (nombre == "btnBorrar" || nombre == "btnQuitar") return RolColor.BotonBorrar;
             if (nombre == "btnSumar" || nombre.StartsWith("btnSumar", StringComparison.Ordinal))
@@ -322,16 +364,23 @@ namespace CapaPresentacion
                 case RolColor.TextoClaro: preferencias.ColorTextoFondoClaro = color.ToArgb(); break;
             }
             PaletaAplicacion.Aplicar(preferencias);
-            AplicarVistaPrevia();
+            temporizadorVistaColor.Stop();
+            temporizadorVistaColor.Start();
         }
 
-        private void AplicarVistaPrevia()
+        private void AplicarVistaPrevia(bool actualizarTipografia = true)
         {
             PaletaAplicacion.Aplicar(preferencias);
             // Vuelve a los colores del diseñador antes de repintar la vista
             // previa; de otro modo algunos controles conservarían la plantilla
             // anterior después de restablecer.
             TemaAplicacion.Restablecer(this);
+            if (actualizarTipografia)
+            {
+                Tipografia.Configurar(preferencias.FuenteActual, preferencias.TamanoFuente);
+                Tipografia.Aplicar(this);
+            }
+            ActualizarValoresVistaPrevia();
             if (!PaletaAplicacion.TieneColoresPersonalizados)
             {
                 IconosGoogle.AplicarPaleta(this);
@@ -362,14 +411,22 @@ namespace CapaPresentacion
             AplicarBotonPrevia(btnSumar, Color.FromArgb(preferencias.BotonSumar));
             AplicarBotonPrevia(btnRestar, Color.FromArgb(preferencias.BotonRestar));
             AplicarBotonPrevia(btnCerrar, Color.FromArgb(preferencias.BotonCerrar));
-            AplicarBotonPrevia(btnTopMinimizar, Color.FromArgb(preferencias.BotonMinimizar));
             AplicarBotonPrevia(btnAgregarTarea, Color.FromArgb(preferencias.BotonAgregarTarea));
             AplicarBotonPrevia(btnEjemplo, Color.FromArgb(preferencias.Primario));
             ActualizarListasTransparentes();
             AplicarContrasteEtiquetas(this);
             IconosGoogle.AplicarPaleta(this);
-            ActualizarValoresFuente();
-            AplicarPaletaEnVentanasPropietarias();
+            ActualizarValoresVistaPrevia();
+        }
+
+        private void AplicarTipografiaEnVentanasPropietarias()
+        {
+            Form propietario = Owner;
+            while (propietario != null && !propietario.IsDisposed)
+            {
+                Tipografia.Aplicar(propietario);
+                propietario = propietario.Owner;
+            }
         }
 
         private void ConfigurarListasTransparentes()
@@ -383,7 +440,7 @@ namespace CapaPresentacion
             }
         }
 
-        private void ActualizarListasTransparentes()
+        internal void ActualizarListasTransparentes()
         {
             foreach (ListBox lista in new[] { listTareaDiaActual, listTareaDiaSeleccionado, listTareaDiaFueraMes, listTareaDiaMes })
             {
@@ -414,8 +471,8 @@ namespace CapaPresentacion
         private static void AplicarBotonPrevia(AntdUI.Button boton, Color fondo)
         {
             boton.BackColor = fondo;
-            boton.BackHover = PaletaAplicacion.AzulHover;
-            boton.BackActive = PaletaAplicacion.AzulPrimario;
+            boton.BackHover = PaletaAplicacion.ColorHover(fondo);
+            boton.BackActive = PaletaAplicacion.ColorPresionado(fondo);
             if (boton.DefaultBack.HasValue && boton.DefaultBack.Value.A > 0)
                 boton.DefaultBack = fondo;
             boton.ForeColor = PaletaAplicacion.ColorTextoContraste(fondo);
@@ -427,7 +484,7 @@ namespace CapaPresentacion
             {
                 if (control is Label || control is AntdUI.Label)
                     control.ForeColor = PaletaAplicacion.ColorTextoContraste(control);
-                if (control is AntdUI.Button || control is ListBox)
+                if (control is AntdUI.Button || control is AntdUI.Input || control is ListBox)
                     control.ForeColor = PaletaAplicacion.ColorTextoContraste(control);
                 AplicarContrasteEtiquetas(control);
             }
@@ -534,6 +591,7 @@ namespace CapaPresentacion
                 fuentes.Width = 330;
                 foreach (string nombre in FontFamily.Families.Select(f => f.Name).Distinct().OrderBy(n => n))
                     fuentes.Items.Add(nombre);
+                if (!fuentes.Items.Contains("Inter")) fuentes.Items.Add("Inter");
                 if (!fuentes.Items.Contains(preferencias.FuenteActual)) fuentes.Items.Add(preferencias.FuenteActual);
                 fuentes.SelectedItem = preferencias.FuenteActual;
                 if (fuentes.SelectedIndex < 0 && fuentes.Items.Count > 0) fuentes.SelectedIndex = 0;
@@ -621,6 +679,7 @@ namespace CapaPresentacion
         {
             try
             {
+                temporizadorVistaColor.Stop();
                 if (idUsuario > 0) AparienciaUsuarioApp.Guardar(idUsuario, preferencias);
                 PaletaAplicacion.Aplicar(preferencias);
                 cierreAutorizado = true;
@@ -697,12 +756,14 @@ namespace CapaPresentacion
                 "Restablecer apariencia", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                 return;
             preferencias = PreferenciasApariencia.PorDefecto;
+            temporizadorVistaColor.Stop();
             PaletaAplicacion.Aplicar(preferencias);
             AplicarVistaPrevia();
         }
 
         private void RevertirCambios()
         {
+            temporizadorVistaColor.Stop();
             preferencias = preferenciasOriginales.Copiar();
             PaletaAplicacion.Aplicar(preferencias);
             AplicarVistaPrevia();

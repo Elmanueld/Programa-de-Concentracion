@@ -34,6 +34,7 @@ namespace CapaPresentacion
             this.pnlLayoutSeleccionadas = new AntdUI.Panel();
             this.flWebSeleccionadas = new CapaPresentacion.BufferedFlowLayoutPanel();
             this.pnlTop = new System.Windows.Forms.Panel();
+            this.btnTopMinimizar = new AntdUI.Button();
             this.btnCerrar = new AntdUI.Button();
             this.lblPanelTop = new System.Windows.Forms.Label();
             this.txtLink = new AntdUI.Input();
@@ -45,7 +46,6 @@ namespace CapaPresentacion
             this.flBusqueda = new CapaPresentacion.BufferedFlowLayoutPanel();
             this.pnlPequenoBuscar = new AntdUI.Panel();
             this.lblPequenaBuscar = new System.Windows.Forms.Label();
-            this.btnTopMinimizar = new AntdUI.Button();
             this.pnlPequenoLink.SuspendLayout();
             this.pnlLayoutSeleccionadas.SuspendLayout();
             this.pnlTop.SuspendLayout();
@@ -93,10 +93,10 @@ namespace CapaPresentacion
             // 
             // flWebSeleccionadas
             // 
-            this.flWebSeleccionadas.AutoScroll = false;
             this.flWebSeleccionadas.BackColor = System.Drawing.Color.Transparent;
             this.flWebSeleccionadas.Location = new System.Drawing.Point(12, 12);
             this.flWebSeleccionadas.Name = "flWebSeleccionadas";
+            this.flWebSeleccionadas.PaginacionHabilitada = true;
             this.flWebSeleccionadas.Size = new System.Drawing.Size(528, 504);
             this.flWebSeleccionadas.TabIndex = 4;
             // 
@@ -112,12 +112,27 @@ namespace CapaPresentacion
             this.pnlTop.Size = new System.Drawing.Size(1380, 60);
             this.pnlTop.TabIndex = 71;
             // 
+            // btnTopMinimizar
+            // 
+            this.btnTopMinimizar.BackActive = System.Drawing.Color.Transparent;
+            this.btnTopMinimizar.BackColor = System.Drawing.Color.Transparent;
+            this.btnTopMinimizar.BackHover = System.Drawing.Color.Transparent;
+            this.btnTopMinimizar.DefaultBack = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(156)))), ((int)(((byte)(195)))));
+            this.btnTopMinimizar.Font = new System.Drawing.Font("Inter", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnTopMinimizar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.btnTopMinimizar.Icon = ((System.Drawing.Image)(resources.GetObject("btnTopMinimizar.Icon")));
+            this.btnTopMinimizar.IconRatio = 1.2F;
+            this.btnTopMinimizar.Location = new System.Drawing.Point(1248, 0);
+            this.btnTopMinimizar.Name = "btnTopMinimizar";
+            this.btnTopMinimizar.Size = new System.Drawing.Size(60, 60);
+            this.btnTopMinimizar.TabIndex = 80;
+            // 
             // btnCerrar
             // 
             this.btnCerrar.BackActive = System.Drawing.Color.Transparent;
             this.btnCerrar.BackColor = System.Drawing.Color.Transparent;
             this.btnCerrar.BackHover = System.Drawing.Color.Transparent;
-            this.btnCerrar.DefaultBack = System.Drawing.Color.Transparent;
+            this.btnCerrar.DefaultBack = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(156)))), ((int)(((byte)(195)))));
             this.btnCerrar.Font = new System.Drawing.Font("Inter", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnCerrar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.btnCerrar.Icon = ((System.Drawing.Image)(resources.GetObject("btnCerrar.Icon")));
@@ -225,10 +240,10 @@ namespace CapaPresentacion
             // 
             // flBusqueda
             // 
-            this.flBusqueda.AutoScroll = false;
             this.flBusqueda.BackColor = System.Drawing.Color.Transparent;
             this.flBusqueda.Location = new System.Drawing.Point(12, 12);
             this.flBusqueda.Name = "flBusqueda";
+            this.flBusqueda.PaginacionHabilitada = true;
             this.flBusqueda.Size = new System.Drawing.Size(744, 504);
             this.flBusqueda.TabIndex = 5;
             // 
@@ -256,24 +271,8 @@ namespace CapaPresentacion
             this.lblPequenaBuscar.TabIndex = 2;
             this.lblPequenaBuscar.Text = "Buscar por nombre";
             // 
-            // btnTopMinimizar
-            // 
-            this.btnTopMinimizar.BackActive = System.Drawing.Color.Transparent;
-            this.btnTopMinimizar.BackColor = System.Drawing.Color.Transparent;
-            this.btnTopMinimizar.BackHover = System.Drawing.Color.Transparent;
-            this.btnTopMinimizar.DefaultBack = System.Drawing.Color.Transparent;
-            this.btnTopMinimizar.Font = new System.Drawing.Font("Inter", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnTopMinimizar.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.btnTopMinimizar.Icon = ((System.Drawing.Image)(resources.GetObject("btnTopMinimizar.Icon")));
-            this.btnTopMinimizar.IconRatio = 1.2F;
-            this.btnTopMinimizar.Location = new System.Drawing.Point(1236, 0);
-            this.btnTopMinimizar.Name = "btnTopMinimizar";
-            this.btnTopMinimizar.Size = new System.Drawing.Size(60, 60);
-            this.btnTopMinimizar.TabIndex = 80;
-            // 
             // frmSeleccionarWeb
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
             this.BackColor = System.Drawing.Color.Lavender;
             this.ClientSize = new System.Drawing.Size(1377, 721);
@@ -289,7 +288,7 @@ namespace CapaPresentacion
             this.Controls.Add(this.pnlPequenoBuscar);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
             this.Name = "frmSeleccionarWeb";
-            this.Text = "frmSeleccionarWeb";
+            this.Text = "Selecciona Webs";
             this.pnlPequenoLink.ResumeLayout(false);
             this.pnlLayoutSeleccionadas.ResumeLayout(false);
             this.pnlTop.ResumeLayout(false);

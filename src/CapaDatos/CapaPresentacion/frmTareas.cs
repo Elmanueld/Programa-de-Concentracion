@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
-using System.Drawing.Drawing2D;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -62,6 +62,8 @@ namespace CapaPresentacion
             IconosGoogle.Aplicar(pbTargetaTarea, "assignment_add");
             IconosGoogle.Aplicar(btnAgregarWeb, "add_link");
             IconosGoogle.Aplicar(btnAgregarApp, "apps");
+            ConfigurarBotonSinFoco(btnAgregarApp);
+            ConfigurarBotonSinFoco(btnAgregarWeb);
             IconosGoogle.Aplicar(btnGuardar, "save");
             IconosGoogle.Aplicar(btnCerrar, "close");
             btnTopMinimizar.Click += (s, e) => WindowState = FormWindowState.Minimized;
@@ -404,7 +406,7 @@ namespace CapaPresentacion
             {
                 CrearEtiquetaRedondeada(
                 mostrarAplicaciones ? "Mostrando aplicaciones" : "Mostrando páginas web",
-                PaletaAplicacion.AzulTarjetaOscura)
+                PaletaAplicacion.FondoSubTarjeta, true)
             };
 
             if (mostrarAplicaciones)
@@ -458,17 +460,35 @@ namespace CapaPresentacion
             Color seleccionado = PaletaAplicacion.AzulHover;
             Color fondoApps = mostrarAplicaciones ? seleccionado : normal;
             Color fondoWebs = mostrarAplicaciones ? normal : seleccionado;
-            pnlSubTargetaAgregaApp.Back = fondoApps;
-            pnlSubTargetaAgregarWeb.Back = fondoWebs;
+            pnlSubTargetaAgregaApp.Back = PaletaAplicacion.FondoSubTarjeta;
+            pnlSubTargetaAgregarWeb.Back = PaletaAplicacion.FondoSubTarjeta;
             AplicarColorBotonCategoria(btnAgregarApp, fondoApps);
             AplicarColorBotonCategoria(btnAgregarWeb, fondoWebs);
+            QuitarFocoVisual(btnAgregarApp);
+            QuitarFocoVisual(btnAgregarWeb);
+        }
+
+        private static void ConfigurarBotonSinFoco(AntdUI.Button boton)
+        {
+            boton.TabStop = false;
+            QuitarFocoVisual(boton);
+            boton.GotFocus += (s, e) => QuitarFocoVisual(boton);
+            boton.MouseUp += (s, e) => QuitarFocoVisual(boton);
+            boton.Click += (s, e) => QuitarFocoVisual(boton);
+        }
+
+        private static void QuitarFocoVisual(AntdUI.Button boton)
+        {
+            PropertyInfo propiedad = typeof(AntdUI.Button).GetProperty("HasFocus");
+            MethodInfo setter = propiedad == null ? null : propiedad.GetSetMethod(true);
+            if (setter != null) setter.Invoke(boton, new object[] { false });
         }
 
         private static void AplicarColorBotonCategoria(AntdUI.Button boton, Color fondo)
         {
             boton.BackColor = fondo;
-            boton.BackHover = PaletaAplicacion.AzulHover;
-            boton.BackActive = PaletaAplicacion.AzulPrimario;
+            boton.BackHover = PaletaAplicacion.ColorHover(fondo);
+            boton.BackActive = PaletaAplicacion.ColorPresionado(fondo);
             boton.DefaultBack = fondo;
             boton.ForeColor = PaletaAplicacion.ColorTextoContraste(fondo);
             IconosGoogle.AplicarPaleta(boton);
@@ -476,26 +496,39 @@ namespace CapaPresentacion
 
         private Control CrearListaVacia(string mensaje)
         {
-            var etiqueta = CrearEtiquetaRedondeada(mensaje, PaletaAplicacion.AzulTarjetaOscura);
+            var etiqueta = CrearEtiquetaRedondeada(mensaje, PaletaAplicacion.FondoSubTarjeta);
             etiqueta.Height = 60;
             return etiqueta;
         }
 
-        private EtiquetaRedondeada CrearEtiquetaRedondeada(string texto, Color color)
+        private AntdUI.Panel CrearEtiquetaRedondeada(string texto, Color color, bool encabezado = false)
         {
-            return new EtiquetaRedondeada
+            var panel = new AntdUI.Panel
             {
                 AutoSize = false,
                 Width = Math.Max(100, flLista.ClientSize.Width - 24),
                 Height = 38,
+                Name = encabezado ? "pnlSubTargetaEncabezadoLista" : "pnlSubTargetaEstadoLista",
+                Back = color,
+                BackColor = Color.Transparent,
+                BorderColor = PaletaAplicacion.BordeSuave,
+                BorderWidth = 1F,
+                Radius = 14,
+                Margin = new Padding(6),
+                Padding = new Padding(8)
+            };
+            panel.Controls.Add(new Label
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Color.Transparent,
                 Font = flLista.Font,
                 Text = texto,
                 TextAlign = ContentAlignment.MiddleCenter,
                 ForeColor = PaletaAplicacion.ColorTextoContraste(color),
-                BackColor = color,
-                Margin = new Padding(6),
-                Padding = new Padding(8)
-            };
+                AutoEllipsis = true,
+                Margin = Padding.Empty
+            });
+            return panel;
         }
 
         private static int LeerMinutos(AntdUI.Input entrada)
@@ -512,30 +545,6 @@ namespace CapaPresentacion
             if (!Int32.TryParse(entrada.Text.Trim().ToLowerInvariant().Replace("min", "").Trim(), out minutos)) minutos = 0;
             minutos = Math.Max(0, Math.Min(1440, minutos + cambio));
             entrada.Text = minutos + " min";
-        }
-
-        private sealed class EtiquetaRedondeada : Label
-        {
-            protected override void OnResize(EventArgs e)
-            {
-                base.OnResize(e);
-                if (Width <= 0 || Height <= 0) return;
-
-                int diametro = Math.Min(
-                    (int)Math.Round(24 * AjustePantalla.EscalaActual(this)), Math.Min(Width, Height));
-                using (var trazado = new GraphicsPath())
-                {
-                    trazado.AddArc(0, 0, diametro, diametro, 180, 90);
-                    trazado.AddArc(Width - diametro, 0, diametro, diametro, 270, 90);
-                    trazado.AddArc(Width - diametro, Height - diametro, diametro, diametro, 0, 90);
-                    trazado.AddArc(0, Height - diametro, diametro, diametro, 90, 90);
-                    trazado.CloseFigure();
-
-                    Region regionAnterior = Region;
-                    Region = new Region(trazado);
-                    if (regionAnterior != null) regionAnterior.Dispose();
-                }
-            }
         }
 
         private void BtnCerrar_Click(object sender, EventArgs e)

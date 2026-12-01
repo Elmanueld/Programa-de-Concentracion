@@ -89,7 +89,7 @@
             this.lblTexto.Font = new System.Drawing.Font("Trebuchet MS", 24F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblTexto.Location = new System.Drawing.Point(264, 36);
             this.lblTexto.Name = "lblTexto";
-            this.lblTexto.Size = new System.Drawing.Size(516, 84);
+            this.lblTexto.Size = new System.Drawing.Size(528, 84);
             this.lblTexto.TabIndex = 1;
             this.lblTexto.Text = "Es hora del descanso";
             this.lblTexto.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -106,7 +106,6 @@
             // 
             // frmDescanso
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
             this.ClientSize = new System.Drawing.Size(800, 450);
             this.Controls.Add(this.pnlTop);
@@ -114,7 +113,7 @@
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
             this.Name = "frmDescanso";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "frmDescanso";
+            this.Text = "Aviso de Descanso";
             this.pnlTop.ResumeLayout(false);
             this.panel1.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();

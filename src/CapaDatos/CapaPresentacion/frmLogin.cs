@@ -444,8 +444,8 @@ namespace CapaPresentacion
             boton.ForeColor = texto;
             boton.ForeHover = texto;
             boton.ForeActive = texto;
-            boton.BackHover = activo ? PaletaAplicacion.AzulHover : Color.FromArgb(232, 238, 249);
-            boton.BackActive = activo ? PaletaAplicacion.AzulPrimario : Color.FromArgb(220, 230, 246);
+            boton.BackHover = PaletaAplicacion.ColorHover(fondo);
+            boton.BackActive = PaletaAplicacion.ColorPresionado(fondo);
             boton.DefaultBorderColor = activo ? PaletaAplicacion.AzulPrimario : Color.FromArgb(242, 245, 251);
         }
 

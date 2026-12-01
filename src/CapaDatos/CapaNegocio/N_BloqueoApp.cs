@@ -48,6 +48,8 @@ namespace CapaNegocio
         // No es una lista persistente de aplicaciones bloqueadas.
         private readonly Dictionary<int, DateTime> _cierresSolicitados =
             new Dictionary<int, DateTime>();
+        private readonly HashSet<string> _aplicacionesNotificadasEnEpisodio =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         private static readonly HashSet<string> ProcesosVitales =
             new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -122,6 +124,8 @@ namespace CapaNegocio
                 _descansoNotificado = null;
                 _programacion = new Programacion();
                 _proximaRecarga = DateTime.MinValue;
+                _cierresSolicitados.Clear();
+                _aplicacionesNotificadasEnEpisodio.Clear();
             }
 
             _temporizador.Change(
@@ -159,6 +163,7 @@ namespace CapaNegocio
                 _programacion = new Programacion();
                 _proximaRecarga = DateTime.MinValue;
                 _cierresSolicitados.Clear();
+                _aplicacionesNotificadasEnEpisodio.Clear();
             }
             while (Interlocked.CompareExchange(ref _cicloEnEjecucion, 0, 0) != 0)
                 Thread.Sleep(10);
@@ -208,6 +213,7 @@ namespace CapaNegocio
                     FinalizarDescansoActivo();
                     _descansoActivo = false;
                     _cierresSolicitados.Clear();
+                    _aplicacionesNotificadasEnEpisodio.Clear();
                     return;
                 }
 
@@ -218,6 +224,7 @@ namespace CapaNegocio
                 if (tareasTrabajando.Count == 0)
                 {
                     _cierresSolicitados.Clear();
+                    _aplicacionesNotificadasEnEpisodio.Clear();
 
                     if (!_descansoActivo)
                     {
@@ -250,6 +257,7 @@ namespace CapaNegocio
                 if (tareasQueBloqueanApps.Count == 0)
                 {
                     _cierresSolicitados.Clear();
+                    _aplicacionesNotificadasEnEpisodio.Clear();
                     return;
                 }
 
@@ -575,6 +583,7 @@ namespace CapaNegocio
             int idProcesoActual = Process.GetCurrentProcess().Id;
             int sesionActual = Process.GetCurrentProcess().SessionId;
             var procesosVistos = new HashSet<int>();
+            var aplicacionesVistas = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             foreach (Process proceso in Process.GetProcesses())
             {
@@ -620,6 +629,8 @@ namespace CapaNegocio
                         }
 
                         procesosVistos.Add(proceso.Id);
+                        string identidadAplicacion = CrearIdentidadAplicacion(nombreProceso, rutaEjecutable);
+                        aplicacionesVistas.Add(identidadAplicacion);
 
                         DateTime solicitudAnterior;
                         if (_cierresSolicitados.TryGetValue(proceso.Id, out solicitudAnterior))
@@ -652,8 +663,11 @@ namespace CapaNegocio
                         if (String.IsNullOrWhiteSpace(nombreParaAviso))
                             nombreParaAviso = nombreProceso;
 
-                        Trace.TraceInformation("Se bloquea la aplicación " + nombreProceso + " (PID " + proceso.Id + ").");
-                        NotificarAplicacionBloqueada(nombreParaAviso, nombreTarea);
+                        if (_aplicacionesNotificadasEnEpisodio.Add(identidadAplicacion))
+                        {
+                            Trace.TraceInformation("Se bloquea la aplicación " + nombreProceso + " (PID " + proceso.Id + ").");
+                            NotificarAplicacionBloqueada(nombreParaAviso, nombreTarea);
+                        }
                         // Empieza el período de gracia incluso si la app no atiende WM_CLOSE.
                         _cierresSolicitados[proceso.Id] = ahora;
                         proceso.CloseMainWindow();
@@ -670,6 +684,16 @@ namespace CapaNegocio
                 if (!procesosVistos.Contains(idProceso))
                     _cierresSolicitados.Remove(idProceso);
             }
+            foreach (string identidad in _aplicacionesNotificadasEnEpisodio.ToList())
+                if (!aplicacionesVistas.Contains(identidad))
+                    _aplicacionesNotificadasEnEpisodio.Remove(identidad);
+        }
+
+        private static string CrearIdentidadAplicacion(string nombreProceso, string rutaEjecutable)
+        {
+            string identidad = String.IsNullOrWhiteSpace(rutaEjecutable)
+                ? nombreProceso : rutaEjecutable.Trim();
+            return (identidad ?? String.Empty).Trim().TrimEnd('\\').ToUpperInvariant();
         }
         private static HashSet<int> ObtenerPidsPermitidosYDescendientes(
     IdentidadesAplicacion permitidas)
@@ -922,6 +946,7 @@ namespace CapaNegocio
 
             _temporizador.Dispose();
             _cierresSolicitados.Clear();
+            _aplicacionesNotificadasEnEpisodio.Clear();
         }
 
         private sealed class Programacion

@@ -213,6 +213,7 @@ namespace CapaPresentacion
             {
                 AutoSize = false,
                 TextAlign = ContentAlignment.MiddleCenter,
+                AutoEllipsis = true,
                 BackColor = Color.Transparent,
                 Font = lista.Font
             };
@@ -246,8 +247,8 @@ namespace CapaPresentacion
             {
                 Text = texto,
                 BackColor = Color.FromArgb(71, 104, 180),
-                BackHover = Color.FromArgb(89, 133, 225),
-                BackActive = Color.FromArgb(89, 133, 225),
+                BackHover = PaletaAplicacion.ColorHover(Color.FromArgb(71, 104, 180)),
+                BackActive = PaletaAplicacion.ColorPresionado(Color.FromArgb(71, 104, 180)),
                 DefaultBack = Color.FromArgb(71, 104, 180),
                 DefaultBorderColor = Color.Transparent,
                 BorderWidth = 0F,
@@ -375,6 +376,7 @@ namespace CapaPresentacion
 
         private static bool EsEncabezadoCategoria(Control control)
         {
+            if (control != null && control.Name == "pnlSubTargetaEncabezadoLista") return true;
             Label etiqueta = control as Label;
             if (etiqueta == null) return false;
             string texto = (etiqueta.Text ?? String.Empty).Trim();
@@ -393,7 +395,7 @@ namespace CapaPresentacion
             elementosPorPagina = CalcularCapacidad();
             paginas = Math.Max(1, (elementos.Count + elementosPorPagina - 1) / elementosPorPagina);
             indicePagina = Math.Max(0, Math.Min(indicePagina, paginas - 1));
-            pagina.Text = (indicePagina + 1).ToString() + " / " + paginas.ToString();
+            pagina.Text = (indicePagina + 1).ToString() + "/" + paginas.ToString();
             anterior.Enabled = true;
             siguiente.Enabled = true;
             AplicarPagina();
@@ -451,18 +453,16 @@ namespace CapaPresentacion
                 // clipped both the rounded label and its text on frmTareas.
                 int siguienteX = Math.Max(margen, anchoBarra - anchoBoton - margen);
                 int anteriorX = Math.Max(margen, siguienteX - anchoBoton - margen);
-                int anchoContadorMinimo = Math.Max(1, (int)Math.Round(32 * escala));
-                int anchoEncabezado = Math.Max(0,
-                    anteriorX - 4 * margen - anchoContadorMinimo);
+                int anchoContador = Math.Max(64, (int)Math.Round(64 * escala));
+                int contadorX = Math.Max(margen, anteriorX - margen - anchoContador);
+                int anchoEncabezado = Math.Max(0, contadorX - 2 * margen);
                 encabezado.SetBounds(margen, Math.Max(0, (altoBarra - (int)Math.Round(38 * escala)) / 2),
                     anchoEncabezado, Math.Max(1, (int)Math.Round(38 * escala)));
                 anterior.SetBounds(anteriorX, Math.Max(0, (altoBarra - altoBoton) / 2),
                     anchoBoton, altoBoton);
                 siguiente.SetBounds(siguienteX, Math.Max(0, (altoBarra - altoBoton) / 2),
                     anchoBoton, altoBoton);
-                int contadorX = encabezado.Right + margen;
-                int contadorDerecha = Math.Max(contadorX + 1, anterior.Left - margen);
-                pagina.SetBounds(contadorX, 0, contadorDerecha - contadorX, altoBarra);
+                pagina.SetBounds(contadorX, 0, Math.Max(1, anchoContador), altoBarra);
             }
             else
             {
@@ -512,7 +512,7 @@ namespace CapaPresentacion
             int paginas = Math.Max(1, (elementos.Count + elementosPorPagina - 1) / elementosPorPagina);
             if (indice < 0 || indice >= paginas || indice == indicePagina) return;
             indicePagina = indice;
-            pagina.Text = (indicePagina + 1).ToString() + " / " + paginas.ToString();
+            pagina.Text = (indicePagina + 1).ToString() + "/" + paginas.ToString();
             anterior.Enabled = true;
             siguiente.Enabled = true;
             AplicarPagina();
@@ -525,13 +525,13 @@ namespace CapaPresentacion
                 fondo = actual.BackColor;
             Color tinta = PaletaAplicacion.ColorTextoContraste(fondo);
             pagina.ForeColor = tinta;
-            Color hover = ControlPaint.Light(fondo, 0.12f);
+            Color hover = PaletaAplicacion.ColorHover(fondo);
             foreach (AntdUI.Button boton in new[] { anterior, siguiente })
             {
                 boton.BackColor = fondo;
                 boton.DefaultBack = fondo;
                 boton.BackHover = hover;
-                boton.BackActive = hover;
+                boton.BackActive = PaletaAplicacion.ColorPresionado(fondo);
                 boton.ForeColor = tinta;
                 boton.DefaultBorderColor = Color.Transparent;
                 boton.BorderWidth = 0F;

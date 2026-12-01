@@ -75,10 +75,35 @@ namespace CapaPresentacion
         public static Color AcentoExito { get; private set; } = Color.FromArgb(36, 116, 62);
         public static Color AcentoPeligro { get; private set; } = Color.FromArgb(188, 39, 39);
         public static bool TieneColoresPersonalizados { get; private set; }
+        private static PreferenciasApariencia aparienciaPersonalizada;
 
         public static void Aplicar(PreferenciasApariencia apariencia)
         {
             if (apariencia == null) return;
+            aparienciaPersonalizada = apariencia.Copiar();
+            AplicarValores(apariencia);
+        }
+
+        /// <summary>
+        /// El modo oscuro siempre usa la plantilla incluida con el programa.
+        /// Al regresar a claro se restaura la apariencia guardada del usuario.
+        /// </summary>
+        internal static void AplicarPlantillaActiva(bool modoOscuro)
+        {
+            if (!modoOscuro && aparienciaPersonalizada != null)
+            {
+                AplicarValores(aparienciaPersonalizada);
+                return;
+            }
+
+            AplicarValores(PreferenciasApariencia.PorDefecto);
+            if (modoOscuro && aparienciaPersonalizada != null)
+                Tipografia.Configurar(aparienciaPersonalizada.FuenteActual,
+                    aparienciaPersonalizada.TamanoFuente);
+        }
+
+        private static void AplicarValores(PreferenciasApariencia apariencia)
+        {
             TieneColoresPersonalizados = ColoresDifierenDePlantilla(apariencia);
             AzulCabecera = Color.FromArgb(apariencia.Cabecera);
             AzulPrimario = Color.FromArgb(apariencia.Primario);
@@ -111,6 +136,7 @@ namespace CapaPresentacion
             DiaActual = Color.FromArgb(apariencia.DiaActual);
             DiaFueraCalendario = Color.FromArgb(apariencia.DiaFueraDeMes);
             BordeSuave = Color.FromArgb(apariencia.BordeSuave);
+            Tipografia.Configurar(apariencia.FuenteActual, apariencia.TamanoFuente);
             // Descansos conservan su color de éxito propio; la personalización
             // no cambia los colores de los formularios de aviso y descanso.
         }
@@ -197,6 +223,25 @@ namespace CapaPresentacion
                 color == Color.FromArgb(35, 48, 70))
                 return AjustarFondo(color);
             return superficieAlternativa;
+        }
+
+        public static Color ColorHover(Color color)
+        {
+            return Mezclar(color, Color.White, 0.14);
+        }
+
+        public static Color ColorPresionado(Color color)
+        {
+            return Mezclar(color, Color.Black, 0.14);
+        }
+
+        private static Color Mezclar(Color baseColor, Color color, double pesoColor)
+        {
+            double pesoBase = 1 - pesoColor;
+            return Color.FromArgb(baseColor.A,
+                (int)Math.Round(baseColor.R * pesoBase + color.R * pesoColor),
+                (int)Math.Round(baseColor.G * pesoBase + color.G * pesoColor),
+                (int)Math.Round(baseColor.B * pesoBase + color.B * pesoColor));
         }
 
         public static Color AjustarTexto(Color color)
@@ -402,6 +447,28 @@ namespace CapaPresentacion
                 anteriorGenerado.Dispose();
         }
 
+        internal static void PrepararIconosBarraSuperior(Control raiz)
+        {
+            if (raiz == null) return;
+            AntdUI.Button boton = raiz as AntdUI.Button;
+            if (boton != null)
+            {
+                string nombre = boton.Name ?? String.Empty;
+                string icono = nombre.IndexOf("CerrarSesion", StringComparison.OrdinalIgnoreCase) >= 0
+                    ? "logout"
+                    : nombre.IndexOf("Minimizar", StringComparison.OrdinalIgnoreCase) >= 0
+                        ? "minimize"
+                        : nombre.IndexOf("Configuracion", StringComparison.OrdinalIgnoreCase) >= 0
+                            ? "settings"
+                            : nombre == "btnCerrar" || nombre.IndexOf("Cerrar", StringComparison.OrdinalIgnoreCase) >= 0
+                                ? "close" : null;
+                EstadoIcono estado;
+                if (!String.IsNullOrEmpty(icono) && !Estados.TryGetValue(boton, out estado))
+                    IconosGoogle.Aplicar(boton, icono);
+            }
+            foreach (Control hijo in raiz.Controls) PrepararIconosBarraSuperior(hijo);
+        }
+
         public static void AplicarPaleta(Control raiz)
         {
             if (raiz == null) return;
@@ -414,11 +481,14 @@ namespace CapaPresentacion
                         AplicarPaleta(hijoPersonalizado);
                     return;
                 }
-                Color color = !PaletaAplicacion.TieneColoresPersonalizados
-                    ? estado.Color
-                    : (raiz is AntdUI.Button || raiz is Button
+                string nombre = raiz.Name ?? String.Empty;
+                bool iconoBarraSuperior = (raiz is AntdUI.Button || raiz is Button) &&
+                    (nombre == "btnCerrar" || nombre.StartsWith("btnTop", StringComparison.Ordinal));
+                Color color = iconoBarraSuperior || PaletaAplicacion.TieneColoresPersonalizados
+                    ? (raiz is AntdUI.Button || raiz is Button
                         ? PaletaAplicacion.IconosPrincipal
-                        : PaletaAplicacion.IconosTarjeta);
+                        : PaletaAplicacion.IconosTarjeta)
+                    : estado.Color;
                 Image actual = ObtenerImagen(raiz);
                 if (color == estado.ColorActual || actual == null)
                 {

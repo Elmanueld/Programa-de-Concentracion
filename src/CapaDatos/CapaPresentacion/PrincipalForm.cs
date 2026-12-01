@@ -63,6 +63,12 @@ namespace CapaPresentacion
             lblVersionTop.AutoEllipsis = true;
             lblBienvenida.AutoEllipsis = true;
             flTopText.WrapContents = false;
+            AjustarLimiteBienvenida();
+            flTopText.Resize += (s, e) =>
+            {
+                AjustarLimiteBienvenida();
+                Tipografia.Aplicar(lblBienvenida);
+            };
             pbFotoDePerfil.Radius = 12;
             AjustePantalla.Preparar(this);
             Icon iconoPrograma = Icon.ExtractAssociatedIcon(Application.ExecutablePath) ?? SystemIcons.Application;
@@ -177,6 +183,12 @@ namespace CapaPresentacion
         {
             lblBienvenida.Text = "Bienvenido, " + (usuario.Nombre ?? String.Empty).Normalize(System.Text.NormalizationForm.FormC);
             ActualizarFotoPerfil(preferencias == null ? null : preferencias.RutaFoto);
+        }
+
+        private void AjustarLimiteBienvenida()
+        {
+            int anchoDisponible = Math.Max(1, flTopText.ClientSize.Width - lblVersionTop.Width - 20);
+            lblBienvenida.MaximumSize = new Size(anchoDisponible, Math.Max(1, flTopText.ClientSize.Height));
         }
 
         private static string ObtenerTextoVersion()

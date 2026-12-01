@@ -29,6 +29,7 @@ namespace CapaPresentacion
             public readonly Dictionary<Control, EstadoControl> Controles =
                 new Dictionary<Control, EstadoControl>();
             public bool ModoOscuro;
+            public bool PermitirPersonalizacion;
         }
 
         private static readonly ConditionalWeakTable<Form, EstadoFormulario> Estados =
@@ -54,6 +55,7 @@ namespace CapaPresentacion
         public static void Preparar(Control control)
         {
             if (control == null || control.IsDisposed) return;
+            if (control is Form) IconosGoogle.PrepararIconosBarraSuperior(control);
             Originales.GetValue(control, CapturarControl);
             foreach (Control hijo in control.Controls) Preparar(hijo);
         }
@@ -107,9 +109,20 @@ namespace CapaPresentacion
         {
             if (formulario == null || formulario.IsDisposed) return;
 
+            IconosGoogle.PrepararIconosBarraSuperior(formulario);
+
+            bool esEditorApariencia = formulario is frmApariencia;
+            bool modoOscuroFormulario = modoOscuro && !esEditorApariencia;
+
+            // El modo oscuro vuelve a la plantilla original; la paleta del
+            // usuario solo participa en modo claro.
+            PaletaAplicacion.AplicarPlantillaActiva(modoOscuroFormulario);
+
             EstadoFormulario estado = Estados.GetValue(formulario,
                 _ => new EstadoFormulario());
-            estado.ModoOscuro = modoOscuro;
+            estado.ModoOscuro = modoOscuroFormulario;
+            estado.PermitirPersonalizacion = !(formulario is frmAviso) &&
+                !(formulario is frmDescanso);
             ModoOscuroActual = modoOscuro;
             ControlesPresentacion.IniciarActualizacionVisual(formulario);
             formulario.SuspendLayout();
@@ -117,11 +130,17 @@ namespace CapaPresentacion
             {
                 CapturarArbol(formulario, estado);
                 foreach (KeyValuePair<Control, EstadoControl> par in estado.Controles)
-                    Aplicar(par.Key, par.Value, modoOscuro, false);
+                    Aplicar(par.Key, par.Value, modoOscuroFormulario, false, estado.PermitirPersonalizacion);
                 foreach (KeyValuePair<Control, EstadoControl> par in estado.Controles)
-                    Aplicar(par.Key, par.Value, modoOscuro, true);
-                IconosGoogle.AplicarPaleta(formulario);
+                    Aplicar(par.Key, par.Value, modoOscuroFormulario, true, estado.PermitirPersonalizacion);
+                AsegurarFondosTransparentesPaneles(formulario);
+                if (estado.PermitirPersonalizacion || !PaletaAplicacion.TieneColoresPersonalizados)
+                    IconosGoogle.AplicarPaleta(formulario);
+                if (estado.PermitirPersonalizacion)
+                    Tipografia.Aplicar(formulario);
                 ActualizarControlesPropios(formulario);
+                frmApariencia apariencia = formulario as frmApariencia;
+                if (apariencia != null) apariencia.ActualizarListasTransparentes();
                 frmTareas tareas = formulario as frmTareas;
                 if (tareas != null) tareas.AplicarTemaCategoria();
             }
@@ -133,9 +152,22 @@ namespace CapaPresentacion
             }
         }
 
+        private static void AsegurarFondosTransparentesPaneles(Control control)
+        {
+            if (control == null || control.IsDisposed) return;
+            if (control is AntdUI.Panel) control.BackColor = Color.Transparent;
+            foreach (Control hijo in control.Controls)
+                AsegurarFondosTransparentesPaneles(hijo);
+        }
+
         private static void ActualizarControlesPropios(Control control)
         {
             if (control == null || control.IsDisposed) return;
+            if (control.Name == "nudNotiPrevia")
+            {
+                Color fondo = PaletaAplicacion.ObtenerFondoVisible(control.Parent);
+                control.ForeColor = PaletaAplicacion.ColorTextoContraste(fondo);
+            }
             ucDia dia = control as ucDia;
             if (dia != null)
             {
@@ -188,6 +220,7 @@ namespace CapaPresentacion
                 {
                     CapturarArbol(e.Control, estado);
                     AplicarArbol(e.Control, estado, estado.ModoOscuro);
+                    if (estado.PermitirPersonalizacion) Tipografia.Aplicar(e.Control);
                 };
             }
 
@@ -207,8 +240,8 @@ namespace CapaPresentacion
             EstadoControl captura;
             if (control == null || control.IsDisposed ||
                 !estado.Controles.TryGetValue(control, out captura)) return;
-            Aplicar(control, captura, modoOscuro, false);
-            Aplicar(control, captura, modoOscuro, true);
+            Aplicar(control, captura, modoOscuro, false, estado.PermitirPersonalizacion);
+            Aplicar(control, captura, modoOscuro, true, estado.PermitirPersonalizacion);
             foreach (Control hijo in control.Controls)
                 AplicarArbol(hijo, estado, modoOscuro);
             ucTareas tarjetaTarea = control as ucTareas;
@@ -221,7 +254,7 @@ namespace CapaPresentacion
         }
 
         private static void Aplicar(Control control, EstadoControl estado, bool modoOscuro,
-            bool soloPrimerPlano)
+            bool soloPrimerPlano, bool permitirPersonalizacion)
         {
             if (control == null || control.IsDisposed) return;
 
@@ -239,7 +272,7 @@ namespace CapaPresentacion
                     object colorOriginal = valor.ValorOriginal;
                     if (!modoOscuro)
                     {
-                        if (PaletaAplicacion.TieneColoresPersonalizados && colorOriginal is Color)
+                        if (permitirPersonalizacion && PaletaAplicacion.TieneColoresPersonalizados && colorOriginal is Color)
                         {
                             Color original = (Color)colorOriginal;
                             if (original.IsEmpty || original.A == 0)
@@ -259,7 +292,7 @@ namespace CapaPresentacion
                     Color color = (Color)colorOriginal;
                     if (color.IsEmpty || color.A == 0) continue;
 
-                    if (PaletaAplicacion.TieneColoresPersonalizados)
+                    if (permitirPersonalizacion && PaletaAplicacion.TieneColoresPersonalizados)
                         color = TransformarPaleta(control, color, valor.Propiedad.Name);
 
                     Color nuevo = TransformarColor(control, color, valor.Propiedad.Name);
@@ -272,6 +305,16 @@ namespace CapaPresentacion
         private static Color TransformarPaleta(Control control, Color original, string nombrePropiedad)
         {
             string nombre = control.Name;
+
+            // El editor de apariencia es un panel fijo de la interfaz; su
+            // fondo conserva el valor del diseñador aunque cambie la paleta.
+            if (nombre == "pnlEditor" && control.FindForm() is frmApariencia)
+                return original;
+
+            if (control is AntdUI.Panel && nombrePropiedad == "BackColor")
+                return Color.Transparent;
+            if (control is ListBox && control.Name.StartsWith("listTareaDia", StringComparison.OrdinalIgnoreCase))
+                return PaletaAplicacion.ObtenerFondoVisible(control.Parent);
 
             // El botón de eliminar cuenta conserva siempre su color de peligro
             // definido en el diseñador, sin importar la plantilla activa.
@@ -290,6 +333,8 @@ namespace CapaPresentacion
                         return ObtenerColorBoton(control, nombrePropiedad);
                     Color? fondoNombrado = ObtenerFondoPorNombre(control);
                     if (fondoNombrado.HasValue) return fondoNombrado.Value;
+                    Color? fondoPorTipo = ObtenerFondoPorTipo(control);
+                    if (fondoPorTipo.HasValue) return fondoPorTipo.Value;
                     if (nombre == "btnCerrar")
                     {
                         if (nombrePropiedad == "BackHover") return PaletaAplicacion.AzulHover;
@@ -299,10 +344,11 @@ namespace CapaPresentacion
                     if (nombrePropiedad == "BackHover") return PaletaAplicacion.AzulHover;
                     if (nombrePropiedad == "BackActive") return PaletaAplicacion.AzulPrimario;
                 }
+                Color? fondoGenerico = ObtenerFondoPorTipo(control);
+                if (fondoGenerico.HasValue) return fondoGenerico.Value;
             }
             if (nombrePropiedad.IndexOf("Border", StringComparison.OrdinalIgnoreCase) >= 0)
-                return original == PaletaAplicacion.BordeSuave || original == Color.FromArgb(190, 205, 232)
-                    ? PaletaAplicacion.BordeSuave : original;
+                return PaletaAplicacion.BordeSuave;
             if (nombrePropiedad.IndexOf("Back", StringComparison.OrdinalIgnoreCase) >= 0 ||
                 nombrePropiedad.IndexOf("Fill", StringComparison.OrdinalIgnoreCase) >= 0 ||
                 nombrePropiedad.IndexOf("Surface", StringComparison.OrdinalIgnoreCase) >= 0)
@@ -362,15 +408,31 @@ namespace CapaPresentacion
             return null;
         }
 
+        /// <summary>Da a todo control visual una referencia de plantilla aunque
+        /// su nombre no tenga una regla específica.</summary>
+        private static Color? ObtenerFondoPorTipo(Control control)
+        {
+            if (control == null) return null;
+            if (control is Form) return PaletaAplicacion.FondoClaro;
+            if (control is AntdUI.Button || control is Button)
+                return ObtenerColorBoton(control, "Back");
+            if (control is AntdUI.Panel)
+                return control.Parent is AntdUI.Panel
+                    ? PaletaAplicacion.FondoSubTarjeta : PaletaAplicacion.PanelClaro;
+            if (control is Panel || control is TextBoxBase || control is ComboBox ||
+                control is ListBox || control is DataGridView)
+                return PaletaAplicacion.PanelClaro;
+            return PaletaAplicacion.PanelClaro;
+        }
+
         private static Color ObtenerColorBoton(Control control, string nombrePropiedad)
         {
             Color? color = ObtenerColorBotonPorNombre(control);
             string nombre = control == null ? String.Empty : control.Name ?? String.Empty;
-            if ((nombre == "btnBorrar" || nombre == "btnQuitar") && color.HasValue)
-                return color.Value;
-            if (nombrePropiedad == "BackHover") return PaletaAplicacion.AzulHover;
-            if (nombrePropiedad == "BackActive") return PaletaAplicacion.AzulPrimario;
-            return color ?? PaletaAplicacion.AzulPrimario;
+            Color fondo = color ?? PaletaAplicacion.AzulPrimario;
+            if (nombrePropiedad == "BackHover") return PaletaAplicacion.ColorHover(fondo);
+            if (nombrePropiedad == "BackActive") return PaletaAplicacion.ColorPresionado(fondo);
+            return fondo;
         }
 
         private static Color? ObtenerColorBotonPorNombre(Control control)
@@ -378,8 +440,8 @@ namespace CapaPresentacion
             if (control == null) return null;
             string nombre = control.Name ?? String.Empty;
             if (nombre == "btnEliminarCuenta") return null;
-            if (nombre == "btnCerrar") return PaletaAplicacion.BotonCerrar;
-            if (nombre == "btnTopMinimizar") return PaletaAplicacion.BotonMinimizar;
+            if (nombre == "btnCerrar" || nombre.StartsWith("btnTop", StringComparison.Ordinal))
+                return PaletaAplicacion.BotonCerrar;
             if (nombre == "btnCancelar") return PaletaAplicacion.AzulPrimario;
             if (nombre == "btnBorrar" || nombre == "btnQuitar")
                 return PaletaAplicacion.BotonBorrar;

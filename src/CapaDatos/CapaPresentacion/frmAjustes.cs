@@ -417,7 +417,19 @@ namespace CapaPresentacion
                 if (resultado == DialogResult.OK && usuario != null)
                 {
                     AparienciaUsuarioApp.Aplicar(usuario.IdUsuario);
-                    TemaAplicacion.Aplicar(this, TemaAplicacion.ModoOscuroActual);
+                    // Elegir una plantilla personal pone la interfaz en claro.
+                    // Se guarda ahora porque la apariencia ya fue confirmada,
+                    // aunque el usuario cierre Ajustes sin guardar otros cambios.
+                    preferencias.ModoOscuro = false;
+                    sClaroOscuro.Checked = false;
+                    PreferenciasUsuarioApp.Guardar(usuario.IdUsuario, preferencias);
+                    TemaAplicacion.Aplicar(this, false);
+                    Form propietario = Owner;
+                    while (propietario != null && !propietario.IsDisposed)
+                    {
+                        TemaAplicacion.Aplicar(propietario, false);
+                        propietario = propietario.Owner;
+                    }
                 }
             }
         }

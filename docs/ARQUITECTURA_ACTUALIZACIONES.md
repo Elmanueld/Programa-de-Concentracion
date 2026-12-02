@@ -37,7 +37,7 @@ El programa debe admitir dos canales independientes:
 - DEV usa nombres de instancia y archivos locales separados, incluida su base SQLite, preferencias de apariencia y credenciales offline. STABLE conserva sus rutas existentes.
 - El manifiesto público está en `https://elmanueld.github.io/Programa-de-Concentracion/dev/latest.json`; la primera instalación se inicia con `https://elmanueld.github.io/Programa-de-Concentracion/dev/InstalarDev.ps1`.
 
-GitHub Pages está habilitado como sitio público con el origen **GitHub Actions** y HTTPS. El workflow requiere `pages: write` e `id-token: write` y despliega DEV desde el entorno independiente `github-pages-dev`, para no depender de las reglas de protección del entorno STABLE. Los paquetes se sirven en HTTPS; el cliente no contiene secretos.
+GitHub Pages está habilitado como sitio público con el origen **GitHub Actions** y HTTPS. El workflow requiere `actions: read`, `pages: write` e `id-token: write`; despliega DEV desde el entorno independiente `github-pages-dev`, para no depender de las reglas de protección del entorno STABLE. Los paquetes se sirven en HTTPS; el cliente no contiene secretos.
 
 ### Pruebas y separación
 

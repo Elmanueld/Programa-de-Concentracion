@@ -28,6 +28,7 @@ if ($info.ProductName -ne 'Programa de Concentración' -or
 }
 
 New-Item -ItemType Directory -Path $carpetaAplicacion -Force | Out-Null
+New-Item -ItemType Directory -Path $raizPaquete -Force | Out-Null
 $archivos = Get-ChildItem -LiteralPath $salidaRelease -File -Recurse | Where-Object {
     $_.Extension -notin '.pdb', '.xml' -and $_.Name -notlike '*.vshost.*'
 }
@@ -67,5 +68,15 @@ $pagina = @'
 <p>Build actual: <a href="latest.json">ver manifiesto</a>.</p></main></body></html>
 '@
 [IO.File]::WriteAllText((Join-Path $raizPaquete 'index.html'), $pagina, [Text.UTF8Encoding]::new($false))
+
+$paginaRaiz = @'
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="0; url=dev/">
+<title>Programa de Concentración</title>
+<body><main><h1>Programa de Concentración</h1>
+<p>Abriendo el canal DEV. Si no ocurre automáticamente, <a href="dev/">continúa aquí</a>.</p></main></body></html>
+'@
+[IO.File]::WriteAllText((Join-Path $sitio 'index.html'), $paginaRaiz, [Text.UTF8Encoding]::new($false))
 Write-Host "Paquete DEV creado: $rutaZip"
 Write-Host "SHA256: $hash"

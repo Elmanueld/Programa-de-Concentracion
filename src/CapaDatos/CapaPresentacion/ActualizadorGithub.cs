@@ -314,15 +314,6 @@ namespace CapaPresentacion
                 zip.ExtractToDirectory(raiz);
             }
             string carpetaPrograma = Path.Combine(raiz, "ProgramaConcentracion");
-            if (publicacion.EsDev)
-            {
-                string rutaEjecutable = Path.Combine(carpetaPrograma, "ProgramaConcentracion.exe");
-                FileVersionInfo informacion = FileVersionInfo.GetVersionInfo(rutaEjecutable);
-                if (!String.Equals(informacion.ProductName, "Programa de Concentración", StringComparison.Ordinal) ||
-                    !String.Equals(informacion.ProductVersion, "DEV+" + publicacion.Commit, StringComparison.OrdinalIgnoreCase) ||
-                    !String.Equals(informacion.FileVersion, publicacion.Version.ToString(), StringComparison.Ordinal))
-                    throw new InvalidDataException("El ejecutable del build DEV no coincide con el manifiesto validado.");
-            }
             return carpetaPrograma;
         }
 

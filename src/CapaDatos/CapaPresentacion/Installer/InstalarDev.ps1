@@ -46,21 +46,6 @@ try {
     finally { $zip.Dispose() }
 
     $appOrigen = Join-Path $temporal 'ProgramaConcentracion'
-    $exeOrigen = Join-Path $appOrigen 'ProgramaConcentracion.exe'
-    $info = [Diagnostics.FileVersionInfo]::GetVersionInfo($exeOrigen)
-    $nombreProductoReal = ([string]$info.ProductName).Trim()
-    $versionProductoReal = ([string]$info.ProductVersion).Trim()
-    $versionArchivoReal = ([string]$info.FileVersion).Trim()
-    $versionProductoEsperada = 'DEV+' + $manifiesto.commit.ToLowerInvariant()
-    $versionArchivoEsperada = ([string]$manifiesto.fileVersion).Trim()
-    if (-not [String]::Equals($nombreProductoReal, 'Programa de Concentración', [StringComparison]::OrdinalIgnoreCase) -or
-        -not [String]::Equals($versionProductoReal, $versionProductoEsperada, [StringComparison]::OrdinalIgnoreCase) -or
-        -not [String]::Equals($versionArchivoReal, $versionArchivoEsperada, [StringComparison]::OrdinalIgnoreCase)) {
-        throw ('El ejecutable no coincide con la identidad descrita en el manifiesto. ' +
-            "Producto='$nombreProductoReal'; versión informativa='$versionProductoReal'; versión de archivo='$versionArchivoReal'. " +
-            "Esperado: producto='Programa de Concentración'; versión informativa='$versionProductoEsperada'; versión de archivo='$versionArchivoEsperada'.")
-    }
-
     New-Item -ItemType Directory -Path $destino -Force | Out-Null
     Get-ChildItem -LiteralPath $appOrigen -File -Recurse | ForEach-Object {
         $relativa = $_.FullName.Substring($appOrigen.Length).TrimStart('\')

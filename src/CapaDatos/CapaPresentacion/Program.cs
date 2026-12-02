@@ -16,8 +16,10 @@ namespace CapaPresentacion
         internal static bool InicioDesdeWindows { get; private set; }
         internal static bool CierreControladoPorErrorCritico { get; set; }
         internal static bool SalidaSolicitada { get; set; }
-        private const string NombreMutexInstancia = "Local\\ProgramaDeConcentracion.InstanciaUnica";
-        private const string NombreEventoInstancia = "Local\\ProgramaDeConcentracion.MostrarVentana";
+        private static readonly string NombreMutexInstancia =
+            "Local\\ProgramaDeConcentracion.InstanciaUnica" + CanalActualizaciones.SufijoInstancia;
+        private static readonly string NombreEventoInstancia =
+            "Local\\ProgramaDeConcentracion.MostrarVentana" + CanalActualizaciones.SufijoInstancia;
         private static PrincipalForm principalActual;
         private static frmLogin loginActual;
 
@@ -63,6 +65,19 @@ namespace CapaPresentacion
                 }
 
                 InicioDesdeWindows = inicioDesdeWindows;
+                if (CanalActualizaciones.EsDev)
+                {
+                    Environment.SetEnvironmentVariable("PC_BUILD_CHANNEL", "DEV");
+                    if (String.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("PC_SQLITE_LOCAL_PATH")))
+                    {
+                        string carpetaDatosDev = Path.Combine(
+                            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                            CanalActualizaciones.CarpetaDatosLocal, "DatosOffline");
+                        Directory.CreateDirectory(carpetaDatosDev);
+                        Environment.SetEnvironmentVariable("PC_SQLITE_LOCAL_PATH",
+                            Path.Combine(carpetaDatosDev, "ProgramaConcentracion.sqlite"));
+                    }
+                }
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
                 Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
@@ -122,7 +137,7 @@ namespace CapaPresentacion
             {
                 string carpeta = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "Programa-de-Concentracion", "Logs");
+                    CanalActualizaciones.CarpetaDatosLocal, "Logs");
                 Directory.CreateDirectory(carpeta);
                 Trace.Listeners.Add(new TextWriterTraceListener(
                     Path.Combine(carpeta, "diagnostico.log")));

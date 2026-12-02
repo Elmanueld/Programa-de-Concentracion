@@ -29,9 +29,7 @@ namespace CapaNegocio
         {
             get
             {
-                string carpeta = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "Programa-de-Concentracion", "SesionLocal");
+                string carpeta = ObtenerCarpetaSesion();
                 Directory.CreateDirectory(carpeta);
                 return Path.Combine(carpeta, "credencial.bin");
             }
@@ -39,10 +37,18 @@ namespace CapaNegocio
 
         private static string RutaAutoInicioDeshabilitado(int idUsuario)
         {
-            string carpeta = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "Programa-de-Concentracion", "SesionLocal");
+            string carpeta = ObtenerCarpetaSesion();
             return Path.Combine(carpeta, "sin-auto-inicio-" + idUsuario + ".flag");
+        }
+
+        private static string ObtenerCarpetaSesion()
+        {
+            string raiz = String.Equals(Environment.GetEnvironmentVariable("PC_BUILD_CHANNEL"),
+                "DEV", StringComparison.OrdinalIgnoreCase)
+                ? "Programa-de-Concentracion-DEV"
+                : "Programa-de-Concentracion";
+            return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                raiz, "SesionLocal");
         }
 
         public static void Guardar(E_Usuario usuario, string hashContrasena, string contrasena)

@@ -11,7 +11,9 @@ internal static class PruebasInterfaz
     {
         Application.EnableVisualStyles();
         string modoAnterior = Environment.GetEnvironmentVariable("PC_MODO_DEMOSTRACION");
+        string omitirActualizacionesAnterior = Environment.GetEnvironmentVariable("PC_SKIP_UPDATE_CHECK");
         Environment.SetEnvironmentVariable("PC_MODO_DEMOSTRACION", "false");
+        Environment.SetEnvironmentVariable("PC_SKIP_UPDATE_CHECK", "true");
         try
         {
             using (var ventana = new frmLogin())
@@ -57,6 +59,7 @@ internal static class PruebasInterfaz
         finally
         {
             Environment.SetEnvironmentVariable("PC_MODO_DEMOSTRACION", modoAnterior);
+            Environment.SetEnvironmentVariable("PC_SKIP_UPDATE_CHECK", omitirActualizacionesAnterior);
         }
     }
 
@@ -92,7 +95,7 @@ internal static class PruebasInterfaz
             });
             for (int i = 1; i <= 4; i++)
             {
-                var tarjeta = new Panel { Size = new Size(100, 70), Margin = new Padding(4) };
+                var tarjeta = new Panel { Size = new Size(101, 70), Margin = new Padding(4) };
                 tarjeta.Controls.Add(new Label
                 {
                     Text = "Aplicación " + i,

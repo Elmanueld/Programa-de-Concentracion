@@ -193,11 +193,9 @@ namespace CapaPresentacion
 
         private static string ObtenerTextoVersion()
         {
-            string texto = System.Diagnostics.FileVersionInfo
-                .GetVersionInfo(Application.ExecutablePath).FileVersion;
-            Version version;
-            if (!Version.TryParse(texto, out version)) return "Versión desconocida";
-            return "v" + version.Major + "." + version.Minor + "." + Math.Max(0, version.Build);
+            // La etiqueta del calendario identifica la línea del producto; el
+            // actualizador sigue usando la versión completa del ejecutable.
+            return "v1.0";
         }
 
         private void ActualizarFotoPerfil(string ruta)

@@ -23,6 +23,9 @@ namespace CapaPresentacion
         private const string ApiUltimaPublicacion =
             "https://api.github.com/repos/Elmanueld/Programa-de-Concentracion/releases/latest";
         private const string NombrePaquetePortable = "ProgramaConcentracion-Portatil.zip";
+        private const string NombrePaqueteDev = "ProgramaConcentracion-DEV.zip";
+        private const string ManifiestoDev =
+            "https://elmanueld.github.io/Programa-de-Concentracion/dev/latest.json";
         private static int comprobacionIniciada;
 
         static ActualizadorGithub()
@@ -32,6 +35,8 @@ namespace CapaPresentacion
 
         public static async void ComprobarYOfrecer(IWin32Window propietario)
         {
+            if (String.Equals(Environment.GetEnvironmentVariable("PC_SKIP_UPDATE_CHECK"), "true",
+                StringComparison.OrdinalIgnoreCase)) return;
             if (Interlocked.Exchange(ref comprobacionIniciada, 1) != 0) return;
 
             try
@@ -41,21 +46,29 @@ namespace CapaPresentacion
                     (propietario is Form formulario && (formulario.IsDisposed || !formulario.IsHandleCreated)))
                     return;
 
-                string mensaje = "Hay una versión nueva del Programa de Concentración (" + publicada.Version + ").\r\n\r\n" +
+                string versionTexto = publicada.EsDev
+                    ? "DEV " + publicada.Commit.Substring(0, 8)
+                    : publicada.Version.ToString();
+                string mensaje = "Hay una versión nueva del Programa de Concentración (" + versionTexto + ").\r\n\r\n" +
                     "¿Quieres instalarla ahora? El programa se cerrará y volverá a abrirse al terminar la actualización.";
-                Trace.TraceInformation("Hay una actualización disponible: {0}.", publicada.Version);
+                Trace.TraceInformation("Hay una actualización disponible: {0}.", versionTexto);
                 DialogResult respuesta = MostrarPreguntaActualizacion(propietario, mensaje);
                 Trace.TraceInformation("Respuesta a la oferta de actualización: {0}.", respuesta);
                 if (respuesta != DialogResult.Yes) return;
 
                 string carpeta = PrepararPaquetePortable(publicada);
-                string script = Path.Combine(carpeta, "ActualizarInstalacion.ps1");
+                string script = Path.Combine(carpeta,
+                    publicada.EsDev ? "ActualizarDev.ps1" : "ActualizarInstalacion.ps1");
                 if (!File.Exists(script) || !File.Exists(Path.Combine(carpeta, "ProgramaConcentracion.exe")))
                     throw new InvalidDataException("El paquete de actualización está incompleto.");
 
                 string argumentos = "-NoLogo -NoProfile -ExecutionPolicy Bypass -File \"" + script +
                     "\" -Origen \"" + carpeta + "\" -Destino \"" + Application.StartupPath +
-                    "\" -Ejecutable \"" + Application.ExecutablePath + "\" -Reiniciar";
+                    "\" -Ejecutable \"" + Application.ExecutablePath + "\"" +
+                    (publicada.EsDev
+                        ? " -ProcessId " + Process.GetCurrentProcess().Id + " -Commit " + publicada.Commit
+                        : String.Empty) +
+                    " -Reiniciar";
 
                 var inicio = new ProcessStartInfo
                 {
@@ -63,7 +76,7 @@ namespace CapaPresentacion
                         "WindowsPowerShell\\v1.0\\powershell.exe"),
                     Arguments = argumentos,
                     UseShellExecute = true,
-                    Verb = "runas",
+                    Verb = publicada.EsDev ? String.Empty : "runas",
                     WindowStyle = ProcessWindowStyle.Hidden,
                     WorkingDirectory = carpeta
                 };
@@ -148,6 +161,55 @@ namespace CapaPresentacion
 
         private static Publicacion ConsultarUltimaPublicacion()
         {
+            return CanalActualizaciones.EsDev
+                ? ConsultarUltimaPublicacionDev()
+                : ConsultarUltimaPublicacionStable();
+        }
+
+        private static Publicacion ConsultarUltimaPublicacionDev()
+        {
+            try
+            {
+                string commitActual = CanalActualizaciones.CommitActual;
+                if (String.IsNullOrWhiteSpace(commitActual)) return null;
+
+                string json;
+                var solicitud = (HttpWebRequest)WebRequest.Create(ManifiestoDev + "?t=" + DateTime.UtcNow.Ticks);
+                solicitud.Method = "GET";
+                solicitud.Proxy = null;
+                solicitud.Accept = "application/json";
+                solicitud.UserAgent = "Programa-de-Concentracion-Dev-Updater/1.0";
+                solicitud.Timeout = 7000;
+                solicitud.ReadWriteTimeout = 7000;
+                solicitud.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
+                using (var respuesta = (HttpWebResponse)solicitud.GetResponse())
+                using (var lector = new StreamReader(respuesta.GetResponseStream()))
+                    json = lector.ReadToEnd();
+
+                ManifiestoDev manifiesto = CanalActualizaciones.ParsearManifiestoDev(json, commitActual);
+                if (manifiesto == null) return null;
+                Trace.TraceInformation("Build DEV local {0}; último build DEV {1}.",
+                    commitActual, manifiesto.Commit);
+                return new Publicacion(manifiesto);
+            }
+            catch (WebException ex)
+            {
+                var respuesta = ex.Response as HttpWebResponse;
+                if (respuesta != null)
+                    Trace.TraceWarning("No se pudo consultar el canal DEV: HTTP " + (int)respuesta.StatusCode);
+                else
+                    Trace.TraceInformation("No se pudo consultar el canal DEV; se continuará sin actualización en línea.");
+                return null;
+            }
+            catch (Exception ex)
+            {
+                Trace.TraceWarning("No se pudo comprobar el último build DEV: " + ex.GetType().Name);
+                return null;
+            }
+        }
+
+        private static Publicacion ConsultarUltimaPublicacionStable()
+        {
             try
             {
                 string json;
@@ -221,7 +283,7 @@ namespace CapaPresentacion
         {
             string raiz = Path.Combine(Path.GetTempPath(), "ProgramaConcentracion-Actualizacion-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(raiz);
-            string archivoZip = Path.Combine(raiz, NombrePaquetePortable);
+            string archivoZip = Path.Combine(raiz, publicacion.EsDev ? NombrePaqueteDev : NombrePaquetePortable);
             var solicitud = (HttpWebRequest)WebRequest.Create(publicacion.Url);
             solicitud.Method = "GET";
             solicitud.Proxy = null;
@@ -244,13 +306,24 @@ namespace CapaPresentacion
             {
                 string[] encontrados = zip.Entries.Select(e => e.FullName).ToArray();
                 string prefijo = "ProgramaConcentracion/";
+                string scriptEsperado = publicacion.EsDev ? "ActualizarDev.ps1" : "ActualizarInstalacion.ps1";
                 if (!encontrados.Contains(prefijo + "ProgramaConcentracion.exe", StringComparer.OrdinalIgnoreCase) ||
-                    !encontrados.Contains(prefijo + "ActualizarInstalacion.ps1", StringComparer.OrdinalIgnoreCase) ||
+                    !encontrados.Contains(prefijo + scriptEsperado, StringComparer.OrdinalIgnoreCase) ||
                     encontrados.Any(e => Path.IsPathRooted(e) || e.Replace('\\', '/').Split('/').Any(p => p == "..")))
                     throw new InvalidDataException("El ZIP portátil no tiene el contenido esperado.");
                 zip.ExtractToDirectory(raiz);
             }
-            return Path.Combine(raiz, "ProgramaConcentracion");
+            string carpetaPrograma = Path.Combine(raiz, "ProgramaConcentracion");
+            if (publicacion.EsDev)
+            {
+                string rutaEjecutable = Path.Combine(carpetaPrograma, "ProgramaConcentracion.exe");
+                FileVersionInfo informacion = FileVersionInfo.GetVersionInfo(rutaEjecutable);
+                if (!String.Equals(informacion.ProductName, "Programa de Concentración", StringComparison.Ordinal) ||
+                    !String.Equals(informacion.ProductVersion, "DEV+" + publicacion.Commit, StringComparison.OrdinalIgnoreCase) ||
+                    !String.Equals(informacion.FileVersion, publicacion.Version.ToString(), StringComparison.Ordinal))
+                    throw new InvalidDataException("El ejecutable del build DEV no coincide con el manifiesto validado.");
+            }
+            return carpetaPrograma;
         }
 
         private static Version ParsearVersion(string texto)
@@ -274,10 +347,23 @@ namespace CapaPresentacion
                 Version = version;
                 Url = url;
                 Sha256 = sha256;
+                Commit = null;
+                EsDev = false;
+            }
+
+            public Publicacion(ManifiestoDev manifiesto)
+            {
+                Version = manifiesto.VersionArchivo;
+                Url = manifiesto.Url;
+                Sha256 = manifiesto.Sha256;
+                Commit = manifiesto.Commit;
+                EsDev = true;
             }
             public Version Version { get; private set; }
             public string Url { get; private set; }
             public string Sha256 { get; private set; }
+            public string Commit { get; private set; }
+            public bool EsDev { get; private set; }
         }
     }
 }

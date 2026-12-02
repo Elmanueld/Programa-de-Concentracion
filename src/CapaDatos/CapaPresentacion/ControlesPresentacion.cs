@@ -395,7 +395,7 @@ namespace CapaPresentacion
             elementosPorPagina = CalcularCapacidad();
             paginas = Math.Max(1, (elementos.Count + elementosPorPagina - 1) / elementosPorPagina);
             indicePagina = Math.Max(0, Math.Min(indicePagina, paginas - 1));
-            pagina.Text = (indicePagina + 1).ToString() + "/" + paginas.ToString();
+            pagina.Text = (indicePagina + 1).ToString() + " / " + paginas.ToString();
             anterior.Enabled = true;
             siguiente.Enabled = true;
             AplicarPagina();
@@ -512,7 +512,7 @@ namespace CapaPresentacion
             int paginas = Math.Max(1, (elementos.Count + elementosPorPagina - 1) / elementosPorPagina);
             if (indice < 0 || indice >= paginas || indice == indicePagina) return;
             indicePagina = indice;
-            pagina.Text = (indicePagina + 1).ToString() + "/" + paginas.ToString();
+            pagina.Text = (indicePagina + 1).ToString() + " / " + paginas.ToString();
             anterior.Enabled = true;
             siguiente.Enabled = true;
             AplicarPagina();

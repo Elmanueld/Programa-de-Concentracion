@@ -1,0 +1,140 @@
+name: Build and publish DEV updates
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dev-update-feed
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/dev'
+    runs-on: windows-2022
+    outputs:
+      publish: ${{ steps.freshness.outputs.publish }}
+      commit: ${{ steps.freshness.outputs.commit }}
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Set up NuGet
+        uses: NuGet/setup-nuget@v2
+
+      - name: Restore packages
+        run: nuget restore src/CapaDatos/ProgramaConcentracion.sln -NonInteractive
+
+      - name: Stamp DEV commit identity
+        shell: pwsh
+        run: |
+          $sha = $env:GITHUB_SHA.ToLowerInvariant()
+          if ($sha -notmatch '^[0-9a-f]{40}$') { throw "Invalid commit SHA: $sha" }
+          $path = 'src/CapaDatos/CapaPresentacion/Properties/AssemblyInfo.cs'
+          $source = Get-Content -LiteralPath $path -Raw
+          $line = '[assembly: AssemblyInformationalVersion("DEV+' + $sha + '")]'
+          $source = [regex]::Replace($source, '(?m)^\[assembly: AssemblyInformationalVersion\("[^"]+"\)\]\r?\n?', '')
+          $source = $source.TrimEnd() + "`r`n" + $line + "`r`n"
+          Set-Content -LiteralPath $path -Value $source -NoNewline -Encoding UTF8
+
+      - name: Build Release
+        run: msbuild src/CapaDatos/ProgramaConcentracion.sln /restore /t:Rebuild /p:Configuration=Release /p:Platform="Any CPU" /p:CrearPaqueteRelease=false /m /verbosity:minimal
+
+      - name: Build WinForms tests
+        run: msbuild tests/Pruebas.csproj /restore /t:Rebuild /p:Configuration=Release /verbosity:minimal
+
+      - name: Run backend tests
+        run: dotnet run --project src/CapaDatos/Backend.Tests/Backend.Tests.csproj --configuration Release --no-build
+
+      - name: Run client tests
+        run: .\tests\bin\Release\Pruebas.exe
+
+      - name: Run WinForms interface tests
+        run: .\tests\bin\Release\Pruebas.exe --interfaz
+
+      - name: Skip obsolete builds
+        id: freshness
+        shell: pwsh
+        run: |
+          $sha = $env:GITHUB_SHA.ToLowerInvariant()
+          $remoteLine = git ls-remote origin refs/heads/dev
+          $head = (($remoteLine -split '\s+')[0]).ToLowerInvariant()
+          "commit=$sha" >> $env:GITHUB_OUTPUT
+          if ($head -ne $sha) {
+            "publish=false" >> $env:GITHUB_OUTPUT
+            Write-Host "Skipping $sha because dev has advanced to $head."
+          } else {
+            "publish=true" >> $env:GITHUB_OUTPUT
+          }
+
+      - name: Create DEV package and manifest
+        if: steps.freshness.outputs.publish == 'true'
+        shell: pwsh
+        run: .\src\CapaDatos\CapaPresentacion\Installer\CrearPaqueteDev.ps1 -CommitSha $env:GITHUB_SHA -SalidaSitio "$env:RUNNER_TEMP\dev-site"
+
+      - name: Upload Pages site
+        if: steps.freshness.outputs.publish == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dev-update-site
+          path: ${{ runner.temp }}/dev-site
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    needs: build
+    if: needs.build.result == 'success' && needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Download DEV site
+        uses: actions/download-artifact@v4
+        with:
+          name: dev-update-site
+          path: dev-site
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dev-site
+
+      - name: Deploy DEV feed
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Verify deployed manifest
+        env:
+          EXPECTED_COMMIT: ${{ needs.build.outputs.commit }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $url = 'https://elmanueld.github.io/Programa-de-Concentracion/dev/latest.json?t=' + [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+          $manifest = Invoke-RestMethod -Uri $url -TimeoutSec 30
+          if ($manifest.channel -cne 'DEV' -or $manifest.commit -cne $env:EXPECTED_COMMIT) {
+            throw 'The deployed DEV manifest does not match this workflow commit.'
+          }
+          $zip = Join-Path $env:RUNNER_TEMP 'ProgramaConcentracion-DEV.zip'
+          Invoke-WebRequest -Uri $manifest.assetUrl -OutFile $zip -UseBasicParsing -TimeoutSec 90
+          $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
+          if ($hash -cne $manifest.sha256) { throw 'The deployed DEV package failed SHA-256 verification.' }
+        shell: pwsh

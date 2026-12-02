@@ -116,7 +116,7 @@ namespace CapaPresentacion
             if (idUsuario <= 0) throw new ArgumentException("El usuario no es válido.");
             string carpeta = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "Programa-de-Concentracion", "Usuarios", idUsuario.ToString());
+                CanalActualizaciones.CarpetaDatosLocal, "Usuarios", idUsuario.ToString());
             Directory.CreateDirectory(carpeta);
             return Path.Combine(carpeta, "apariencia.xml");
         }

@@ -21,34 +21,27 @@ El programa debe admitir dos canales independientes:
 - Los pushes de DEV y sus builds no deben cambiar la versión estable ni aparecer como actualizaciones para una instalación STABLE.
 - Se conserva la validación de versión y SHA-256 de los paquetes oficiales.
 
-## Estado actual inspeccionado
+## Implementación
 
-El sistema todavía no implementa DEV. El comportamiento actual es únicamente STABLE:
+### Canal STABLE
 
-1. `ActualizadorGithub` consulta `releases/latest` en GitHub.
-2. Compara el tag de esa Release con `AssemblyFileVersion` del ejecutable instalado.
-3. Solo ofrece instalar si el tag es superior y la Release contiene `ProgramaConcentracion-Portatil.zip` con digest SHA-256.
-4. Comprueba el hash, valida las rutas y archivos del ZIP y ejecuta el actualizador de instalación.
-5. `.github/workflows/release.yml` solo se ejecuta al subir un tag `v*`; estampa ese tag en el ejecutable, compila y publica el instalador y el ZIP portátil.
-6. `.github/workflows/validar-entregable-3.yml` valida pushes y pull requests de `main`, pero no publica un build actualizable para DEV.
-7. El ejecutable no distingue actualmente si pertenece a DEV o STABLE. La rama remota de trabajo observada es `main`; no hay una rama `dev` establecida por este diseño todavía.
+`ActualizadorGithub` consulta `releases/latest`, compara su tag SemVer con `AssemblyFileVersion` y requiere `ProgramaConcentracion-Portatil.zip` con digest SHA-256. Valida el hash, las rutas y el contenido antes de invocar `ActualizarInstalacion.ps1` con elevación. `.github/workflows/release.yml` conserva el flujo de publicación por tags `v*`.
 
-Por eso, un push normal a `main` no crea hoy una actualización descargable. El actualizador continúa viendo exclusivamente la última Release oficial.
+### Canal DEV
 
-## Dirección de implementación propuesta
+- La rama de desarrollo es `dev`. `.github/workflows/actualizaciones-dev.yml` compila y ejecuta las pruebas en cada push.
+- El workflow estampa `AssemblyInformationalVersion` como `DEV+<SHA-completo>`, sin incrementar la versión de archivo ni crear una Release.
+- Si el build y las suites pasan y el SHA todavía es la punta de `dev`, GitHub Actions arma un ZIP por commit, calcula SHA-256 y publica el ZIP y `dev/latest.json` en GitHub Pages. Un build obsoleto o fallido no despliega el feed.
+- `CanalActualizaciones` valida canal, producto, SHA, versión de archivo, host/ruta HTTPS y digest del manifiesto. El ZIP descargado se valida además contra el producto y la identidad `DEV+SHA` del ejecutable.
+- El instalador DEV escribe en `%LOCALAPPDATA%\Programa-de-Concentracion\DEV\ProgramaConcentracion`, no requiere elevación y crea un acceso directo separado. El actualizador DEV solo escribe en esa carpeta.
+- DEV usa nombres de instancia y archivos locales separados, incluida su base SQLite, preferencias de apariencia y credenciales offline. STABLE conserva sus rutas existentes.
+- El manifiesto público está en `https://elmanueld.github.io/Programa-de-Concentracion/dev/latest.json`; la primera instalación se inicia con `https://elmanueld.github.io/Programa-de-Concentracion/dev/InstalarDev.ps1`.
 
-Antes de empezar una implementación, confirmar que la publicación del canal DEV puede descargarse de forma pública, fiable y segura sin depender de una Release ni de un token secreto integrado en el cliente. La opción de almacenamiento debe tener en cuenta la retención de builds, los límites de tamaño y la actualización atómica del manifiesto.
+GitHub Pages está habilitado como sitio público con el origen **GitHub Actions** y HTTPS. El workflow requiere `pages: write` e `id-token: write`. Los paquetes se sirven en HTTPS; el cliente no contiene secretos.
 
-Una implementación debe cubrir, como mínimo, estos pasos:
+### Pruebas y separación
 
-1. Designar y documentar una rama de desarrollo (se propone `dev`; todavía no se crea aquí).
-2. Añadir un modo/canal de compilación explícito al ejecutable y a su distribución, de modo que cada instalación quede asociada a DEV o STABLE. Los instaladores estables existentes deben seguir consultando solo Releases.
-3. Añadir un workflow activado por push a la rama DEV que compile el artefacto Windows, incluya el SHA del commit, calcule SHA-256 y publique un manifiesto `latest` junto con un artefacto identificable por commit.
-4. Hacer que solo los builds DEV consulten el manifiesto DEV. Comparar el SHA/identificador actual con el publicado, validar el manifiesto, la versión ejecutable esperada, el hash y el contenido del paquete, y luego usar la ruta segura de instalación existente cuando sea compatible.
-5. Mantener sin cambios la fuente de actualizaciones STABLE (`releases/latest`) y probar ambos canales: push DEV actualizable sin nueva Release, y Release STABLE aislada de builds DEV.
-6. Asegurar que un build fallido no reemplace el manifiesto del último build DEV correcto.
-
-No se ha elegido ni configurado aún el alojamiento público del manifiesto y los paquetes DEV, ni se ha implementado la selección del canal. Antes de cambiar el actualizador o la distribución, presenta un plan concreto con esa elección, el flujo de ramas, el impacto en instalaciones existentes y las verificaciones de aislamiento entre canales.
+El workflow DEV ejecuta compilación Release, pruebas del Backend, pruebas de reglas del cliente y pruebas de interfaz antes de publicar. La app STABLE continúa consultando únicamente Releases; los builds DEV no pueden sobrescribir su instalación ni mostrarle actualizaciones de desarrollo. Las suites locales no conectan SQL remoto ni SMTP real.
 
 ## Reglas para futuras tareas
 
@@ -57,4 +50,6 @@ No se ha elegido ni configurado aún el alojamiento público del manifiesto y lo
 - No hagas que una instalación STABLE consulte builds DEV.
 - No incrustes tokens, secretos de repositorio ni credenciales de publicación en el ejecutable.
 - Conserva validaciones de integridad, contenido y rutas seguras al descargar e instalar.
+- Mantén el flujo de actualización DEV exclusivo para la rama `dev`, con manifiesto y paquete asociados al mismo SHA.
+- Publica `latest.json` solo después de compilar, pasar las pruebas y confirmar que el build sigue siendo la punta de `dev`.
 - Si una solicitud requiere cambiar estas decisiones, explica el motivo, el alcance y los riesgos antes de modificar el comportamiento de actualización.

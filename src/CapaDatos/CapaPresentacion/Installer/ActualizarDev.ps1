@@ -21,6 +21,27 @@ function Escribir-RegistroActualizacion([string]$Mensaje) {
     catch { }
 }
 
+function Copiar-ArchivoConReintentos([string]$OrigenArchivo, [string]$DestinoArchivo) {
+    $maximoIntentos = 60
+    for ($intento = 1; $intento -le $maximoIntentos; $intento++) {
+        try {
+            Copy-Item -LiteralPath $OrigenArchivo -Destination $DestinoArchivo -Force -ErrorAction Stop
+            return
+        }
+        catch {
+            $codigoError = $_.Exception.HResult -band 0xFFFF
+            $archivoEnUso = $codigoError -eq 32 -or $codigoError -eq 33 -or
+                $_.Exception.Message -match 'being used by another process|en uso por otro proceso'
+            if (-not $archivoEnUso -or $intento -eq $maximoIntentos) { throw }
+            if ($intento -eq 1 -or $intento % 10 -eq 0) {
+                Escribir-RegistroActualizacion ('Archivo ocupado; reintento ' + $intento + '/' +
+                    $maximoIntentos + ': ' + $DestinoArchivo)
+            }
+            Start-Sleep -Seconds 1
+        }
+    }
+}
+
 function Invocar-ActualizacionDev {
     if ($Commit -notmatch '^[0-9a-fA-F]{40}$') { throw 'El SHA del build DEV no es válido.' }
 
@@ -78,7 +99,7 @@ function Invocar-ActualizacionDev {
             $relativa = $archivo.FullName.Substring($raizOrigen.Length).TrimStart('\')
             $rutaDestino = Join-Path $destinoCompleto $relativa
             New-Item -ItemType Directory -Path (Split-Path -Parent $rutaDestino) -Force | Out-Null
-            Copy-Item -LiteralPath $archivo.FullName -Destination $rutaDestino -Force
+            Copiar-ArchivoConReintentos $archivo.FullName $rutaDestino
         }
 
         $ejecutableInstalado = Join-Path $destinoCompleto 'ProgramaConcentracion.exe'

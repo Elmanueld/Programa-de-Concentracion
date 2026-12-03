@@ -35,6 +35,7 @@ namespace CapaPresentacion
                 throw new ArgumentException("El ID de usuario no es válido.");
             _idUsuario = idUsuario;
             _timerBusqueda = new System.Windows.Forms.Timer();
+            IconosGoogle.Aplicar(lblIconoTop, "web");
             IconosGoogle.Aplicar(btnManual, "add_link");
             IconosGoogle.Aplicar(btnCerrar, "close");
             btnTopMinimizar.Click += (s, e) => WindowState = FormWindowState.Minimized;

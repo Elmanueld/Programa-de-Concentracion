@@ -55,6 +55,7 @@ namespace CapaPresentacion
             AntdUI.Localization.Provider = new LocalizacionAntdEspanol();
             AntdUI.Localization.DefaultLanguage = "es-ES";
             AntdUI.Localization.SetLanguage("es-ES");
+            IconosGoogle.Aplicar(lblIconoTop, "assignment_add");
             IconosGoogle.Aplicar(pbSubTargetaTiempoDescanso, "timer");
             IconosGoogle.Aplicar(pbTargetaIntervalo, "alarm");
             IconosGoogle.Aplicar(pbTargetaDescanso, "coffee");

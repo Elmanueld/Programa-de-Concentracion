@@ -276,6 +276,37 @@ namespace CapaPresentacion
         }
 
         /// <summary>
+        /// Conserva la tinta del icono si se distingue del fondo; cuando no,
+        /// usa la mejor tinta de texto de la paleta y garantiza contraste básico.
+        /// </summary>
+        public static Color ColorIconoContraste(Control control, Color colorPreferido)
+        {
+            Color fondo = ObtenerFondoVisible(control);
+            if (fondo.IsEmpty) fondo = FondoClaro;
+            if (fondo.A < 255) fondo = Componer(fondo, FondoClaro);
+
+            const double contrasteMinimo = 3.0;
+            if (Contraste(colorPreferido, fondo) >= contrasteMinimo)
+                return colorPreferido;
+
+            Color claro = TextoSobreOscuro;
+            Color oscuro = TextoSobreClaro;
+            Color alternativa = Contraste(claro, fondo) >= Contraste(oscuro, fondo)
+                ? claro : oscuro;
+            if (Contraste(alternativa, fondo) >= contrasteMinimo)
+                return alternativa;
+
+            return Contraste(Color.White, fondo) >= Contraste(Color.Black, fondo)
+                ? Color.White : Color.Black;
+        }
+
+        private static double Contraste(Color primerPlano, Color fondo)
+        {
+            Color compuesto = Componer(primerPlano, fondo);
+            return RatioContraste(Luminancia(fondo), Luminancia(compuesto));
+        }
+
+        /// <summary>
         /// Calcula el color que realmente queda detrás de un control. Recorre
         /// la jerarquía desde el Form hasta el control y compone fondos con
         /// transparencia, incluyendo la propiedad Back nullable de AntdUI.
@@ -489,6 +520,7 @@ namespace CapaPresentacion
                         ? PaletaAplicacion.IconosPrincipal
                         : PaletaAplicacion.IconosTarjeta)
                     : estado.Color;
+                color = PaletaAplicacion.ColorIconoContraste(raiz, color);
                 Image actual = ObtenerImagen(raiz);
                 if (color == estado.ColorActual || actual == null)
                 {

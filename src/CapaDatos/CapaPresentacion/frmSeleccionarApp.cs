@@ -40,6 +40,7 @@ namespace CapaPresentacion
             _idUsuario = idUsuario;
             _timerBusqueda = new System.Windows.Forms.Timer();
             _estadoCarga = new IndicadorCarga();
+            IconosGoogle.Aplicar(lblIconoTop, "apps");
             IconosGoogle.Aplicar(btnCerrar, "close");
             btnTopMinimizar.Click += (s, e) => WindowState = FormWindowState.Minimized;
             ControlesPresentacion.PrepararPaginacion(flApps);

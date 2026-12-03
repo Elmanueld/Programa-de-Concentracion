@@ -313,9 +313,13 @@
     </Content>
   </ItemGroup>
   <Target Name="CopySQLiteInterop" AfterTargets="Build">
-    <Copy SourceFiles="..\CapaDatos\bin\$(Configuration)\x64\SQLite.Interop.dll"
+    <PropertyGroup>
+      <SQLiteInteropPackageRoot Condition="'$(NuGetPackageRoot)' != ''">$(NuGetPackageRoot)stub.system.data.sqlite.core.netframework\1.0.119\build\net46</SQLiteInteropPackageRoot>
+      <SQLiteInteropPackageRoot Condition="'$(SQLiteInteropPackageRoot)' == ''">$(UserProfile)\.nuget\packages\stub.system.data.sqlite.core.netframework\1.0.119\build\net46</SQLiteInteropPackageRoot>
+    </PropertyGroup>
+    <Copy SourceFiles="$(SQLiteInteropPackageRoot)\x64\SQLite.Interop.dll"
           DestinationFolder="$(TargetDir)x64" SkipUnchangedFiles="true" />
-    <Copy SourceFiles="..\CapaDatos\bin\$(Configuration)\x86\SQLite.Interop.dll"
+    <Copy SourceFiles="$(SQLiteInteropPackageRoot)\x86\SQLite.Interop.dll"
           DestinationFolder="$(TargetDir)x86" SkipUnchangedFiles="true" />
     <Exec Command="powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\Installer\CrearInstalador.ps1&quot;"
           Condition=" '$(Configuration)' == 'Release' and '$(CrearPaqueteRelease)' == 'true' " />

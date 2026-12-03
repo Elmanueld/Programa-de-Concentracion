@@ -41,7 +41,7 @@ GitHub Pages está habilitado como sitio público con el origen **GitHub Actions
 
 ### Pruebas y separación
 
-El workflow DEV ejecuta compilación Release, pruebas del Backend, pruebas de reglas del cliente y pruebas de interfaz antes de publicar. La app STABLE continúa consultando únicamente Releases; los builds DEV no pueden sobrescribir su instalación ni mostrarle actualizaciones de desarrollo. Las suites locales no conectan SQL remoto ni SMTP real.
+El workflow DEV ejecuta compilación Release, pruebas del Backend, pruebas de reglas del cliente y pruebas de interfaz antes de publicar. La app STABLE continúa consultando únicamente Releases; los builds DEV no pueden sobrescribir su instalación ni mostrarle actualizaciones de desarrollo. Las suites MSTest se ejecutan desde Visual Studio; el inventario de las comprobaciones relacionadas con canales y la guía de ejecución está en `docs/tests/Inventario_pruebas_v1.0.md` y `tests/README.md`. Las suites locales usan un remitente falso y no se conectan a SQL remoto; el SMTP del Backend permanece operativo para la aplicación.
 
 ## Reglas para futuras tareas
 

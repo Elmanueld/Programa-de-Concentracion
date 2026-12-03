@@ -15,6 +15,6 @@ Los nombres usan `__` para representar la separación de secciones de `IConfigur
 
 Para Private Email habilita el acceso de aplicaciones de terceros en la cuenta del buzón. Usa el puerto 465 con SSL/TLS implícito, que es la configuración actual del Backend. No cambies el puerto a 587 sin comprobar que el código/configuración SMTP usa STARTTLS.
 
-Las pruebas automatizadas usan un remitente falso y nunca contactan un servidor SMTP. Para probar el envío real utiliza un buzón de prueba y una cuenta no crítica; no ejecutes una prueba de correo real desde CI.
+El envío SMTP del Backend está operativo para verificación y recuperación. Las pruebas automatizadas sustituyen el remitente por un doble y no contactan un servidor SMTP, para evitar enviar correos desde CI. Para una validación manual de la configuración utiliza un buzón de prueba y una cuenta no crítica.
 
 La API registra fallos SMTP en los logs del Backend sin devolver trazas ni secretos al cliente. En MonsterASP consulta **Websites → sitio → Logs → ASP.NET Core debug**; activa temporalmente `Status: Enabled`, reproduce el problema y pulsa **Reload log**. Descarga el log si hace falta y después desactiva stdout para evitar consumo innecesario de disco. Los logs no deben contener la contraseña ni códigos de verificación.

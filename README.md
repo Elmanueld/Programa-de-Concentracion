@@ -21,7 +21,8 @@ Abre `src/CapaDatos/ProgramaConcentracion.sln` o la solución de Visual Studio `
 - `src/CapaDatos/CapaDatos`: SQLite local, cliente HTTP y sincronización.
 - `src/CapaDatos/Backend`: API ASP.NET Core y acceso a SQL Server remoto.
 - `src/CapaDatos/Backend.Tests`: pruebas del Backend con repositorios falsos.
-- `tests`: validaciones del cliente y pruebas de interfaz.
+- `tests/VisualStudioTests`: MSTest del cliente Windows, vista previa de apariencia, validaciones de reglas y UI.
+- `tests/Backend.VisualStudioTests`: MSTest para los escenarios del Backend.
 
 ## Datos y configuración
 
@@ -42,7 +43,9 @@ Desde Developer PowerShell de Visual Studio, en la raíz del repositorio:
 ```powershell
 nuget restore src/CapaDatos/ProgramaConcentracion.sln -NonInteractive
 msbuild src/CapaDatos/ProgramaConcentracion.sln /restore /t:Rebuild /p:Configuration=Release /p:Platform="Any CPU"
-msbuild tests/Pruebas.csproj /restore /t:Rebuild /p:Configuration=Release
+msbuild tests/VisualStudioTests/ProgramaConcentracion.VisualStudioTests.csproj /restore /t:Rebuild /p:Configuration=Release
+dotnet test tests/VisualStudioTests/ProgramaConcentracion.VisualStudioTests.csproj --configuration Release --no-build
+dotnet test tests/Backend.VisualStudioTests/Backend.VisualStudioTests.csproj --configuration Release
 ```
 
 ## Descargar e instalar
@@ -53,22 +56,18 @@ Como alternativa, descarga el [paquete portátil](https://github.com/Elmanueld/P
 
 ## Manuales
 
+- [Presentación del proyecto (PDF)](output/pdf/Presentacion_Programa_de_Concentracion_v2.pdf) | [fuente Markdown](docs/presentacion/Presentacion_Programa_de_Concentracion.md)
+- [Guion de exposición (PDF)](output/pdf/Guion_Presentacion_Programa_de_Concentracion.pdf) | [fuente editable](docs/presentacion/Guion_Presentacion_Programa_de_Concentracion.md)
 - [Manual de usuario (PDF)](docs/manuales/manual_usuario_v1.0.pdf) | [fuente Markdown](docs/manuales/manual_usuario_v1.0.md)
 - [Manual técnico (PDF)](docs/manuales/manual_tecnico_v1.0.pdf) | [fuente Markdown](docs/manuales/manual_tecnico_v1.0.md)
 - [Capturas del manual de usuario](docs/manuales/capturas/)
-- [Inventario de pruebas](docs/tests/Inventario_pruebas_v1.0.md)
+- [Guía e inventario de pruebas (PDF)](docs/tests/Inventario_pruebas_v1.0.pdf) | [fuente Markdown](docs/tests/Inventario_pruebas_v1.0.md) | [reporte de ejecución](docs/REPORTE_DE_PRUEBAS.md)
 
 ## Pruebas automáticas
 
-```powershell
-dotnet run --project src/CapaDatos/Backend.Tests/Backend.Tests.csproj --configuration Release
-.\tests\bin\Release\Pruebas.exe
-.\tests\bin\Release\Pruebas.exe --interfaz
-```
+Abre `Programa-de-Concentracion.slnx` en Visual Studio 2022 y ejecuta **Prueba > Ejecutar todas las pruebas**. El cliente WinForms compila con MSBuild/VSTest de Visual Studio; el Backend se ejecuta con `dotnet test`. Los comandos y los 38 casos nombrados están en `tests/README.md` y `docs/tests/Inventario_pruebas_v1.0.md`.
 
-Las pruebas del Backend usan repositorios y SMTP falsos. Las pruebas WinForms ejercitan validación y controles. No contactan MonsterASP, SQL remoto ni servidores SMTP reales; no escriben en la base del programa. El workflow de GitHub ejecuta esas mismas pruebas al abrir un pull request o al hacer push a `main`.
-
-La integración con SQL/SMTP remoto debe hacerse en un entorno de prueba aislado, con base, credenciales y buzón de prueba; no se ejecuta automáticamente para evitar modificar datos o enviar correos reales. Consulta el plan y el último reporte en `docs/PLAN_PRUEBAS.md` y `docs/REPORTE_DE_PRUEBAS.md`.
+La ejecución documentada el 3 de diciembre de 2026 pasó 34 casos de cliente y 4 de backend. El SMTP del servicio está operativo; los tests usan un remitente falso únicamente para no enviar mensajes durante la suite. Las pruebas no consultan SQL remoto ni modifican datos de producción. La cobertura actual no es un recorrido completo de cada función; los límites y validaciones pendientes están en `docs/REPORTE_DE_PRUEBAS.md`.
 
 ## Publicación
 

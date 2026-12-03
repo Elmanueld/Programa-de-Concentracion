@@ -5,9 +5,15 @@ using System.Reflection;
 using System.Windows.Forms;
 using CapaPresentacion;
 
-internal static class PruebasInterfaz
+public static class PruebasInterfaz
 {
     public static void Ejecutar(Action<bool, string> comprobar)
+    {
+        EjecutarLogin(comprobar);
+        EjecutarPaginador(comprobar);
+    }
+
+    public static void EjecutarLogin(Action<bool, string> comprobar)
     {
         Application.EnableVisualStyles();
         string modoAnterior = Environment.GetEnvironmentVariable("PC_MODO_DEMOSTRACION");
@@ -53,8 +59,6 @@ internal static class PruebasInterfaz
                 comprobar(panelesDentro, "Las tres páginas de acceso caben en la tarjeta del login");
                 ventana.Close();
             }
-
-            ProbarPaginador(comprobar);
         }
         finally
         {
@@ -63,7 +67,7 @@ internal static class PruebasInterfaz
         }
     }
 
-    private static void ProbarPaginador(Action<bool, string> comprobar)
+    public static void EjecutarPaginador(Action<bool, string> comprobar)
     {
         using (var ventana = new FormularioSuave())
         {

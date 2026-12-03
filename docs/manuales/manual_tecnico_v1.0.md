@@ -1,6 +1,6 @@
 # Manual técnico - Programa de Concentración
 
-Versión documental: 1.0 | Idioma: español
+Versión documental: 1.0 | Actualización de contenido: 3 de diciembre de 2026 | Idioma: español
 
 ## Índice
 
@@ -9,7 +9,7 @@ Versión documental: 1.0 | Idioma: español
 3. Configuración
 4. Arquitectura
 5. Ejecución y diagnóstico
-6. Pruebas
+6. Pruebas automatizadas en Visual Studio
 7. Seguridad, datos y límites operativos
 8. Actualizaciones de escritorio
 
@@ -115,19 +115,20 @@ Compilar e iniciar `CapaPresentacion` desde Visual Studio en Windows. Para parar
 
 Los errores de UI se registran en `%LOCALAPPDATA%\Programa-de-Concentracion\Logs`. En la API, revisar los logs del proceso ASP.NET Core/hosting. Ante cambios pendientes sin red, confirmar el estado de conexión y dejar que el cliente reintente; los datos locales pendientes no deben borrarse manualmente.
 
-## 6. Pruebas
+## 6. Pruebas automatizadas en Visual Studio
 
-No hay un framework unitario tradicional en el repositorio: `Backend.Tests` es un ejecutable .NET 9. Ejecutar:
+La solución raíz `Programa-de-Concentracion.slnx` incluye dos proyectos MSTest que aparecen en el Explorador de pruebas:
 
-```powershell
-dotnet run --project .\Backend.Tests\Backend.Tests.csproj
-```
+- `tests/VisualStudioTests`: 34 casos de cliente para reglas de cuenta, privacidad previa a datos, tareas, catálogos, relaciones, descansos, configuración, vista previa de apariencia, login, paginación y validación del actualizador.
+- `tests/Backend.VisualStudioTests`: 4 escenarios para verificación, registro, recuperación y validación de contratos. Usan repositorios y correo falsos. Los escenarios contienen 38 comprobaciones internas del ejecutable `Backend.Tests`.
 
-La suite del backend contiene comprobaciones con repositorios falsos; la suite WinForms valida reglas y controles de interfaz. No existe selector por categoría ni suite de UI automatizada completa. La compilación general debe hacerse con herramientas que resuelvan los proyectos clásicos y SQLite. El inventario detallado está en `docs/tests/Inventario_pruebas_v1.0.md`.
+Los nombres y el propósito de cada caso están en `docs/tests/Inventario_pruebas_v1.0.md`. Para ejecutarlos, abre la solución raíz en Visual Studio y elige **Prueba > Ejecutar todas las pruebas**. En PowerShell, las pruebas WinForms .NET Framework 4.8 se compilan con MSBuild/VSTest de Visual Studio; el proyecto backend puede ejecutarse con `dotnet test`. Los comandos exactos están en `tests/README.md`.
+
+Última ejecución registrada: 3 de diciembre de 2026; 34/34 pruebas de cliente y 4/4 de backend aprobadas. MSBuild mostró una advertencia existente por `flApp` sin uso. El SMTP del Backend está operativo; la suite usa un remitente falso para no mandar correos durante los tests. Esta ejecución no probó CRUD persistido, SQL remoto, sincronización offline completa ni operaciones del sistema Windows. El reporte detalla el alcance de las pruebas automatizadas y de integración.
 
 ## 7. Seguridad, datos y límites
 
-No publicar archivos `.pubxml.user`, perfiles Web Deploy, secretos SMTP, cadenas SQL o claves HMAC. Los métodos de datos privados deben conservar su alcance por `IdUsuario`. Aplicar scripts de base con una cuenta autorizada y verificar aislamiento entre usuarios antes de promover un cambio de esquema. La base real, SMTP y el comportamiento visual de tray no se validaron en esta ejecución.
+No publicar archivos `.pubxml.user`, perfiles Web Deploy, secretos SMTP, cadenas SQL o claves HMAC. Los métodos de datos privados deben conservar su alcance por `IdUsuario`. Aplicar scripts de base con una cuenta autorizada y verificar aislamiento entre usuarios antes de promover un cambio de esquema. El SMTP del Backend está operativo; esta ejecución usó un remitente falso para no mandar correos desde los tests. La base real y el comportamiento visual de tray no se validaron en esta ejecución.
 
 ## 8. Actualizaciones de escritorio
 

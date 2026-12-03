@@ -10,7 +10,7 @@ from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (BaseDocTemplate, Frame, PageBreak, PageTemplate,
-    Paragraph, Spacer, ListFlowable, ListItem, HRFlowable, Image)
+    Paragraph, Spacer, ListFlowable, ListItem, HRFlowable, Image, Table, TableStyle)
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -62,7 +62,7 @@ class ManualDoc(BaseDocTemplate):
             canvas.line(self.leftMargin, A4[1]-15*mm, A4[0]-self.rightMargin, A4[1]-15*mm)
             canvas.setFont("Inter", 7.5)
             canvas.setFillColor(MUTED)
-            canvas.drawString(self.leftMargin, A4[1]-12*mm, "PROGRAMA DE CONCENTRACIÓN  |  DOCUMENTACIÓN 1.0")
+            canvas.drawString(self.leftMargin, A4[1]-12*mm, "PROGRAMA DE CONCENTRACIÓN  |  DOCUMENTACIÓN ACTUALIZADA 03-12-2026")
             canvas.drawRightString(A4[0]-self.rightMargin, 10*mm, f"{doc.page}")
             canvas.restoreState()
 
@@ -82,6 +82,7 @@ def markdown_body(path):
     flow = []
     bullet_group = []
     in_code_block = False
+    skip_index = False
 
     def flush_bullets():
         nonlocal bullet_group
@@ -91,8 +92,20 @@ def markdown_body(path):
                 bulletFontName="Inter", bulletFontSize=6, bulletColor=BLUE, spaceAfter=6))
             bullet_group = []
 
-    for line in lines:
+    index = 0
+    while index < len(lines):
+        line = lines[index]
+        index += 1
         s = line.strip()
+        if skip_index:
+            if s.startswith("## ") and s.lower() != "## índice":
+                skip_index = False
+            else:
+                continue
+        if s.lower() == "## índice":
+            flush_bullets()
+            skip_index = True
+            continue
         if s.startswith("```"):
             flush_bullets()
             in_code_block = not in_code_block
@@ -138,7 +151,36 @@ def markdown_body(path):
             number, text = s.split(". ", 1)
             flow.append(Paragraph(f"<font color='#356FD1'><b>{number}.</b></font>  {format_inline(text)}", styles["Bodyx"]))
             continue
-        if s.startswith("|") or s.startswith("---"):
+        if s.startswith("|"):
+            flush_bullets()
+            raw_rows = [s]
+            while index < len(lines) and lines[index].strip().startswith("|"):
+                raw_rows.append(lines[index].strip())
+                index += 1
+            rows = []
+            for raw in raw_rows:
+                cells = [cell.strip() for cell in raw.strip("|").split("|")]
+                if cells and all(re.fullmatch(r":?-{3,}:?", cell.replace(" ", "")) for cell in cells):
+                    continue
+                rows.append([Paragraph(format_inline(cell), styles["Bodyx"]) for cell in cells])
+            if rows:
+                ncols = max(len(row) for row in rows)
+                table = Table(rows, colWidths=[168*mm/ncols]*ncols, repeatRows=1, hAlign="LEFT")
+                table.setStyle(TableStyle([
+                    ("BACKGROUND", (0, 0), (-1, 0), PALE),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), NAVY),
+                    ("FONTNAME", (0, 0), (-1, 0), "Inter-Bold"),
+                    ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#D8E1ED")),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 5),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ]))
+                flow.append(table)
+                flow.append(Spacer(1, 5))
+            continue
+        if s.startswith("---"):
             flush_bullets()
             continue
         flush_bullets()
@@ -158,7 +200,7 @@ def build(source, output, subtitle):
     title = source.read_text(encoding="utf-8").splitlines()[0].lstrip("# ")
     doc = ManualDoc(output, title)
     section_lines = [line.strip() for line in source.read_text(encoding="utf-8").splitlines()
-        if line.startswith("## ") or line.startswith("### ")]
+        if (line.startswith("## ") and line.strip().lower() != "## índice") or line.startswith("### ")]
     toc_items = [ListItem(Paragraph(escape(item.lstrip("# ")), styles["Bodyx"]), leftIndent=10)
         for item in section_lines]
     story = [Spacer(1, 50*mm),
@@ -167,7 +209,7 @@ def build(source, output, subtitle):
         Paragraph(escape(title.replace(" - Programa de Concentración", "")), styles["CoverTitle"]),
         Paragraph(escape(subtitle), styles["CoverSub"]), Spacer(1, 16*mm),
         HRFlowable(width="40%", thickness=3, color=BLUE, hAlign="LEFT"),
-        Spacer(1, 8*mm), Paragraph("Edición documental 1.0 · 25 de noviembre de 2026", styles["Smallx"]),
+        Spacer(1, 8*mm), Paragraph("Contenido actualizado el 3 de diciembre de 2026", styles["Smallx"]),
         PageBreak(), Paragraph("Contenido", styles["TocHead"]),
         ListFlowable(toc_items, bulletType="bullet", leftIndent=13, bulletColor=BLUE, bulletFontName="Inter", spaceAfter=8),
         PageBreak()]

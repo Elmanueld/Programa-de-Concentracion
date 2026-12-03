@@ -13,10 +13,10 @@ namespace ProgramaConcentracion.VisualStudioTests
 {
     [TestClass]
     [DoNotParallelize]
-    public sealed class ClientTests
+    public sealed class PruebasCliente
     {
-        [TestMethod]
-        public void PasswordHash_ProtectsAndValidatesCredentials()
+        [TestMethod, TestCategory("Cuentas y acceso")]
+        public void Contrasena_HashProtegeYVerificaCredenciales()
         {
             const string password = "PruebaSegura-2026";
             string hash = SeguridadContrasena.CrearHash(password);
@@ -29,19 +29,50 @@ namespace ProgramaConcentracion.VisualStudioTests
             Assert.ThrowsException<ArgumentException>(() => SeguridadContrasena.CrearHash("corta"));
         }
 
-        [TestMethod]
-        public void BusinessLayer_RejectsInvalidOwnerIdsBeforeDatabaseAccess()
+        [TestMethod, TestCategory("Privacidad por usuario")]
+        public void Usuario_ValidaIdentificadoresAntesDeConsultarDatos()
         {
             Assert.ThrowsException<ArgumentException>(() => new N_Tarea().EliminarTarea(0, 1));
             Assert.ThrowsException<ArgumentException>(() => new N_Aplicacion().BuscarAplicacion(0, ""));
             Assert.ThrowsException<ArgumentException>(() => new N_Web().BuscarWeb(0, ""));
             Assert.ThrowsException<ArgumentException>(() => new N_Configuracion().BuscarConfiguracion(0));
+        }
+
+        [TestMethod, TestCategory("Cuentas y acceso")]
+        public void Usuario_RechazaCorreoInvalidoYAceptaCorreoValido()
+        {
             Assert.ThrowsException<ArgumentException>(() => N_Usuario.ValidarCorreo("no-es-correo"));
             N_Usuario.ValidarCorreo("ana@example.com");
         }
 
-        [TestMethod]
-        public void BusinessLayer_RejectsCrossUserCatalogChangesBeforeDatabaseAccess()
+        [TestMethod, TestCategory("Cuentas y acceso")]
+        public void Usuario_RegistroRechazaNombreVacioYCorreoInvalidoAntesDeGuardar()
+        {
+            var usuario = new N_Usuario();
+            Assert.ThrowsException<ArgumentException>(() => usuario.RegistrarUsuario(" ", "ana@example.com", "Clave-segura-2026"));
+            Assert.ThrowsException<ArgumentException>(() => usuario.RegistrarUsuario("Ana", "correo-invalido", "Clave-segura-2026"));
+        }
+
+        [TestMethod, TestCategory("Cuentas y acceso")]
+        public void Usuario_CambioCorreoValidaIdDireccionYConfirmacionAntesDeConectar()
+        {
+            var usuario = new N_Usuario();
+            Assert.ThrowsException<ArgumentException>(() => usuario.SolicitarCambioCorreo(0, "ana@example.com", "ana@example.com"));
+            Assert.ThrowsException<ArgumentException>(() => usuario.SolicitarCambioCorreo(7, "correo-invalido", "correo-invalido"));
+            Assert.ThrowsException<ArgumentException>(() => usuario.SolicitarCambioCorreo(7, "ana@example.com", "otra@example.com"));
+        }
+
+        [TestMethod, TestCategory("Cuentas y acceso")]
+        public void Usuario_EliminarYVerificarCuentaExigenIdValido()
+        {
+            var usuario = new N_Usuario();
+            Assert.ThrowsException<ArgumentException>(() => usuario.EliminarUsuario(0));
+            Assert.ThrowsException<ArgumentException>(() => usuario.VerificarCorreo(-1));
+            Assert.ThrowsException<ArgumentException>(() => usuario.RecuperarCuenta(0));
+        }
+
+        [TestMethod, TestCategory("Privacidad por usuario")]
+        public void Aplicaciones_RechazaModificarRegistroDeOtroUsuario()
         {
             var aplicaciones = new N_Aplicacion();
             Assert.ThrowsException<ArgumentException>(() => aplicaciones.ModificarAplicacion(7, new E_Aplicacion
@@ -52,6 +83,31 @@ namespace ProgramaConcentracion.VisualStudioTests
                 Identificador = "editor.exe"
             }));
 
+        }
+
+        [TestMethod, TestCategory("Aplicaciones")]
+        public void Aplicaciones_CrearYEditarValidanNombreIdentificadorEIdentidad()
+        {
+            var servicio = new N_Aplicacion();
+            Assert.ThrowsException<ArgumentException>(() => servicio.InsertarAplicacion(7,
+                new E_Aplicacion { Nombre = " ", Identificador = "editor.exe" }));
+            Assert.ThrowsException<ArgumentException>(() => servicio.InsertarAplicacion(7,
+                new E_Aplicacion { Nombre = "Editor", Identificador = " " }));
+            Assert.ThrowsException<ArgumentException>(() => servicio.ModificarAplicacion(7,
+                new E_Aplicacion { IdAplicacion = 0, IdUsuario = 7, Nombre = "Editor", Identificador = "editor.exe" }));
+        }
+
+        [TestMethod, TestCategory("Aplicaciones")]
+        public void Aplicaciones_EliminarExigePropietarioEId()
+        {
+            var servicio = new N_Aplicacion();
+            Assert.ThrowsException<ArgumentException>(() => servicio.EliminarAplicacion(0, 1));
+            Assert.ThrowsException<ArgumentException>(() => servicio.EliminarAplicacion(7, 0));
+        }
+
+        [TestMethod, TestCategory("Privacidad por usuario")]
+        public void SitiosWeb_RechazaModificarRegistroDeOtroUsuario()
+        {
             var webs = new N_Web();
             Assert.ThrowsException<ArgumentException>(() => webs.ModificarWeb(7, new E_Web
             {
@@ -62,8 +118,28 @@ namespace ProgramaConcentracion.VisualStudioTests
             }));
         }
 
-        [TestMethod]
-        public void BusinessLayer_RejectsInvalidTaskDatesAndStatesBeforeDatabaseAccess()
+        [TestMethod, TestCategory("Sitios web")]
+        public void SitiosWeb_CrearYEditarValidanNombreEnlaceEIdentidad()
+        {
+            var servicio = new N_Web();
+            Assert.ThrowsException<ArgumentException>(() => servicio.InsertarWeb(7,
+                new E_Web { Nombre = " ", Link = "https://example.com" }));
+            Assert.ThrowsException<ArgumentException>(() => servicio.InsertarWeb(7,
+                new E_Web { Nombre = "Sitio", Link = " " }));
+            Assert.ThrowsException<ArgumentException>(() => servicio.ModificarWeb(7,
+                new E_Web { IdWeb = 0, IdUsuario = 7, Nombre = "Sitio", Link = "https://example.com" }));
+        }
+
+        [TestMethod, TestCategory("Sitios web")]
+        public void SitiosWeb_EliminarExigePropietarioEId()
+        {
+            var servicio = new N_Web();
+            Assert.ThrowsException<ArgumentException>(() => servicio.EliminarWeb(0, 1));
+            Assert.ThrowsException<ArgumentException>(() => servicio.EliminarWeb(7, 0));
+        }
+
+        [TestMethod, TestCategory("Tareas")]
+        public void Tarea_RechazaIntervaloVacio()
         {
             var tareas = new N_Tarea();
             Assert.ThrowsException<ArgumentException>(() => tareas.InsertarTarea(new E_Tarea
@@ -73,11 +149,86 @@ namespace ProgramaConcentracion.VisualStudioTests
                 FechaInicio = new DateTime(2026, 1, 2),
                 FechaFin = new DateTime(2026, 1, 2)
             }));
-            Assert.ThrowsException<ArgumentException>(() => tareas.CambiarEstadoTarea(7, 12, 'Z'));
         }
 
-        [TestMethod]
-        public void AppearancePreview_WritesContrastToAntdControlsWhenWhiteBackgroundIsSelected()
+        [TestMethod, TestCategory("Tareas")]
+        public void Tarea_CrearYEditarValidanNombrePropietarioYFechas()
+        {
+            var servicio = new N_Tarea();
+            DateTime inicio = new DateTime(2026, 1, 1);
+            Assert.ThrowsException<ArgumentException>(() => servicio.InsertarTarea(new E_Tarea
+            {
+                IdUsuario = 7, Nombre = " ", FechaInicio = inicio, FechaFin = inicio.AddHours(1)
+            }));
+            Assert.ThrowsException<ArgumentException>(() => servicio.InsertarTarea(new E_Tarea
+            {
+                IdUsuario = 0, Nombre = "Tarea", FechaInicio = inicio, FechaFin = inicio.AddHours(1)
+            }));
+            Assert.ThrowsException<ArgumentException>(() => servicio.ModificarTarea(new E_Tarea
+            {
+                IdTarea = 1, IdUsuario = 7, Nombre = "Tarea", FechaInicio = inicio, FechaFin = inicio
+            }));
+        }
+
+        [TestMethod, TestCategory("Tareas")]
+        public void Tarea_EditarEliminarYEstadoExigenIdYPropietario()
+        {
+            var servicio = new N_Tarea();
+            Assert.ThrowsException<ArgumentException>(() => servicio.ModificarTarea(new E_Tarea { IdTarea = 0, IdUsuario = 7 }));
+            Assert.ThrowsException<ArgumentException>(() => servicio.EliminarTarea(7, 0));
+            Assert.ThrowsException<ArgumentException>(() => servicio.CambiarEstadoTarea(0, 1, 'A'));
+        }
+
+        [TestMethod, TestCategory("Tareas")]
+        public void Tarea_RechazaEstadoNoAdmitido()
+        {
+            Assert.ThrowsException<ArgumentException>(() => new N_Tarea().CambiarEstadoTarea(7, 12, 'Z'));
+        }
+
+        [TestMethod, TestCategory("Relaciones de tareas")]
+        public void RelacionAplicacion_ValidaPropietarioYTareaYAplicacion()
+        {
+            var relaciones = new N_TareaAplicacion();
+            Assert.ThrowsException<ArgumentException>(() => relaciones.Buscar(0, 1));
+            Assert.ThrowsException<ArgumentException>(() => relaciones.Insertar(7, 0, 1));
+            Assert.ThrowsException<ArgumentException>(() => relaciones.Eliminar(7, 1, 0));
+        }
+
+        [TestMethod, TestCategory("Relaciones de tareas")]
+        public void RelacionSitioWeb_ValidaPropietarioYTareaYSitio()
+        {
+            var relaciones = new N_TareaWeb();
+            Assert.ThrowsException<ArgumentException>(() => relaciones.Buscar(0, 1));
+            Assert.ThrowsException<ArgumentException>(() => relaciones.Insertar(7, 0, 1));
+            Assert.ThrowsException<ArgumentException>(() => relaciones.Eliminar(7, 1, 0));
+        }
+
+        [TestMethod, TestCategory("Descansos")]
+        public void Descanso_ValidaPropietarioEIdentificadores()
+        {
+            var descansos = new N_Descanso();
+            Assert.ThrowsException<ArgumentException>(() => descansos.BuscarDescanso(0, 1));
+            Assert.ThrowsException<ArgumentException>(() => descansos.BuscarDescanso(7, 0));
+            Assert.ThrowsException<ArgumentException>(() => descansos.EliminarDescanso(7, 0));
+        }
+
+        [TestMethod, TestCategory("Descansos")]
+        public void Descanso_RechazaIntervaloODuracionIncompletos()
+        {
+            var descanso = new E_Descanso { IdTarea = 1, IntervaloDescanso = 30 };
+            Assert.ThrowsException<ArgumentException>(() => new N_Descanso().InsertarDescanso(7, descanso));
+        }
+
+        [TestMethod, TestCategory("Configuración")]
+        public void Configuracion_RechazaPropietarioInvalidoAntesDeConsultarDatos()
+        {
+            Assert.ThrowsException<ArgumentException>(() => new N_Configuracion().BuscarConfiguracion(-1));
+            Assert.ThrowsException<ArgumentException>(() => new N_Configuracion().ModificarConfiguracion(
+                new E_Configuracion { IdUsuario = 0 }));
+        }
+
+        [TestMethod, TestCategory("Apariencia")]
+        public void Apariencia_BlancoSobreFondoBlancoUsaTextoNegroEnControlesAntd()
         {
             RunSta(() =>
             {
@@ -105,8 +256,8 @@ namespace ProgramaConcentracion.VisualStudioTests
             });
         }
 
-        [TestMethod]
-        public void AppearancePreview_UnrelatedColorChangeDoesNotRecolorText()
+        [TestMethod, TestCategory("Apariencia")]
+        public void Apariencia_CambioDeColorNoRelacionadoConservaTexto()
         {
             RunSta(() =>
             {
@@ -130,8 +281,8 @@ namespace ProgramaConcentracion.VisualStudioTests
             });
         }
 
-        [TestMethod]
-        public void AppearancePreview_OnlyReevaluatesTextOnTheChangedSurface()
+        [TestMethod, TestCategory("Apariencia")]
+        public void Apariencia_SoloReevaluaTextosDeLaSuperficieModificada()
         {
             RunSta(() =>
             {
@@ -150,8 +301,8 @@ namespace ProgramaConcentracion.VisualStudioTests
             });
         }
 
-        [TestMethod]
-        public void AppearancePreview_PreservesWhiteTextOnAReadableBlueBackground()
+        [TestMethod, TestCategory("Apariencia")]
+        public void Apariencia_ConservaTextoBlancoLegibleSobreAzul()
         {
             RunSta(() =>
             {
@@ -165,25 +316,97 @@ namespace ProgramaConcentracion.VisualStudioTests
             });
         }
 
-        [TestMethod]
-        public void ExistingClientRuleSuite_Passes()
+        [TestMethod, TestCategory("Interfaz")]
+        public void Login_ValidaNavegacionCamposYDisposicionEnHiloSta()
         {
-            Assert.AreEqual(0, RunLegacySuite());
+            RunSta(() => EjecutarInterfaz("EjecutarLogin"));
         }
 
-        [TestMethod]
-        public void ExistingWinFormsSmokeSuite_PassesOnSta()
+        [TestMethod, TestCategory("Interfaz")]
+        public void Paginador_MuestraContenidoYControlesDentroDeLaVista()
         {
-            RunSta(() => Assert.AreEqual(0, RunLegacySuite("--interfaz")));
+            RunSta(() => EjecutarInterfaz("EjecutarPaginador"));
         }
 
-        private static int RunLegacySuite(params string[] arguments)
+        [TestMethod, TestCategory("Actualizador STABLE")]
+        public void ActualizadorStable_MuestraLaLineaDeVersionEstable()
         {
-            Assembly suite = Assembly.Load("Pruebas");
-            Type program = suite.GetType("Program", true);
-            MethodInfo main = program.GetMethod("Main", BindingFlags.Static | BindingFlags.NonPublic);
-            Assert.IsNotNull(main, "No se encontró el punto de entrada de la suite heredada.");
-            return (int)main.Invoke(null, new object[] { arguments });
+            MethodInfo obtenerVersion = typeof(PrincipalForm).GetMethod("ObtenerTextoVersion", BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.IsNotNull(obtenerVersion);
+            Assert.AreEqual("v1.0", obtenerVersion.Invoke(null, null));
+        }
+
+        [TestMethod, TestCategory("Actualizador DEV")]
+        public void ActualizadorDev_IdentificaBuildPorCommitCompletoYSeparaDatosLocales()
+        {
+            Type tipo = typeof(PrincipalForm).Assembly.GetType("CapaPresentacion.CanalActualizaciones", true);
+            bool esDev = (bool)tipo.GetProperty("EsDev", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null, null);
+            string carpeta = (string)tipo.GetProperty("CarpetaDatosLocal", BindingFlags.Static | BindingFlags.NonPublic).GetValue(null, null);
+            Assert.AreEqual(esDev ? "Programa-de-Concentracion-DEV" : "Programa-de-Concentracion", carpeta);
+
+            MethodInfo leer = tipo.GetMethod("IntentarLeerCommitDev", BindingFlags.Static | BindingFlags.NonPublic);
+            string commit = new string('a', 40);
+            object[] argumentos = { "DEV+" + commit, null };
+            Assert.IsTrue((bool)leer.Invoke(null, argumentos));
+            Assert.AreEqual(commit, argumentos[1]);
+            Assert.IsFalse((bool)leer.Invoke(null, new object[] { "1.0.1.0", null }));
+        }
+
+        [TestMethod, TestCategory("Actualizador DEV")]
+        public void ActualizadorDev_AceptaManifiestoValidoConCommitNuevo()
+        {
+            Assert.IsNotNull(LeerManifiestoDev(CrearManifiestoDev(), new string('c', 40)));
+        }
+
+        [TestMethod, TestCategory("Actualizador DEV")]
+        public void ActualizadorDev_RechazaCommitYaInstalado()
+        {
+            string commit = new string('a', 40);
+            Assert.IsNull(LeerManifiestoDev(CrearManifiestoDev(), commit));
+        }
+
+        [TestMethod, TestCategory("Actualizador DEV")]
+        public void ActualizadorDev_RechazaHostDeDescargaNoOficial()
+        {
+            string manifiesto = CrearManifiestoDev().Replace("https://elmanueld.github.io/", "https://example.org/");
+            Assert.IsNull(LeerManifiestoDev(manifiesto, new string('c', 40)));
+        }
+
+        [TestMethod, TestCategory("Actualizador DEV")]
+        public void ActualizadorDev_RechazaCanalStableEnManifiestoDev()
+        {
+            string manifiesto = CrearManifiestoDev().Replace("\"channel\":\"DEV\"", "\"channel\":\"STABLE\"");
+            Assert.IsNull(LeerManifiestoDev(manifiesto, new string('c', 40)));
+        }
+
+        [TestMethod, TestCategory("Actualizador DEV")]
+        public void ActualizadorDev_RechazaHashSha256Malformado()
+        {
+            string manifiesto = CrearManifiestoDev().Replace(new string('b', 64), "hash-invalido");
+            Assert.IsNull(LeerManifiestoDev(manifiesto, new string('c', 40)));
+        }
+
+        private static void EjecutarInterfaz(string nombre)
+        {
+            Action<bool, string> comprobar = (correcto, mensaje) => Assert.IsTrue(correcto, mensaje);
+            if (nombre == "EjecutarLogin") PruebasInterfaz.EjecutarLogin(comprobar);
+            else if (nombre == "EjecutarPaginador") PruebasInterfaz.EjecutarPaginador(comprobar);
+            else throw new ArgumentOutOfRangeException(nameof(nombre), nombre, "Escenario de interfaz desconocido.");
+        }
+
+        private static object LeerManifiestoDev(string manifiesto, string commitInstalado)
+        {
+            Type tipo = typeof(PrincipalForm).Assembly.GetType("CapaPresentacion.CanalActualizaciones", true);
+            MethodInfo parsear = tipo.GetMethod("ParsearManifiestoDev", BindingFlags.Static | BindingFlags.NonPublic);
+            return parsear.Invoke(null, new object[] { manifiesto, commitInstalado });
+        }
+
+        private static string CrearManifiestoDev()
+        {
+            string commit = new string('a', 40);
+            return "{\"channel\":\"DEV\",\"product\":\"Programa de Concentración\",\"commit\":\"" + commit +
+                "\",\"fileVersion\":\"1.0.5.0\",\"assetUrl\":\"https://elmanueld.github.io/Programa-de-Concentracion/dev/builds/" +
+                commit + "/ProgramaConcentracion-DEV.zip\",\"sha256\":\"" + new string('b', 64) + "\"}";
         }
 
         private static void SetRoleColor(frmApariencia form, string role, Color color)

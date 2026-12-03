@@ -1,43 +1,38 @@
-﻿# Plan de pruebas
+# Plan de pruebas
 
-## Alcance automático
+## Ejecutar en Visual Studio
 
-La suite cubre validación de contratos y reglas de registro, envío y confirmación de códigos, recuperación de contraseña y flujos de interfaz. Los servicios del Backend se prueban mediante repositorios y SMTP falsos; por tanto las pruebas son deterministas y no acceden a MonsterASP, bases remotas ni buzones reales.
+Abre `Programa-de-Concentracion.slnx`, espera a que se carguen los dos proyectos MSTest y usa **Prueba > Ejecutar todas las pruebas**. El Explorador permite filtrar por `TestCategory`, incluidas categorías en español y la categoría `Backend`.
 
-## Requisitos
+| Proyecto | Runtime | Alcance principal |
+|---|---|---|
+| `tests/VisualStudioTests/ProgramaConcentracion.VisualStudioTests.csproj` | .NET Framework 4.8 | Cliente, reglas de negocio previas a datos, contraste de apariencia, formularios Windows en STA y validaciones de los canales del actualizador. |
+| `tests/Backend.VisualStudioTests/Backend.VisualStudioTests.csproj` | .NET 9 | Servicios de registro, verificación, recuperación y validación de contratos con repositorios y correo falsos. |
 
-- Windows 10/11 y Visual Studio 2022.
-- .NET Framework 4.8 Developer Pack para pruebas de WinForms.
-- .NET 9 SDK para Backend.Tests.
-- NuGet para restaurar dependencias.
+La [guía de pruebas](tests/Inventario_pruebas_v1.0.md) explica **cada uno de los 38 casos MSTest**, sus aserciones y su propósito. El [reporte de ejecución](REPORTE_DE_PRUEBAS.md) registra los resultados efectivamente observados.
 
-No requiere SQL Server Express/LocalDB.
+## Ejecución desde PowerShell
 
-## Ejecución
-
-Desde la raíz del repositorio:
+Desde la raíz del repositorio y en Windows con Visual Studio 2022:
 
 ```powershell
-nuget restore src/CapaDatos/ProgramaConcentracion.sln -NonInteractive
-msbuild src/CapaDatos/ProgramaConcentracion.sln /restore /t:Rebuild /p:Configuration=Release /p:Platform="Any CPU"
-msbuild tests/Pruebas.csproj /restore /t:Rebuild /p:Configuration=Release
-.\tests\bin\Release\Pruebas.exe
-.\tests\bin\Release\Pruebas.exe --interfaz
-dotnet run --project src/CapaDatos/Backend.Tests/Backend.Tests.csproj --configuration Release
+& "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" `
+  tests/VisualStudioTests/ProgramaConcentracion.VisualStudioTests.csproj /restore /t:Rebuild /p:Configuration=Release
+& "C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\TestWindow\vstest.console.exe" `
+  tests/VisualStudioTests/bin/Release/net48/ProgramaConcentracion.VisualStudioTests.dll /Logger:console
+dotnet test tests/Backend.VisualStudioTests/Backend.VisualStudioTests.csproj --configuration Release
 ```
 
-## Casos Backend
+Las rutas de herramientas corresponden a la instalación Community usada en la ejecución registrada. Si Visual Studio está instalado en otro directorio o edición, ajusta las rutas. No es necesario lanzar la antigua suite `Pruebas.exe` para ejecutar MSTest.
 
-- Normalización del correo y envío solo cuando el repositorio prepara una solicitud.
-- Código aleatorio de seis dígitos y persistencia del resumen, nunca del código en claro.
-- Confirmación del código y rechazo de códigos con formato inválido antes de acceder al repositorio.
-- Falta de `Verification__HashKey` y fallo SMTP no reportados como éxito.
-- Formato PBKDF2 requerido e idempotencia/conflicto del registro remoto.
-- Recuperación: cuenta no elegible no recibe correo; cambio de contraseña solo tras código válido.
-- Atributos de validación en parámetros primarios de records para email, código y hash.
+## Reglas de seguridad para pruebas
 
-## Límites y pruebas manuales pendientes
+- No usar datos de producción ni cadenas SQL/SMTP reales.
+- No enviar correo real desde una suite automática; los servicios backend usan un remitente falso.
+- No ejecutar scripts SQL ni alterar archivos personales, Registro, Firewall, proxy o procesos del sistema.
+- Las pruebas con formularios necesitan Windows y un hilo STA.
+- Los fallos de validación intencionados deben suceder antes de tocar la base.
 
-Las pruebas automáticas no validan la conectividad del sitio MonsterASP, las credenciales SQL/SMTP reales, las migraciones en una base existente, ni el aislamiento entre dos usuarios en un servidor remoto. Para esas pruebas se necesita una instancia de staging y datos desechables. Nunca se debe apuntar la suite a producción.
+## Límites y siguientes pruebas de integración
 
-Las pruebas heredadas `--integracion` y `--correo-real` se retiraron porque dependían de SQL LocalDB y de una clase SMTP anterior a la API. Ya no son comandos soportados.
+Las suites actuales no recorren todas las funcionalidades de punta a punta. Para cubrir CRUD de tareas, plantillas, aplicaciones y webs, sincronización offline/reintentos/conflictos, preferencias guardadas, expiración de temporizadores y aplicación real de bloqueos, primero se necesitan proveedores falsos/adaptadores y fixtures aislados. Las pruebas de dos usuarios y de procedimientos SQL deben ejecutarse en staging con cuentas y datos desechables. La instalación real de actualizaciones DEV/STABLE y los componentes Windows requieren una VM de pruebas restaurable. No se debe afirmar que esas áreas pasan basándose en las pruebas unitarias actuales.

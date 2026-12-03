@@ -1,85 +1,90 @@
-# Inventario de pruebas - Programa de Concentración 1.0
+# Guía e inventario de pruebas automatizadas
 
-## Alcance y resultado de ejecución
+Estado documental: actualizado el 3 de diciembre de 2026. Los nombres que siguen son los métodos visibles en el Explorador de pruebas de Visual Studio. Categorías MSTest permiten filtrar por área. Resultado de la última ejecución registrada: **34 pruebas cliente y 4 pruebas backend aprobadas**.
 
-El repositorio contiene un ejecutable de comprobaciones propio en `Backend.Tests/Program.cs`. No contiene proyectos con xUnit, NUnit, MSTest, pruebas de interfaz ni pruebas de integración contra una base de datos. El ejecutable usa repositorios y remitentes de correo falsos para probar los servicios del backend.
+## Cómo ejecutar
 
-Última ejecución: `dotnet run --project .\Backend.Tests\Backend.Tests.csproj` en Windows con .NET SDK 9.0.320. Resultado: **38 comprobaciones correctas, 0 fallidas**. No se contactó Azure SQL ni SMTP.
+Abre `Programa-de-Concentracion.slnx` en Visual Studio 2022 y selecciona **Prueba > Ejecutar todas las pruebas**. La guía de comandos de consola está en [`tests/README.md`](../../tests/README.md). Las pruebas WinForms requieren Windows y ejecutan sus formularios en un hilo STA. El backend se prueba con repositorios y remitentes de correo falsos.
 
-## Verificación de correo - servicio backend
+## Cliente WinForms - 34 pruebas
 
-Tipo: comprobación unitaria dentro del ejecutable de pruebas. Componente: `Backend.Verification.VerificationService`.
+### Cuentas y acceso
 
-- `normaliza el correo antes de preparar el código` (existente).
-- `envía al mismo correo preparado en el repositorio` (existente).
-- `genera y envía un código de seis dígitos` (existente).
-- `persiste el resumen del código, no el código en claro` (existente).
-- `confirma usando el mismo resumen derivado del código` (existente).
-- `rechaza un código no numérico sin consultar el repositorio` (existente).
-- `falla claramente si falta la clave de hash` (existente).
-- `no informa éxito cuando falla la entrega SMTP` (existente).
+- `Contrasena_HashProtegeYVerificaCredenciales`: verifica que el hash PBKDF2 no sea la contraseña, que use una sal diferente, acepte la contraseña correcta, rechace una incorrecta o un hash malformado y rechace claves demasiado cortas.
+- `Usuario_RechazaCorreoInvalidoYAceptaCorreoValido`: comprueba la validación de direcciones antes de iniciar un flujo de cuenta.
+- `Usuario_RegistroRechazaNombreVacioYCorreoInvalidoAntesDeGuardar`: comprueba que nombre vacío y correo inválido se rechacen antes de crear un registro pendiente.
+- `Usuario_CambioCorreoValidaIdDireccionYConfirmacionAntesDeConectar`: comprueba que se exijan propietario válido, dirección válida y coincidencia entre el correo nuevo y su confirmación.
+- `Usuario_EliminarYVerificarCuentaExigenIdValido`: comprueba que eliminar, verificar o recuperar una cuenta rechace identificadores inválidos.
 
-Estas pruebas ayudan a detectar cambios de formato, exposición de códigos y falsas confirmaciones de envío.
+### Privacidad por usuario
 
-## Registro de cuentas - servicio backend
+- `Usuario_ValidaIdentificadoresAntesDeConsultarDatos`: comprueba que las operaciones de tarea, aplicación, web y configuración validen `idUsuario` antes de acceder a datos.
+- `Aplicaciones_RechazaModificarRegistroDeOtroUsuario`: impide editar una aplicación cuyo propietario no coincide con el usuario que llama.
+- `SitiosWeb_RechazaModificarRegistroDeOtroUsuario`: impide editar un sitio cuyo propietario no coincide con el usuario que llama.
 
-Tipo: comprobación unitaria con repositorio falso. Componente: `AccountRegistrationService` y reglas de nombre de usuario.
+### Aplicaciones
 
-- `recorta los datos y conserva el IdUsuario idempotente del repositorio` (existente; el nombre ahora se valida bajo las reglas nuevas).
-- `transfiere únicamente el hash de contraseña recibido` (existente).
-- `acepta el nombre de usuario válido 'Ana'` (nueva).
-- `acepta el nombre de usuario válido 'Ana_2026'` (nueva).
-- `acepta el nombre de usuario válido 'Élodie'` (nueva).
-- `acepta el nombre de usuario válido '用户12'` (nueva).
-- `rechaza un nombre vacío, con espacios/caracteres especiales o demasiado largo`: valor `Ana María` (nueva).
-- Mismo test para `Ana!` (nueva).
-- Mismo test para cadena vacía (nueva).
-- Mismo test para solo espacios (nueva).
-- Mismo test para 51 letras (nueva).
-- `rechaza nombres no válidos antes de acceder al repositorio` (nueva).
-- `no intenta registrar un nombre no válido en el repositorio` (nueva).
-- `rechaza una contraseña que no llega en formato PBKDF2 esperado` (existente).
-- `rechaza el hash inválido antes de acceder al repositorio` (existente).
-- `mantiene el conflicto cuando no hay registro idempotente coincidente` (existente).
+- `Aplicaciones_CrearYEditarValidanNombreIdentificadorEIdentidad`: comprueba nombre, identificador y existencia del ID antes de guardar.
+- `Aplicaciones_EliminarExigePropietarioEId`: comprueba que borrar requiere un usuario y un ID de aplicación válidos.
 
-Detecta regresiones en validación, normalización, idempotencia y el límite entre servicio y persistencia.
+### Sitios web
 
-## Recuperación de contraseña - servicio backend
+- `SitiosWeb_CrearYEditarValidanNombreEnlaceEIdentidad`: comprueba nombre, enlace y existencia del ID antes de guardar.
+- `SitiosWeb_EliminarExigePropietarioEId`: comprueba que borrar requiere un usuario y un ID de web válidos.
 
-Tipo: comprobación unitaria con repositorio y correo falsos. Componente: `PasswordRecoveryService`.
+### Tareas
 
-- `no revela ni envía código cuando la cuenta no existe o no puede recuperarse` (existente).
-- `envía un código de recuperación al correo normalizado` (existente).
-- `guarda el resumen del código de recuperación y no su texto` (existente).
-- `actualiza la contraseña solo después de confirmar el código válido` (existente).
-- `rechaza una contraseña que no está protegida en el formato esperado` (existente).
+- `Tarea_RechazaIntervaloVacio`: rechaza inicio y fin iguales.
+- `Tarea_CrearYEditarValidanNombrePropietarioYFechas`: comprueba nombre, propietario y orden temporal al insertar o editar.
+- `Tarea_EditarEliminarYEstadoExigenIdYPropietario`: comprueba IDs y propietario válidos en modificación, eliminación y cambio de estado.
+- `Tarea_RechazaEstadoNoAdmitido`: rechaza estados que no forman parte del contrato de tareas.
 
-Detecta enumeración de cuentas, almacenamiento inseguro y cambios de contraseña sin confirmación.
+### Relaciones de tareas
 
-## Contratos HTTP - validación de solicitudes
+- `RelacionAplicacion_ValidaPropietarioYTareaYAplicacion`: comprueba propietario, tarea y aplicación en buscar, insertar y eliminar la relación.
+- `RelacionSitioWeb_ValidaPropietarioYTareaYSitio`: comprueba propietario, tarea y sitio en buscar, insertar y eliminar la relación.
 
-Tipo: inspección de metadatos de validación por reflexión. Componente: records de solicitudes API.
+### Descansos y configuración
 
-- `SendVerificationRequest.Email` conserva metadatos de validación (existente).
-- `ConfirmVerificationRequest.Email` conserva metadatos de validación (existente).
-- `ConfirmVerificationRequest.Code` conserva metadatos de validación (existente).
-- `RegisterAccountRequest.Name` conserva metadatos de validación (existente).
-- `RegisterAccountRequest.Email` conserva metadatos de validación (existente).
-- `RegisterAccountRequest.PasswordHash` conserva metadatos de validación (existente).
-- `SendPasswordRecoveryRequest.Email` conserva metadatos de validación (existente).
-- `ConfirmPasswordRecoveryRequest.Code` conserva metadatos de validación (existente).
-- `ConfirmPasswordRecoveryRequest.PasswordHash` conserva metadatos de validación (existente).
+- `Descanso_ValidaPropietarioEIdentificadores`: comprueba propietario e IDs en lectura y eliminación de descansos.
+- `Descanso_RechazaIntervaloODuracionIncompletos`: impide guardar solo el intervalo o solo la duración.
+- `Configuracion_RechazaPropietarioInvalidoAntesDeConsultarDatos`: comprueba que leer o modificar configuración requiera un usuario válido.
 
-La nueva política de nombres se prueba en el servicio backend, que devuelve mensajes claros y no llama al repositorio con un nombre inválido.
+### Apariencia
 
-## Pruebas de interfaz, bandeja y base de datos
+- `Apariencia_BlancoSobreFondoBlancoUsaTextoNegroEnControlesAntd`: verifica el color de primer plano de controles AntdUI concretos al previsualizar fondos blancos.
+- `Apariencia_CambioDeColorNoRelacionadoConservaTexto`: verifica que un color no relacionado no cambie el texto; luego cambia la superficie asociada y vuelve a cambiar un rol ajeno.
+- `Apariencia_SoloReevaluaTextosDeLaSuperficieModificada`: verifica que cambiar el fondo del día normal afecte a su etiqueta y conserve la de otro día.
+- `Apariencia_ConservaTextoBlancoLegibleSobreAzul`: comprueba que un texto blanco legible se conserva sobre azul.
 
-No hay pruebas automatizadas de WinForms, de la bandeja del sistema, de timers ni de base de datos. La corrección se revisó en el flujo de `PrincipalForm`; la validación interactiva requiere ejecutar la aplicación en Windows con su configuración y base local/remota. La interfaz y el comportamiento de la bandeja no se declaran verificados en ejecución.
+### Interfaz
 
-## Comprobaciones de compilación
+- `Login_ValidaNavegacionCamposYDisposicionEnHiloSta`: ejecuta el formulario de acceso en STA y comprueba pestañas, ocultación de contraseñas, navegación y distribución del contenido.
+- `Paginador_MuestraContenidoYControlesDentroDeLaVista`: comprueba flechas, contador, encabezado y que tarjetas y etiquetas quepan en el área de paginación.
 
-- `dotnet restore .\ProgramaConcentracion.sln`: restauración completada.
-- `dotnet build .\ProgramaConcentracion.sln --no-restore`: fallida en el proyecto clásico por tipos SQLite no resueltos; 0 advertencias, 5 errores.
-- `MSBuild.exe .\ProgramaConcentracion.sln -restore -verbosity:minimal -p:OutputPath=bin\V1Review\`: solución completa compilada correctamente en una carpeta separada. Reportó dos advertencias existentes: un campo de formulario sin usar y una fuente tipográfica sin inicializar. Se usó una salida separada porque la instancia abierta tenía bloqueado el ejecutable de Debug.
-- `dotnet run --project .\Backend.Tests\Backend.Tests.csproj`: 38 correctas, 0 fallidas.
-- No hay configuración de lint o analizador estático identificada en la solución.
+### Actualización STABLE y DEV
+
+- `ActualizadorStable_MuestraLaLineaDeVersionEstable`: comprueba el texto de versión estable expuesto por la interfaz.
+- `ActualizadorDev_IdentificaBuildPorCommitCompletoYSeparaDatosLocales`: comprueba el reconocimiento de `DEV+<SHA>` y la ruta de datos distinta entre DEV y STABLE.
+- `ActualizadorDev_AceptaManifiestoValidoConCommitNuevo`: acepta un manifiesto DEV bien formado cuyo commit aún no está instalado.
+- `ActualizadorDev_RechazaCommitYaInstalado`: evita ofrecer como nuevo el commit que ya está instalado.
+- `ActualizadorDev_RechazaHostDeDescargaNoOficial`: rechaza una URL que no pertenece al host oficial esperado.
+- `ActualizadorDev_RechazaCanalStableEnManifiestoDev`: impide que un manifiesto STABLE se interprete como actualización DEV.
+- `ActualizadorDev_RechazaHashSha256Malformado`: rechaza un digest SHA-256 que no cumple el formato esperado.
+
+## Backend - 4 pruebas MSTest
+
+- `Verificacion_NormalizaCorreoGeneraCodigoYConfirmaHash`: ejecuta el escenario de verificación; comprueba normalización, código de seis dígitos, almacenamiento del resumen, confirmación, rechazo de códigos inválidos, clave HMAC requerida y manejo del fallo de envío.
+- `Registro_ValidaNombreHashYConflictosAntesDePersistir`: ejecuta el escenario de registro con repositorio falso; comprueba nombres permitidos y rechazados, normalización, hash PBKDF2, idempotencia y conflicto.
+- `Recuperacion_NoRevelaExistenciaYActualizaSoloConCodigoValido`: ejecuta el escenario de recuperación con repositorio y correo falsos; comprueba respuesta que no revela cuentas, resumen del código y cambio de contraseña condicionado a confirmar.
+- `API_ConservaValidacionesEnLosModelosDeSolicitud`: comprueba los atributos de validación de los modelos de solicitud de verificación, registro y recuperación.
+
+El ejecutable `Backend.Tests` informa 38 comprobaciones internas al ejecutar sus escenarios. En Test Explorer esas comprobaciones se organizan como cuatro pruebas MSTest, etiquetadas tanto con `Backend` como con su categoría funcional.
+
+## Alcance de integración de esta ejecución
+
+El programa incluye flujos de CRUD, persistencia local, sincronización, preferencias, descansos, supervisión y correo SMTP operativo. La suite usa un remitente falso para no mandar correos durante las pruebas. No ejecutó recorridos integrales contra una base SQLite/SQL ni realizó acciones de Firewall, proxy, Registro de Windows o procesos. Describe el alcance de los tests ejecutados; no indica que esas funciones falten en el producto. Para añadir pruebas automatizadas de integración se necesitan datos aislados y adaptadores seguros. No se deben ejecutar contra producción.
+
+## Evidencia
+
+La compilación y ejecución de Release de esta suite se documentan en [`REPORTE_DE_PRUEBAS.md`](../REPORTE_DE_PRUEBAS.md). Los artefactos históricos en `tests/evidencias/` pertenecen a una versión anterior y no representan esta ejecución.

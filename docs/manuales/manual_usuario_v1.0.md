@@ -93,7 +93,7 @@ En la pantalla de configuración puedes elegir cómo inicia la aplicación, qué
 
 ### Personalizar apariencia
 
-En **Personalizar apariencia** puedes revisar los cambios en una vista previa antes de aplicarlos. Pulsa **Cambiar fuente** para elegir otra tipografía y ajusta el tamaño con las opciones de texto grande y pequeño. También puedes definir el color del texto para fondos oscuros y claros, para conservar el contraste en ambos modos. **Restablecer apariencia** recupera la configuración visual inicial; pulsa **Guardar** para aplicar los cambios o **Cancelar** para descartarlos.
+En **Personalizar apariencia** puedes revisar los cambios en una vista previa antes de aplicarlos. Pulsa **Cambiar fuente** para elegir otra tipografía y ajusta el tamaño con las opciones de texto grande y pequeño. También puedes definir el color del texto para fondos oscuros y claros. Al cambiar una superficie, el texto que usa esa superficie puede adoptar el color alternativo si necesita recuperar legibilidad; cambiar un color decorativo no debe alterar textos de otras zonas. **Restablecer apariencia** recupera la configuración visual inicial; pulsa **Guardar** para aplicar los cambios o **Cancelar** para descartarlos.
 
 ![Personalización de fuente, tamaño del texto y colores para fondos claros y oscuros](capturas/08_apariencia.png)
 

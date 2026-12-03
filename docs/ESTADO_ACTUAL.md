@@ -1,27 +1,25 @@
 # Estado actual del proyecto
 
-El estado validado en esta revisión está descrito en [README](../README.md) y en el [reporte de pruebas](REPORTE_DE_PRUEBAS.md). La aplicación conserva SQLite local como copia offline; el Backend ASP.NET Core usa SQL Server remoto para el servicio online.
+Actualizado el 3 de diciembre de 2026. Consulta el [README principal](../README.md), el [manual técnico](manuales/manual_tecnico_v1.0.md) y el [reporte de pruebas](REPORTE_DE_PRUEBAS.md) para procedimientos detallados.
 
-## Componentes incluidos
+## Componentes
 
-- WinForms con registro, inicio de sesión, tareas, preferencias y pantallas de aplicaciones/webs.
-- Capa de datos con SQLite local, cliente HTTP y sincronización offline/online.
-- Backend .NET 9 para API remota, verificación y recuperación de contraseña.
-- Scripts SQL de instalación/migración y pruebas automatizadas del Backend y cliente.
+- Cliente Windows Forms en .NET Framework 4.8, organizado en presentación, negocio, datos y entidades.
+- SQLite local para conservar datos y permitir trabajo offline; servicio ASP.NET Core .NET 9 para autenticación, registro, verificación, recuperación y sincronización remota.
+- Catálogo de tareas, aplicaciones y sitios relacionados, configuración de descansos, avisos, apariencia y supervisión local de bloqueos.
+- Canales de actualizaciones de escritorio DEV y STABLE con identificación por commit para DEV y versiones oficiales para STABLE.
+- Proyectos MSTest visibles en Visual Studio para cliente y Backend.
 
-## Validación de esta revisión
+## Validación ejecutada
 
-- Compilación Release de `ProgramaConcentracion.sln`: completada sin errores.
-- Suite WinForms: 13 comprobaciones generales aprobadas.
-- Suite WinForms con interfaz: 25 comprobaciones aprobadas.
-- `Backend.Tests`: 26 comprobaciones aprobadas.
-- SQL remoto y SMTP real: no probados; requieren entorno de staging y datos desechables.
+- WinForms: MSBuild Release correcto; VSTest **34/34 pruebas aprobadas**.
+- Backend: `dotnet test` **4/4 pruebas aprobadas**. Los cuatro escenarios ejercitan dobles y reúnen 38 comprobaciones internas del ejecutable de backend.
+- Los dos casos de interfaz para login y paginador pasan en STA.
+- La compilación reportó `CS0169` por `flApp` sin uso; no impidió compilar.
+- PDF de presentación, guía de pruebas y manuales se actualizan junto con esta documentación.
 
-La compilación reportó dos advertencias C# ya existentes en `Tipografia.cs` y `frmSeleccionarApp.Designer.cs`. NuGet también mostró `NU1900` porque el entorno no pudo consultar su servicio de vulnerabilidades; la restauración, compilación y pruebas terminaron correctamente.
+## Alcance de validación de esta ejecución
 
-## Pendiente
+Las funciones de persistencia, sincronización, preferencias, descansos y supervisión forman parte del producto. El SMTP del Backend está operativo; esta tanda usó un remitente falso solo en tests para evitar envíos reales. No se usó SQL remoto; los casos de negocio verificaron reglas previas al acceso a datos, no integración persistida. Las pruebas de dos cuentas, operación con dispositivos reales y políticas de Windows deben ejecutarse como validaciones de integración en entornos aislados. Las pruebas visuales tampoco sustituyen una revisión de escalado DPI, resoluciones y varios monitores.
 
-- Ejecutar una validación manual de SQL, migraciones y aislamiento entre dos usuarios en staging.
-- Probar SMTP con un buzón de prueba.
-- Revisar visualmente los formularios en los equipos y resoluciones objetivo.
-- Confirmar el workflow de GitHub Actions tras subir la rama.
+No se hizo push, merge ni publicación como parte de la actualización de esta documentación.

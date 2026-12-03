@@ -5,4 +5,6 @@
   <Project Path="src/CapaDatos/CapaPresentacion/CapaPresentacion.csproj" Id="23f3e509-c374-4885-968d-4f9b5ef39f75" />
   <Project Path="src/CapaDatos/Backend/Backend.csproj" Id="85f20b9f-4daf-4340-a566-468af619719f" />
   <Project Path="src/CapaDatos/Backend.Tests/Backend.Tests.csproj" Id="d43b68e4-2a43-4fd7-badb-ea5a04b39a6a" />
+  <Project Path="tests/VisualStudioTests/ProgramaConcentracion.VisualStudioTests.csproj" Id="96db3e15-47e4-4cd6-821f-2144057dcb9c" />
+  <Project Path="tests/Backend.VisualStudioTests/Backend.VisualStudioTests.csproj" Id="d19e079c-969b-4799-a364-82d9997e3b9d" />
 </Solution>

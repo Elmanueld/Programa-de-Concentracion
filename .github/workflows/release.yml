@@ -64,6 +64,15 @@ jobs:
             throw "Executable version $actual does not match release tag $expected."
           }
 
+      - name: Build client tests for Visual Studio Test Explorer
+        run: msbuild tests/VisualStudioTests/ProgramaConcentracion.VisualStudioTests.csproj /restore /t:Rebuild /p:Configuration=Release /verbosity:minimal
+
+      - name: Run client rules, appearance regressions and WinForms tests
+        run: dotnet test tests/VisualStudioTests/ProgramaConcentracion.VisualStudioTests.csproj --configuration Release --no-build
+
+      - name: Run backend service tests
+        run: dotnet test tests/Backend.VisualStudioTests/Backend.VisualStudioTests.csproj --configuration Release
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:

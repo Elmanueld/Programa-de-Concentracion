@@ -55,14 +55,14 @@ jobs:
       - name: Build WinForms tests
         run: msbuild tests/Pruebas.csproj /restore /t:Rebuild /p:Configuration=Release /verbosity:minimal
 
-      - name: Run backend tests
-        run: dotnet run --project src/CapaDatos/Backend.Tests/Backend.Tests.csproj --configuration Release --no-build
+      - name: Build client tests for Visual Studio Test Explorer
+        run: msbuild tests/VisualStudioTests/ProgramaConcentracion.VisualStudioTests.csproj /restore /t:Rebuild /p:Configuration=Release /verbosity:minimal
 
-      - name: Run client tests
-        run: .\tests\bin\Release\Pruebas.exe
+      - name: Run client rules, appearance regressions and WinForms tests
+        run: dotnet test tests/VisualStudioTests/ProgramaConcentracion.VisualStudioTests.csproj --configuration Release --no-build
 
-      - name: Run WinForms interface tests
-        run: .\tests\bin\Release\Pruebas.exe --interfaz
+      - name: Run backend service tests
+        run: dotnet test tests/Backend.VisualStudioTests/Backend.VisualStudioTests.csproj --configuration Release
 
       - name: Skip obsolete builds
         id: freshness

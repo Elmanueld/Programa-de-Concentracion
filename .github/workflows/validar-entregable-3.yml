@@ -31,14 +31,11 @@ jobs:
         shell: pwsh
         run: ./src/CapaDatos/CapaPresentacion/Installer/ValidarInstalador.ps1 -Zip ./ProgramaConcentracion-Instalador.zip -PortableZip ./ProgramaConcentracion-Portatil.zip -InstallerExe ./ProgramaConcentracion-Setup.exe -Executable ./src/CapaDatos/CapaPresentacion/bin/Release/ProgramaConcentracion.exe
 
-      - name: Ejecutar pruebas del Backend (repositorios falsos; sin SMTP ni SQL remoto)
-        run: dotnet run --project src/CapaDatos/Backend.Tests/Backend.Tests.csproj --configuration Release --no-build
+      - name: Compilar pruebas del cliente para Test Explorer
+        run: msbuild tests/VisualStudioTests/ProgramaConcentracion.VisualStudioTests.csproj /restore /t:Rebuild /p:Configuration=Release /verbosity:minimal
 
-      - name: Compilar pruebas WinForms
-        run: msbuild tests/Pruebas.csproj /restore /t:Rebuild /p:Configuration=Release /verbosity:minimal
+      - name: Ejecutar reglas, regresiones de apariencia e interfaz WinForms
+        run: dotnet test tests/VisualStudioTests/ProgramaConcentracion.VisualStudioTests.csproj --configuration Release --no-build
 
-      - name: Ejecutar pruebas de reglas y validación del cliente
-        run: .\tests\bin\Release\Pruebas.exe
-
-      - name: Ejecutar pruebas de interfaz WinForms
-        run: .\tests\bin\Release\Pruebas.exe --interfaz
+      - name: Ejecutar pruebas de servicios del Backend
+        run: dotnet test tests/Backend.VisualStudioTests/Backend.VisualStudioTests.csproj --configuration Release

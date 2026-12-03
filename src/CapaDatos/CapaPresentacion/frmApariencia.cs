@@ -199,8 +199,7 @@ namespace CapaPresentacion
         {
             return control is ButtonBase || control is TextBoxBase || control is ComboBox ||
                 control is ListBox || control is NumericUpDown || control is CheckBox ||
-                control is RadioButton || control is AntdUI.Button || control is AntdUI.Input ||
-                control.TabStop;
+                control is RadioButton || control is AntdUI.Button || control is AntdUI.Input;
         }
 
         private static Cursor CrearCursorCuentagotas()

@@ -191,6 +191,8 @@ namespace CapaPresentacion
         private bool aplicandoPagina;
         private bool actualizacionPendiente;
         private bool recalculoPendiente;
+        private Color fondoColoresAplicados;
+        private bool coloresAplicados;
         private int indicePagina;
         private int elementosPorPagina = 1;
 
@@ -529,7 +531,9 @@ namespace CapaPresentacion
             Color fondo = contenedor.BackColor;
             for (Control actual = contenedor; actual != null && fondo.A < 255; actual = actual.Parent)
                 fondo = actual.BackColor;
-            pagina.ForeColor = PaletaAplicacion.ColorTextoContraste(pagina);
+            bool cambioFondo = !coloresAplicados || fondo != fondoColoresAplicados;
+            if (cambioFondo)
+                pagina.ForeColor = PaletaAplicacion.ColorTextoContraste(pagina);
             Color hover = PaletaAplicacion.ColorHover(fondo);
             foreach (AntdUI.Button boton in new[] { anterior, siguiente })
             {
@@ -537,11 +541,14 @@ namespace CapaPresentacion
                 boton.DefaultBack = fondo;
                 boton.BackHover = hover;
                 boton.BackActive = PaletaAplicacion.ColorPresionado(fondo);
-                boton.ForeColor = PaletaAplicacion.ColorTextoContraste(boton);
+                if (cambioFondo)
+                    boton.ForeColor = PaletaAplicacion.ColorTextoContraste(boton);
                 boton.DefaultBorderColor = Color.Transparent;
                 boton.BorderWidth = 0F;
                 boton.Radius = 14;
             }
+            fondoColoresAplicados = fondo;
+            coloresAplicados = true;
         }
     }
 

@@ -37,24 +37,37 @@ namespace CapaPresentacion
         [DllImport("gdi32.dll")]
         private static extern bool DeleteObject(IntPtr objeto);
 
-        private enum RolColor
+        internal enum RolColor
         {
             FondoVentana, Cabecera, TextoCabecera, BotonCerrar, BotonMinimizar, BotonBorrar, BotonAgregarTarea,
             TextoTarjetaEjemplo, TextoDescripcionTarjeta, IconosTarjeta, IconosPrincipal,
             Primario, FondoSubTarjeta, TarjetaOscura, SuperficieClara, PanelDia, Exito, BotonSumar, BotonRestar,
             DiaNormal, DiaSeleccionado, DiaActual, DiaFuera, SuperficieTarea,
             FondoTextoGrande, FondoTextoPequeno,
+            FondoOscuro, SuperficieOscura, PrimarioHover, BordeSuave,
             TextoOscuro, TextoClaro
         }
 
         private readonly int idUsuario;
         private readonly PreferenciasApariencia preferenciasOriginales;
         private PreferenciasApariencia preferencias;
-        private readonly Dictionary<Control, Color> coloresTextoVistaPrevia =
+        private PreferenciasApariencia preferenciasVistaPrevia;
+        private readonly Dictionary<Control, Color> coloresTextoOriginalesVistaPrevia =
             new Dictionary<Control, Color>();
-        private bool vistaPreviaTextoInicializada;
-        private bool forzarColorTextoVistaPrevia;
+        private readonly HashSet<RolColor> rolesFondosPendientes = new HashSet<RolColor>();
+        internal HashSet<string> RolesFondosCambiados { get; private set; } = new HashSet<string>();
+        private static readonly RolColor[] RolesDeFondo =
+        {
+            RolColor.FondoVentana, RolColor.Cabecera, RolColor.BotonCerrar,
+            RolColor.BotonMinimizar, RolColor.BotonBorrar, RolColor.BotonAgregarTarea,
+            RolColor.Primario, RolColor.FondoSubTarjeta, RolColor.TarjetaOscura,
+            RolColor.SuperficieClara, RolColor.PanelDia, RolColor.Exito,
+            RolColor.BotonSumar, RolColor.BotonRestar, RolColor.DiaNormal,
+            RolColor.DiaSeleccionado, RolColor.DiaActual, RolColor.DiaFuera,
+            RolColor.SuperficieTarea, RolColor.FondoTextoGrande, RolColor.FondoTextoPequeno
+        };
         private bool cierreAutorizado;
+        internal bool FondosCambiaron { get; private set; }
         private readonly System.Windows.Forms.Timer temporizadorVistaColor = new System.Windows.Forms.Timer { Interval = 65 };
         private Cursor cursorCuentagotas;
         private Control controlPresionadoParaColor;
@@ -90,6 +103,7 @@ namespace CapaPresentacion
             // Guarda los colores del diseñador antes de pintar la vista previa:
             // así "Restablecer" puede devolver exactamente esos valores.
             TemaAplicacion.Preparar(this);
+            CapturarColoresTextoOriginalesVistaPrevia(this);
             IconosGoogle.Aplicar(lblIconoTop, "settings");
             IconosGoogle.Aplicar(pbTargetaEjemplo, "font_download");
             IconosGoogle.Aplicar(pbSubTargetaEjemplo, "font_download");
@@ -101,6 +115,7 @@ namespace CapaPresentacion
             this.idUsuario = idUsuario;
             preferencias = CargarApariencia(idUsuario);
             preferenciasOriginales = preferencias.Copiar();
+            preferenciasVistaPrevia = PreferenciasApariencia.PorDefecto.Copiar();
 
             ConfigurarEditorFuente();
             ConfigurarCuentagotas();
@@ -120,6 +135,7 @@ namespace CapaPresentacion
                 temporizadorVistaColor.Dispose();
                 if (cursorCuentagotas != null) cursorCuentagotas.Dispose();
             };
+            RegistrarRolesDeAparienciaGuardada();
             AplicarVistaPrevia();
         }
 
@@ -271,7 +287,7 @@ namespace CapaPresentacion
             return control != null && !control.IsDisposed &&
                 ReferenceEquals(control.FindForm(), this) &&
                 control != nudNotiPrevia && !EstaDentroDelEditor(control) &&
-                ObtenerRol(control).HasValue;
+                ObtenerRolSeleccionado(control).HasValue;
         }
 
         private bool EstaDentroDelEditor(Control control)
@@ -372,7 +388,7 @@ namespace CapaPresentacion
             if (!GetCursorPos(out puntoPantalla))
                 puntoPantalla = control.PointToScreen(new Point(control.Width / 2, control.Height / 2));
             Point puntoLocal = control.PointToClient(puntoPantalla);
-            RolColor? rol = ObtenerRol(control);
+            RolColor? rol = ObtenerRolSeleccionado(control);
 
             // En los botones con icono, pulsar el glifo cambia su color; pulsar
             // el margen cambia el fondo del botón.
@@ -393,7 +409,7 @@ namespace CapaPresentacion
             return zona.Contains(puntoLocal);
         }
 
-        private RolColor? ObtenerRol(Control control)
+        private RolColor? ObtenerRolSeleccionado(Control control)
         {
             if (control == null) return null;
             if (control == this) return RolColor.FondoVentana;
@@ -407,14 +423,16 @@ namespace CapaPresentacion
             // No existe un rol de color editable para las etiquetas.
             if (control is Label || control is AntdUI.Label)
             {
-                Control padreTexto = control.Parent;
-                while (padreTexto != null && padreTexto != this)
-                {
-                    RolColor? fondoTexto = ObtenerRolFondo(padreTexto);
-                    if (fondoTexto.HasValue) return fondoTexto;
-                    padreTexto = padreTexto.Parent;
-                }
-                return null;
+                RolColor rolEtiqueta;
+                return Enum.TryParse(ObtenerRolSuperficieTexto(control), out rolEtiqueta)
+                    ? (RolColor?)rolEtiqueta : null;
+            }
+
+            if (control is AntdUI.Button || control is Button)
+            {
+                RolColor? fondoBoton = ObtenerRolPorNombre(control);
+                return fondoBoton.HasValue && EsRolDeFondo(fondoBoton.Value)
+                    ? fondoBoton : RolColor.Primario;
             }
 
             RolColor? rolNombrado = ObtenerRolPorNombre(control);
@@ -432,19 +450,61 @@ namespace CapaPresentacion
             return null;
         }
 
+        internal static string ObtenerRolSuperficieTexto(Control control)
+        {
+            if (control == null) return RolColor.FondoVentana.ToString();
+
+            // Estas listas y etiquetas están pintadas sobre sus paneles
+            // contenedores en la vista previa, no sobre el rol más general.
+            if (control.Name != null && control.Name.StartsWith("listTareaDia",
+                StringComparison.Ordinal))
+                return RolColor.PanelDia.ToString();
+
+            for (Control ancestro = control.Parent; ancestro != null;
+                ancestro = ancestro.Parent)
+            {
+                if (ancestro.Name == "pnlTargetaTarea")
+                    return RolColor.SuperficieTarea.ToString();
+            }
+
+            if (control is AntdUI.Button || control is Button)
+            {
+                RolColor? fondoBoton = ObtenerRolPorNombre(control);
+                return fondoBoton.HasValue && EsRolDeFondo(fondoBoton.Value)
+                    ? fondoBoton.Value.ToString()
+                    : RolColor.Primario.ToString();
+            }
+
+            for (Control superficie = control.Parent; superficie != null;
+                superficie = superficie.Parent)
+            {
+                RolColor? rol = ObtenerRolPorNombre(superficie);
+                if (rol.HasValue && EsRolDeFondo(rol.Value)) return rol.Value.ToString();
+            }
+            return RolColor.FondoVentana.ToString();
+        }
+
+        internal static bool EsRolDeFondoTexto(string rol)
+        {
+            RolColor valor;
+            return Enum.TryParse(rol, out valor) && EsRolDeFondo(valor);
+        }
+
         private RolColor? ObtenerRolFondo(Control control)
         {
             return ObtenerRolPorNombre(control);
         }
 
-        private static RolColor? ObtenerRolPorNombre(Control control)
+        internal static RolColor? ObtenerRolPorNombre(Control control)
         {
             if (control == null) return null;
             string nombre = control.Name ?? String.Empty;
             if (nombre == "pnlTop") return RolColor.Cabecera;
-            if (nombre == "btnCerrar" || nombre.StartsWith("btnTop", StringComparison.Ordinal))
+            if (nombre == "btnTopMinimizar") return RolColor.BotonMinimizar;
+            if (nombre == "btnCerrar" || nombre == "btnTopCerrar")
                 return RolColor.BotonCerrar;
             if (nombre == "btnCancelar") return RolColor.Primario;
+            if (nombre == "btnAgregarApp" || nombre == "btnAgregarWeb") return RolColor.Primario;
             if (nombre == "btnBorrar" || nombre == "btnQuitar") return RolColor.BotonBorrar;
             if (nombre == "btnSumar" || nombre.StartsWith("btnSumar", StringComparison.Ordinal))
                 return RolColor.BotonSumar;
@@ -465,7 +525,10 @@ namespace CapaPresentacion
             if (nombre == "pnlDiaSeleccionado") return RolColor.DiaSeleccionado;
             if (nombre == "pnlDiaFueraMes") return RolColor.DiaFuera;
             if (nombre == "btnAgregarTarea") return RolColor.BotonAgregarTarea;
-            if (nombre == "pnlTargetaTarea") return RolColor.SuperficieTarea;
+            if (nombre == "pnlTargetaTarea")
+                return control.Parent is ucTareas || !(control.FindForm() is frmTareas)
+                    ? RolColor.SuperficieTarea
+                    : RolColor.TarjetaOscura;
             if (nombre == "pnlLayoutLista") return RolColor.SuperficieClara;
             if (nombre == "pnlTextoGrande") return RolColor.FondoTextoGrande;
             if (nombre == "pnlTextoPequeño" ||
@@ -491,8 +554,11 @@ namespace CapaPresentacion
                 case RolColor.IconosTarjeta: return Color.FromArgb(preferencias.IconosTarjeta);
                 case RolColor.IconosPrincipal: return Color.FromArgb(preferencias.IconosPrincipal);
                 case RolColor.Primario: return Color.FromArgb(preferencias.Primario);
+                case RolColor.PrimarioHover: return Color.FromArgb(preferencias.PrimarioHover);
                 case RolColor.FondoSubTarjeta: return Color.FromArgb(preferencias.FondoSubTarjeta);
                 case RolColor.TarjetaOscura: return Color.FromArgb(preferencias.TarjetaOscura);
+                case RolColor.FondoOscuro: return Color.FromArgb(preferencias.FondoOscuro);
+                case RolColor.SuperficieOscura: return Color.FromArgb(preferencias.SuperficieOscura);
                 case RolColor.SuperficieClara: return Color.FromArgb(preferencias.SuperficieClara);
                 case RolColor.SuperficieTarea: return Color.FromArgb(preferencias.SuperficieTarea);
                 case RolColor.FondoTextoGrande: return Color.FromArgb(preferencias.FondoTextoGrande);
@@ -505,6 +571,7 @@ namespace CapaPresentacion
                 case RolColor.DiaSeleccionado: return Color.FromArgb(preferencias.DiaSeleccionado);
                 case RolColor.DiaActual: return Color.FromArgb(preferencias.DiaActual);
                 case RolColor.DiaFuera: return Color.FromArgb(preferencias.DiaFueraDeMes);
+                case RolColor.BordeSuave: return Color.FromArgb(preferencias.BordeSuave);
                 case RolColor.TextoOscuro: return preferencias.ColorTextoOscuro;
                 default: return preferencias.ColorTextoClaro;
             }
@@ -512,9 +579,18 @@ namespace CapaPresentacion
 
         private void CambiarColor(RolColor rol, Color color)
         {
-            if (rol == RolColor.TextoOscuro || rol == RolColor.TextoClaro)
-                forzarColorTextoVistaPrevia = true;
-
+            // Si llega una opción no relacionada antes del tick, primero aplica
+            // el fondo que sí cambió y consume sus roles. La nueva opción no
+            // hereda ni dispara ese recálculo pendiente.
+            if (!EsRolDeFondo(rol) && rolesFondosPendientes.Count > 0)
+            {
+                temporizadorVistaColor.Stop();
+                AplicarVistaPrevia(false);
+            }
+            if (ObtenerColor(rol) == color) return;
+            if (EsRolDeFondo(rol)) rolesFondosPendientes.Add(rol);
+            else if (rol == RolColor.TextoOscuro || rol == RolColor.TextoClaro)
+                rolesFondosPendientes.UnionWith(RolesDeFondo);
             switch (rol)
             {
                 case RolColor.FondoVentana: preferencias.FondoVentana = color.ToArgb(); break;
@@ -553,13 +629,16 @@ namespace CapaPresentacion
 
         private void AplicarVistaPrevia(bool actualizarTipografia = true)
         {
-            bool forzarTexto = forzarColorTextoVistaPrevia || !vistaPreviaTextoInicializada;
+            var rolesActualizados = new HashSet<RolColor>(rolesFondosPendientes);
+            HashSet<RolColor> rolesDetectados;
+            FondosDifieren(preferencias, preferenciasVistaPrevia, out rolesDetectados);
+            rolesActualizados.UnionWith(rolesDetectados);
+            // Consumir el lote antes de aplicar para que un error o una
+            // actualización encadenada no arrastre roles a otro cambio. El
+            // diff contra la última vista aplicada también recupera cambios
+            // cuyo lote se haya consumido antes del tick del temporizador.
+            rolesFondosPendientes.Clear();
             PaletaAplicacion.Aplicar(preferencias);
-            // Vuelve a los colores del diseñador antes de repintar la vista
-            // previa; de otro modo algunos controles conservarían la plantilla
-            // anterior después de restablecer.
-            TemaAplicacion.Restablecer(this);
-            if (!forzarTexto) RestaurarColoresTextoVistaPrevia(this);
             if (actualizarTipografia)
             {
                 Tipografia.Configurar(preferencias.FuenteActual, preferencias.TamanoFuente);
@@ -568,11 +647,14 @@ namespace CapaPresentacion
             ActualizarValoresVistaPrevia();
             if (!PaletaAplicacion.TieneColoresPersonalizados)
             {
+                // Solo al volver a la paleta predeterminada se descarta el
+                // estado personalizado acumulado durante la vista previa.
+                TemaAplicacion.Restablecer(this);
                 IconosGoogle.AplicarPaleta(this);
-                ActualizarListasTransparentes(false);
-                GuardarColoresTextoVistaPrevia(this);
-                vistaPreviaTextoInicializada = true;
-                forzarColorTextoVistaPrevia = false;
+                ActualizarListasTransparentes();
+                AplicarContrasteTexto(this, rolesActualizados);
+                AplicarContrastesDeControlesPreviewEspeciales(rolesActualizados);
+                FinalizarActualizacionVistaPrevia();
                 return;
             }
             pnlTop.BackColor = Color.FromArgb(preferencias.Cabecera);
@@ -596,18 +678,26 @@ namespace CapaPresentacion
             pnlPequenoTamanoFuente.Back = fondoMiniTitulo;
             pnlPequenoFondoOscuro.Back = fondoMiniTitulo;
             pnlPequenoFondoClaro.Back = fondoMiniTitulo;
-            AplicarBotonPrevia(btnSumar, Color.FromArgb(preferencias.BotonSumar), !forzarTexto);
-            AplicarBotonPrevia(btnRestar, Color.FromArgb(preferencias.BotonRestar), !forzarTexto);
-            AplicarBotonPrevia(btnCerrar, Color.FromArgb(preferencias.BotonCerrar), !forzarTexto);
-            AplicarBotonPrevia(btnAgregarTarea, Color.FromArgb(preferencias.BotonAgregarTarea), !forzarTexto);
-            AplicarBotonPrevia(btnEjemplo, Color.FromArgb(preferencias.Primario), !forzarTexto);
-            ActualizarListasTransparentes(!forzarTexto);
-            AplicarContrasteEtiquetas(this, !forzarTexto);
+            AplicarBotonPrevia(btnSumar, Color.FromArgb(preferencias.BotonSumar));
+            AplicarBotonPrevia(btnRestar, Color.FromArgb(preferencias.BotonRestar));
+            AplicarBotonPrevia(btnCerrar, Color.FromArgb(preferencias.BotonCerrar));
+            AplicarBotonPrevia(btnAgregarTarea, Color.FromArgb(preferencias.BotonAgregarTarea));
+            AplicarBotonPrevia(btnEjemplo, Color.FromArgb(preferencias.Primario));
+            AplicarBotonPrevia(btnGuardar, Color.FromArgb(preferencias.Primario));
+            AplicarBotonPrevia(btnCancelar, Color.FromArgb(preferencias.Primario));
+            AplicarBotonPrevia(btnRestablecerApariencia, Color.FromArgb(preferencias.Primario));
+            ActualizarListasTransparentes();
+            AplicarContrasteBotonPrevia(btnEjemplo, RolColor.Primario, rolesActualizados);
+            AplicarContrasteBotonPrevia(btnSumar, RolColor.BotonSumar, rolesActualizados);
+            AplicarContrasteBotonPrevia(btnRestar, RolColor.BotonRestar, rolesActualizados);
+            AplicarContrasteBotonPrevia(btnGuardar, RolColor.Primario, rolesActualizados);
+            AplicarContrasteBotonPrevia(btnCancelar, RolColor.Primario, rolesActualizados);
+            AplicarContrasteBotonPrevia(btnRestablecerApariencia, RolColor.Primario, rolesActualizados);
+            AplicarContrasteTexto(this, rolesActualizados);
+            AplicarContrastesDeControlesPreviewEspeciales(rolesActualizados);
             IconosGoogle.AplicarPaleta(this);
             ActualizarValoresVistaPrevia();
-            GuardarColoresTextoVistaPrevia(this);
-            vistaPreviaTextoInicializada = true;
-            forzarColorTextoVistaPrevia = false;
+            FinalizarActualizacionVistaPrevia();
         }
 
         private void AplicarTipografiaEnVentanasPropietarias()
@@ -631,13 +721,12 @@ namespace CapaPresentacion
             }
         }
 
-        internal void ActualizarListasTransparentes(bool conservarTextoActual = true)
+        internal void ActualizarListasTransparentes()
         {
             foreach (ListBox lista in new[] { listTareaDiaActual, listTareaDiaSeleccionado, listTareaDiaFueraMes, listTareaDiaMes })
             {
                 Color fondo = ObtenerFondoVisual(lista.Parent);
                 lista.BackColor = fondo;
-                lista.ForeColor = PaletaAplicacion.ColorTextoContraste(lista, conservarTextoActual);
                 lista.Invalidate();
             }
         }
@@ -654,56 +743,125 @@ namespace CapaPresentacion
             Color fondo = ObtenerFondoVisual(lista.Parent);
             using (var pincel = new SolidBrush(fondo)) e.Graphics.FillRectangle(pincel, e.Bounds);
             TextRenderer.DrawText(e.Graphics, lista.GetItemText(lista.Items[e.Index]), lista.Font,
-                Rectangle.Inflate(e.Bounds, -2, 0), PaletaAplicacion.ColorTextoContraste(lista),
+                Rectangle.Inflate(e.Bounds, -2, 0), lista.ForeColor,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter |
                 TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         }
 
-        private static void AplicarBotonPrevia(AntdUI.Button boton, Color fondo,
-            bool conservarTextoActual)
+        private static void AplicarBotonPrevia(AntdUI.Button boton, Color fondo)
         {
             boton.BackColor = fondo;
             boton.BackHover = PaletaAplicacion.ColorHover(fondo);
             boton.BackActive = PaletaAplicacion.ColorPresionado(fondo);
             if (boton.DefaultBack.HasValue && boton.DefaultBack.Value.A > 0)
                 boton.DefaultBack = fondo;
-            boton.ForeColor = PaletaAplicacion.ColorTextoContraste(boton, conservarTextoActual);
+        }
+
+        private void AplicarContrasteBotonPrevia(AntdUI.Button boton,
+            RolColor rolFondo, HashSet<RolColor> rolesActualizados)
+        {
+            if (rolesActualizados != null && rolesActualizados.Contains(rolFondo))
+                boton.ForeColor = PaletaAplicacion.ColorTextoContraste(ObtenerColor(rolFondo),
+                    ObtenerColorTextoOriginalVistaPrevia(boton));
+        }
+
+        private void AplicarContrasteTexto(Control raiz, HashSet<RolColor> rolesActualizados)
+        {
+            if (raiz == null || rolesActualizados == null || rolesActualizados.Count == 0)
+                return;
+
+            foreach (Control control in raiz.Controls)
+            {
+                if (control is Label || control is AntdUI.Label || control is AntdUI.Button ||
+                    control is Button || control is AntdUI.Input || control is ListBox ||
+                    control is RadioButton || control is CheckBox)
+                {
+                    if (!TieneContrastePreviewExplicito(control))
+                    {
+                        string rolFondo = ObtenerRolSuperficieTexto(control);
+                        RolColor rol;
+                        if (Enum.TryParse(rolFondo, out rol) && rolesActualizados.Contains(rol))
+                            AplicarContrasteControlPrevia(control, rol, rolesActualizados);
+                    }
+                }
+                AplicarContrasteTexto(control, rolesActualizados);
+            }
+        }
+
+        private void AplicarContrastesDeControlesPreviewEspeciales(
+            HashSet<RolColor> rolesActualizados)
+        {
+            AplicarContrasteControlPrevia(nudNotiPrevia, RolColor.FondoSubTarjeta, rolesActualizados);
+            AplicarContrasteControlPrevia(lblDiaMes, RolColor.DiaNormal, rolesActualizados);
+            AplicarContrasteControlPrevia(lblDiaSeleccionado, RolColor.DiaSeleccionado, rolesActualizados);
+            AplicarContrasteControlPrevia(lblDiaActual, RolColor.DiaActual, rolesActualizados);
+            AplicarContrasteControlPrevia(lblDiaFueraMes, RolColor.DiaFuera, rolesActualizados);
+            AplicarContrasteControlPrevia(btnAgregarTarea, RolColor.BotonAgregarTarea, rolesActualizados);
+        }
+
+        private void AplicarContrasteControlPrevia(Control control, RolColor rolFondo,
+            HashSet<RolColor> rolesActualizados)
+        {
+            if (control == null || rolesActualizados == null || !rolesActualizados.Contains(rolFondo))
+                return;
+
+            Color texto = PaletaAplicacion.ColorTextoContraste(ObtenerColor(rolFondo),
+                ObtenerColorTextoOriginalVistaPrevia(control));
+            AntdUI.Button boton = control as AntdUI.Button;
+            if (boton != null)
+            {
+                boton.ForeColor = texto;
+                boton.ForeHover = texto;
+                boton.ForeActive = texto;
+            }
+            else if (control is AntdUI.Label)
+                ((AntdUI.Label)control).ForeColor = texto;
+            else if (control is AntdUI.Input)
+                ((AntdUI.Input)control).ForeColor = texto;
+            else
+                control.ForeColor = texto;
+            control.Invalidate(true);
+        }
+
+        private bool TieneContrastePreviewExplicito(Control control)
+        {
+            return control == nudNotiPrevia || control == lblDiaMes ||
+                control == lblDiaSeleccionado || control == lblDiaActual ||
+                control == lblDiaFueraMes || control == btnAgregarTarea;
+        }
+
+        private void CapturarColoresTextoOriginalesVistaPrevia(Control raiz)
+        {
+            if (raiz == null || raiz.IsDisposed) return;
+            if (EsControlTextoPrevia(raiz))
+                coloresTextoOriginalesVistaPrevia[raiz] = raiz.ForeColor;
+            foreach (Control hijo in raiz.Controls)
+                CapturarColoresTextoOriginalesVistaPrevia(hijo);
+        }
+
+        private Color ObtenerColorTextoOriginalVistaPrevia(Control control)
+        {
+            Color colorOriginal;
+            return control != null && coloresTextoOriginalesVistaPrevia.TryGetValue(control,
+                out colorOriginal) ? colorOriginal : control.ForeColor;
         }
 
         private static bool EsControlTextoPrevia(Control control)
         {
-            return control is Label || control is AntdUI.Label ||
-                control is AntdUI.Button || control is AntdUI.Input || control is ListBox;
+            return control is Label || control is AntdUI.Label || control is AntdUI.Button ||
+                control is Button || control is AntdUI.Input || control is ListBox ||
+                control is RadioButton || control is CheckBox;
         }
 
-        private void RestaurarColoresTextoVistaPrevia(Control raiz)
+        private static bool EsRolDeFondo(RolColor rol)
         {
-            if (raiz == null || raiz.IsDisposed) return;
-            Color color;
-            if (coloresTextoVistaPrevia.TryGetValue(raiz, out color))
-                raiz.ForeColor = color;
-            foreach (Control hijo in raiz.Controls)
-                RestaurarColoresTextoVistaPrevia(hijo);
+            return RolesDeFondo.Contains(rol);
         }
 
-        private void GuardarColoresTextoVistaPrevia(Control raiz)
+        private void FinalizarActualizacionVistaPrevia()
         {
-            if (raiz == null || raiz.IsDisposed) return;
-            if (EsControlTextoPrevia(raiz)) coloresTextoVistaPrevia[raiz] = raiz.ForeColor;
-            foreach (Control hijo in raiz.Controls)
-                GuardarColoresTextoVistaPrevia(hijo);
-        }
-
-        private static void AplicarContrasteEtiquetas(Control raiz, bool conservarTextoActual)
-        {
-            foreach (Control control in raiz.Controls)
-            {
-                if (control is Label || control is AntdUI.Label)
-                    control.ForeColor = PaletaAplicacion.ColorTextoContraste(control, conservarTextoActual);
-                if (control is AntdUI.Button || control is AntdUI.Input || control is ListBox)
-                    control.ForeColor = PaletaAplicacion.ColorTextoContraste(control, conservarTextoActual);
-                AplicarContrasteEtiquetas(control, conservarTextoActual);
-            }
+            rolesFondosPendientes.Clear();
+            preferenciasVistaPrevia = preferencias.Copiar();
         }
 
         private void AplicarPaletaEnVentanasPropietarias()
@@ -897,6 +1055,12 @@ namespace CapaPresentacion
             try
             {
                 temporizadorVistaColor.Stop();
+                if (rolesFondosPendientes.Count > 0) AplicarVistaPrevia(false);
+                HashSet<RolColor> rolesCambiados;
+                FondosCambiaron = FondosDifieren(preferencias, preferenciasOriginales,
+                    out rolesCambiados);
+                RolesFondosCambiados = new HashSet<string>(
+                    rolesCambiados.Select(rol => rol.ToString()));
                 if (idUsuario > 0) AparienciaUsuarioApp.Guardar(idUsuario, preferencias);
                 PaletaAplicacion.Aplicar(preferencias);
                 cierreAutorizado = true;
@@ -941,6 +1105,48 @@ namespace CapaPresentacion
             return !AparienciasIguales(preferencias, preferenciasOriginales);
         }
 
+        private static bool FondosDifieren(PreferenciasApariencia a, PreferenciasApariencia b,
+            out HashSet<RolColor> rolesCambiados)
+        {
+            rolesCambiados = new HashSet<RolColor>();
+            AgregarRolSiCambio(rolesCambiados, RolColor.FondoVentana, a.FondoVentana, b.FondoVentana);
+            AgregarRolSiCambio(rolesCambiados, RolColor.Cabecera, a.Cabecera, b.Cabecera);
+            AgregarRolSiCambio(rolesCambiados, RolColor.BotonCerrar, a.BotonCerrar, b.BotonCerrar);
+            AgregarRolSiCambio(rolesCambiados, RolColor.BotonMinimizar, a.BotonMinimizar, b.BotonMinimizar);
+            AgregarRolSiCambio(rolesCambiados, RolColor.BotonBorrar, a.BotonBorrar, b.BotonBorrar);
+            AgregarRolSiCambio(rolesCambiados, RolColor.BotonAgregarTarea, a.BotonAgregarTarea, b.BotonAgregarTarea);
+            AgregarRolSiCambio(rolesCambiados, RolColor.Primario, a.Primario, b.Primario);
+            AgregarRolSiCambio(rolesCambiados, RolColor.PrimarioHover, a.PrimarioHover, b.PrimarioHover);
+            AgregarRolSiCambio(rolesCambiados, RolColor.FondoSubTarjeta, a.FondoSubTarjeta, b.FondoSubTarjeta);
+            AgregarRolSiCambio(rolesCambiados, RolColor.TarjetaOscura, a.TarjetaOscura, b.TarjetaOscura);
+            AgregarRolSiCambio(rolesCambiados, RolColor.SuperficieClara, a.SuperficieClara, b.SuperficieClara);
+            AgregarRolSiCambio(rolesCambiados, RolColor.SuperficieTarea, a.SuperficieTarea, b.SuperficieTarea);
+            AgregarRolSiCambio(rolesCambiados, RolColor.FondoTextoGrande, a.FondoTextoGrande, b.FondoTextoGrande);
+            AgregarRolSiCambio(rolesCambiados, RolColor.FondoTextoPequeno, a.FondoTextoPequeno, b.FondoTextoPequeno);
+            AgregarRolSiCambio(rolesCambiados, RolColor.PanelDia, a.PanelDia, b.PanelDia);
+            AgregarRolSiCambio(rolesCambiados, RolColor.Exito, a.Exito, b.Exito);
+            AgregarRolSiCambio(rolesCambiados, RolColor.BotonSumar, a.BotonSumar, b.BotonSumar);
+            AgregarRolSiCambio(rolesCambiados, RolColor.BotonRestar, a.BotonRestar, b.BotonRestar);
+            AgregarRolSiCambio(rolesCambiados, RolColor.DiaNormal, a.DiaNormal, b.DiaNormal);
+            AgregarRolSiCambio(rolesCambiados, RolColor.DiaSeleccionado, a.DiaSeleccionado, b.DiaSeleccionado);
+            AgregarRolSiCambio(rolesCambiados, RolColor.DiaActual, a.DiaActual, b.DiaActual);
+            AgregarRolSiCambio(rolesCambiados, RolColor.DiaFuera, a.DiaFueraDeMes, b.DiaFueraDeMes);
+            AgregarRolSiCambio(rolesCambiados, RolColor.FondoOscuro, a.FondoOscuro, b.FondoOscuro);
+            AgregarRolSiCambio(rolesCambiados, RolColor.SuperficieOscura, a.SuperficieOscura, b.SuperficieOscura);
+            AgregarRolSiCambio(rolesCambiados, RolColor.BordeSuave, a.BordeSuave, b.BordeSuave);
+            AgregarRolSiCambio(rolesCambiados, RolColor.TextoOscuro,
+                a.ColorTextoFondoOscuro, b.ColorTextoFondoOscuro);
+            AgregarRolSiCambio(rolesCambiados, RolColor.TextoClaro,
+                a.ColorTextoFondoClaro, b.ColorTextoFondoClaro);
+            return rolesCambiados.Count > 0;
+        }
+
+        private static void AgregarRolSiCambio(HashSet<RolColor> roles, RolColor rol,
+            int valorActual, int valorOriginal)
+        {
+            if (valorActual != valorOriginal) roles.Add(rol);
+        }
+
         private static bool AparienciasIguales(PreferenciasApariencia a, PreferenciasApariencia b)
         {
             if (a == null || b == null) return a == b;
@@ -973,7 +1179,7 @@ namespace CapaPresentacion
                 "Restablecer apariencia", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                 return;
             preferencias = PreferenciasApariencia.PorDefecto;
-            forzarColorTextoVistaPrevia = true;
+            RegistrarTodosLosFondosPendientes();
             temporizadorVistaColor.Stop();
             PaletaAplicacion.Aplicar(preferencias);
             AplicarVistaPrevia();
@@ -983,9 +1189,28 @@ namespace CapaPresentacion
         {
             temporizadorVistaColor.Stop();
             preferencias = preferenciasOriginales.Copiar();
-            forzarColorTextoVistaPrevia = true;
+            RegistrarTodosLosFondosPendientes();
             PaletaAplicacion.Aplicar(preferencias);
             AplicarVistaPrevia();
+        }
+
+        private void RegistrarTodosLosFondosPendientes()
+        {
+            foreach (RolColor rol in RolesDeFondo) rolesFondosPendientes.Add(rol);
+        }
+
+        private void RegistrarRolesDeAparienciaGuardada()
+        {
+            HashSet<RolColor> rolesGuardados;
+            FondosDifieren(preferencias, PreferenciasApariencia.PorDefecto,
+                out rolesGuardados);
+
+            if (rolesGuardados.Contains(RolColor.TextoOscuro) ||
+                rolesGuardados.Contains(RolColor.TextoClaro))
+                rolesFondosPendientes.UnionWith(RolesDeFondo);
+
+            foreach (RolColor rol in rolesGuardados)
+                if (EsRolDeFondo(rol)) rolesFondosPendientes.Add(rol);
         }
     }
 }

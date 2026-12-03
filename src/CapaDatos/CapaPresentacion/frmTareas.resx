@@ -267,6 +267,14 @@
         /hKJmUt/IVioDf6elCCTQ0JoZPJKKIqiKIqinIZvJDHQp/yeJEEAAAAASUVORK5CYII=
 </value>
   </data>
+  <data name="btnTopMinimizar.Icon" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+    <value>
+        iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAABGdBTUEAALGPC/xhBQAAAGxJREFUaEPt
+        0b0NgzAQgFFGoYgMTXagOPZywhZZFiooDBKIkJ/iPemTLLs4nVxVAAAAAAAAAMDHtF2ub5G7s9Ubd2Vt
+        PO/l3MuleOQmhnGvNJ/79dteKYZXOfdyRxd5p79aZPmRE31lEYCfmgA2GLFdIG2V+gAAAABJRU5ErkJg
+        gg==
+</value>
+  </data>
   <data name="lblIconoTop.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8
@@ -280,14 +288,6 @@
         FS5E/ZaRucoYiIiOzFVGFyIvgMMacSBzleFNJNkclkhXeBNJWBaRYFlEFvsXyV4rhBwBb3uK46YiP40E
         c5PdII7XQPMw41TW6cT56q0Eu3C7JW5T2pUmg1VZZ2WAM+A2+ll7iuukhnovQ0dGRkYGyT3hi9WpN3hB
         SAAAAABJRU5ErkJggg==
-</value>
-  </data>
-  <data name="btnTopMinimizar.Icon" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
-    <value>
-        iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAABGdBTUEAALGPC/xhBQAAAGxJREFUaEPt
-        0b0NgzAQgFFGoYgMTXagOPZywhZZFiooDBKIkJ/iPemTLLs4nVxVAAAAAAAAAMDHtF2ub5G7s9Ubd2Vt
-        PO/l3MuleOQmhnGvNJ/79dteKYZXOfdyRxd5p79aZPmRE31lEYCfmgA2GLFdIG2V+gAAAABJRU5ErkJg
-        gg==
 </value>
   </data>
 </root>

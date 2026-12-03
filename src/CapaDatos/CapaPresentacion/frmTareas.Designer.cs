@@ -28,6 +28,7 @@ namespace CapaPresentacion
         /// </summary>
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(frmTareas));
             this.lblTargetaNombre = new System.Windows.Forms.Label();
             this.lblSubTargetaTiempoDescanso = new System.Windows.Forms.Label();
@@ -229,9 +230,6 @@ namespace CapaPresentacion
             // 
             // btnSumarDescanso
             // 
-            this.btnSumarDescanso.BackActive = System.Drawing.Color.FromArgb(((int)(((byte)(89)))), ((int)(((byte)(133)))), ((int)(((byte)(225)))));
-            this.btnSumarDescanso.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(89)))), ((int)(((byte)(133)))), ((int)(((byte)(225)))));
-            this.btnSumarDescanso.BackHover = System.Drawing.Color.FromArgb(((int)(((byte)(89)))), ((int)(((byte)(133)))), ((int)(((byte)(225)))));
             this.btnSumarDescanso.BorderWidth = 1F;
             this.btnSumarDescanso.DefaultBack = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(104)))), ((int)(((byte)(180)))));
             this.btnSumarDescanso.DefaultBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(42)))), ((int)(((byte)(66)))), ((int)(((byte)(120)))));
@@ -281,6 +279,7 @@ namespace CapaPresentacion
             this.nudDescanso.TabIndex = 31;
             this.nudDescanso.Text = "0 min";
             this.nudDescanso.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.nudDescanso.UseContextMenu = false;
             // 
             // pnlTargetaDescansos
             // 
@@ -350,9 +349,6 @@ namespace CapaPresentacion
             // 
             // btnSumarIntervalo
             // 
-            this.btnSumarIntervalo.BackActive = System.Drawing.Color.FromArgb(((int)(((byte)(89)))), ((int)(((byte)(133)))), ((int)(((byte)(225)))));
-            this.btnSumarIntervalo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(89)))), ((int)(((byte)(133)))), ((int)(((byte)(225)))));
-            this.btnSumarIntervalo.BackHover = System.Drawing.Color.FromArgb(((int)(((byte)(89)))), ((int)(((byte)(133)))), ((int)(((byte)(225)))));
             this.btnSumarIntervalo.BorderWidth = 1F;
             this.btnSumarIntervalo.DefaultBack = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(104)))), ((int)(((byte)(180)))));
             this.btnSumarIntervalo.DefaultBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(42)))), ((int)(((byte)(66)))), ((int)(((byte)(120)))));
@@ -402,6 +398,7 @@ namespace CapaPresentacion
             this.nudIntervalo.TabIndex = 31;
             this.nudIntervalo.Text = "0 min";
             this.nudIntervalo.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.nudIntervalo.UseContextMenu = false;
             // 
             // lblTargetaIntervalo
             // 
@@ -449,7 +446,6 @@ namespace CapaPresentacion
             // 
             // btnAgregarWeb
             // 
-            this.btnAgregarWeb.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(119)))), ((int)(((byte)(255)))));
             this.btnAgregarWeb.BorderWidth = 1F;
             this.btnAgregarWeb.DefaultBack = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(104)))), ((int)(((byte)(180)))));
             this.btnAgregarWeb.DefaultBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(42)))), ((int)(((byte)(66)))), ((int)(((byte)(120)))));
@@ -511,7 +507,6 @@ namespace CapaPresentacion
             // 
             // btnAgregarApp
             // 
-            this.btnAgregarApp.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(22)))), ((int)(((byte)(119)))), ((int)(((byte)(255)))));
             this.btnAgregarApp.BorderWidth = 1F;
             this.btnAgregarApp.DefaultBack = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(104)))), ((int)(((byte)(180)))));
             this.btnAgregarApp.DefaultBorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(42)))), ((int)(((byte)(66)))), ((int)(((byte)(120)))));
@@ -553,6 +548,7 @@ namespace CapaPresentacion
             this.txtNombreTarea.Name = "txtNombreTarea";
             this.txtNombreTarea.Size = new System.Drawing.Size(324, 48);
             this.txtNombreTarea.TabIndex = 53;
+            this.txtNombreTarea.UseContextMenu = false;
             // 
             // dtpHoraFin
             // 
@@ -562,6 +558,7 @@ namespace CapaPresentacion
             this.dtpHoraFin.Name = "dtpHoraFin";
             this.dtpHoraFin.Size = new System.Drawing.Size(324, 48);
             this.dtpHoraFin.TabIndex = 54;
+            this.dtpHoraFin.UseContextMenu = false;
             // 
             // dtpHoraInicio
             // 
@@ -571,6 +568,7 @@ namespace CapaPresentacion
             this.dtpHoraInicio.Name = "dtpHoraInicio";
             this.dtpHoraInicio.Size = new System.Drawing.Size(324, 48);
             this.dtpHoraInicio.TabIndex = 53;
+            this.dtpHoraInicio.UseContextMenu = false;
             // 
             // lblDescripcionTarea
             // 

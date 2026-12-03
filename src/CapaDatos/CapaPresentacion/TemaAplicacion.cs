@@ -30,6 +30,7 @@ namespace CapaPresentacion
                 new Dictionary<Control, EstadoControl>();
             public bool ModoOscuro;
             public bool PermitirPersonalizacion;
+            public HashSet<string> RolesFondosActualizados = new HashSet<string>();
         }
 
         private static readonly ConditionalWeakTable<Form, EstadoFormulario> Estados =
@@ -110,10 +111,38 @@ namespace CapaPresentacion
         {
             if (formulario == null || formulario.IsDisposed) return;
 
+            EstadoFormulario estadoExistente;
+            bool modoOscuroFormulario = modoOscuro && !(formulario is frmApariencia);
+            bool primeraAplicacion = !Estados.TryGetValue(formulario, out estadoExistente);
+            bool cambioDeModo = !primeraAplicacion &&
+                estadoExistente.ModoOscuro != modoOscuroFormulario;
+            // frmApariencia gestiona su propia vista previa y solo debe volver
+            // a evaluar texto cuando se notifica un fondo editado.
+            bool recalcularTodosLosRoles = (primeraAplicacion || cambioDeModo) &&
+                !(formulario is frmApariencia);
+            ISet<string> rolesActualizados = recalcularTodosLosRoles
+                ? (ISet<string>)ObtenerTodosLosRolesDeFondo()
+                : new HashSet<string>();
+            Aplicar(formulario, modoOscuro, rolesActualizados);
+        }
+
+        internal static void Aplicar(Form formulario, bool modoOscuro,
+            ISet<string> rolesFondosActualizados)
+        {
+            if (formulario == null || formulario.IsDisposed) return;
+
             IconosGoogle.PrepararIconosBarraSuperior(formulario);
 
             bool esEditorApariencia = formulario is frmApariencia;
             bool modoOscuroFormulario = modoOscuro && !esEditorApariencia;
+
+            var rolesAplicados = rolesFondosActualizados == null
+                ? new HashSet<string>()
+                : new HashSet<string>(rolesFondosActualizados);
+            EstadoFormulario estadoPrevio;
+            if (Estados.TryGetValue(formulario, out estadoPrevio) &&
+                estadoPrevio.ModoOscuro != modoOscuroFormulario)
+                rolesAplicados.UnionWith(ObtenerTodosLosRolesDeFondo());
 
             // El modo oscuro vuelve a la plantilla original; la paleta del
             // usuario solo participa en modo claro.
@@ -122,6 +151,7 @@ namespace CapaPresentacion
             EstadoFormulario estado = Estados.GetValue(formulario,
                 _ => new EstadoFormulario());
             estado.ModoOscuro = modoOscuroFormulario;
+            estado.RolesFondosActualizados = rolesAplicados;
             estado.PermitirPersonalizacion = !(formulario is frmAviso) &&
                 !(formulario is frmDescanso);
             ModoOscuroActual = modoOscuro;
@@ -131,22 +161,28 @@ namespace CapaPresentacion
             {
                 CapturarArbol(formulario, estado);
                 foreach (KeyValuePair<Control, EstadoControl> par in estado.Controles)
-                    Aplicar(par.Key, par.Value, modoOscuroFormulario, false, estado.PermitirPersonalizacion);
+                    Aplicar(par.Key, par.Value, modoOscuroFormulario, false,
+                        estado.PermitirPersonalizacion, estado.RolesFondosActualizados);
                 foreach (KeyValuePair<Control, EstadoControl> par in estado.Controles)
-                    Aplicar(par.Key, par.Value, modoOscuroFormulario, true, estado.PermitirPersonalizacion);
+                    Aplicar(par.Key, par.Value, modoOscuroFormulario, true,
+                        estado.PermitirPersonalizacion, estado.RolesFondosActualizados);
                 AsegurarFondosTransparentesPaneles(formulario);
                 if (estado.PermitirPersonalizacion || !PaletaAplicacion.TieneColoresPersonalizados)
                     IconosGoogle.AplicarPaleta(formulario);
                 if (estado.PermitirPersonalizacion)
                     Tipografia.Aplicar(formulario);
-                ActualizarControlesPropios(formulario);
+                ActualizarControlesPropios(formulario, estado.RolesFondosActualizados);
                 frmApariencia apariencia = formulario as frmApariencia;
                 if (apariencia != null) apariencia.ActualizarListasTransparentes();
                 frmTareas tareas = formulario as frmTareas;
-                if (tareas != null) tareas.AplicarTemaCategoria();
+                if (tareas != null && estado.RolesFondosActualizados.Count > 0)
+                    tareas.AplicarTemaCategoria(estado.RolesFondosActualizados);
             }
             finally
             {
+                // Los roles solo describen esta aplicación. Se vacían antes
+                // de reanudar el layout para que no alcancen cambios futuros.
+                estado.RolesFondosActualizados.Clear();
                 formulario.ResumeLayout(false);
                 formulario.PerformLayout();
                 ControlesPresentacion.FinalizarActualizacionVisual(formulario);
@@ -161,23 +197,51 @@ namespace CapaPresentacion
                 AsegurarFondosTransparentesPaneles(hijo);
         }
 
-        private static void ActualizarControlesPropios(Control control)
+        private static void ActualizarControlesPropios(Control control, ISet<string> rolesFondosActualizados)
         {
             if (control == null || control.IsDisposed) return;
-            if (control.Name == "nudNotiPrevia")
-            {
+            if (control.Name == "nudNotiPrevia" && DependeDeFondoActualizado(control, rolesFondosActualizados))
                 control.ForeColor = PaletaAplicacion.ColorTextoContraste(control);
-            }
             ucDia dia = control as ucDia;
             if (dia != null)
             {
-                dia.ActualizarTema();
+                dia.ActualizarTema(rolesFondosActualizados);
                 return;
             }
             ucTareas tarjetaTarea = control as ucTareas;
-            if (tarjetaTarea != null) tarjetaTarea.ActualizarApariencia();
+            if (tarjetaTarea != null &&
+                (rolesFondosActualizados.Contains(frmApariencia.RolColor.SuperficieTarea.ToString()) ||
+                 rolesFondosActualizados.Contains(frmApariencia.RolColor.TarjetaOscura.ToString())))
+                tarjetaTarea.ActualizarApariencia(false);
             foreach (Control hijo in control.Controls)
-                ActualizarControlesPropios(hijo);
+                ActualizarControlesPropios(hijo, rolesFondosActualizados);
+        }
+
+        private static bool DependeDeFondoActualizado(Control control,
+            ISet<string> rolesFondosActualizados)
+        {
+            if (control == null || rolesFondosActualizados == null ||
+                rolesFondosActualizados.Count == 0) return false;
+            bool cambioColorTexto =
+                rolesFondosActualizados.Contains(frmApariencia.RolColor.TextoOscuro.ToString()) ||
+                rolesFondosActualizados.Contains(frmApariencia.RolColor.TextoClaro.ToString());
+            if (!cambioColorTexto && control.FindForm() is frmTareas &&
+                (control.Name == "btnAgregarApp" || control.Name == "btnAgregarWeb"))
+                return false; // frmTareas aplica estos dos botones por estado de categoría.
+            if (cambioColorTexto) return true;
+            string rolFondo = frmApariencia.ObtenerRolSuperficieTexto(control);
+            return frmApariencia.EsRolDeFondoTexto(rolFondo) &&
+                rolesFondosActualizados.Contains(rolFondo);
+        }
+
+        private static HashSet<string> ObtenerTodosLosRolesDeFondo()
+        {
+            var roles = new HashSet<string>();
+            foreach (frmApariencia.RolColor rol in
+                Enum.GetValues(typeof(frmApariencia.RolColor)))
+                if (frmApariencia.EsRolDeFondoTexto(rol.ToString()))
+                    roles.Add(rol.ToString());
+            return roles;
         }
 
         private static EstadoControl CapturarControl(Control control)
@@ -233,19 +297,24 @@ namespace CapaPresentacion
         {
             if (control is ucDia)
             {
-                ((ucDia)control).ActualizarTema();
+                ((ucDia)control).ActualizarTema(estado.RolesFondosActualizados);
                 return;
             }
 
             EstadoControl captura;
             if (control == null || control.IsDisposed ||
                 !estado.Controles.TryGetValue(control, out captura)) return;
-            Aplicar(control, captura, modoOscuro, false, estado.PermitirPersonalizacion);
-            Aplicar(control, captura, modoOscuro, true, estado.PermitirPersonalizacion);
+            Aplicar(control, captura, modoOscuro, false, estado.PermitirPersonalizacion,
+                estado.RolesFondosActualizados);
+            Aplicar(control, captura, modoOscuro, true, estado.PermitirPersonalizacion,
+                estado.RolesFondosActualizados);
             foreach (Control hijo in control.Controls)
                 AplicarArbol(hijo, estado, modoOscuro);
             ucTareas tarjetaTarea = control as ucTareas;
-            if (tarjetaTarea != null) tarjetaTarea.ActualizarApariencia();
+            if (tarjetaTarea != null &&
+                (estado.RolesFondosActualizados.Contains(frmApariencia.RolColor.SuperficieTarea.ToString()) ||
+                 estado.RolesFondosActualizados.Contains(frmApariencia.RolColor.TarjetaOscura.ToString())))
+                tarjetaTarea.ActualizarApariencia(false);
         }
 
         private static bool EsPropiedadDeColor(Type tipo)
@@ -254,7 +323,8 @@ namespace CapaPresentacion
         }
 
         private static void Aplicar(Control control, EstadoControl estado, bool modoOscuro,
-            bool soloPrimerPlano, bool permitirPersonalizacion)
+            bool soloPrimerPlano, bool permitirPersonalizacion,
+            ISet<string> rolesFondosActualizados)
         {
             if (control == null || control.IsDisposed) return;
 
@@ -262,7 +332,8 @@ namespace CapaPresentacion
             {
                 try
                 {
-                    if (control.Name == "btnEliminarCuenta")
+                    if (control.Name == "btnEliminarCuenta" &&
+                        !EsPropiedadDePrimerPlano(valor.Propiedad.Name))
                     {
                         valor.Propiedad.SetValue(control, valor.ValorOriginal, null);
                         continue;
@@ -270,6 +341,17 @@ namespace CapaPresentacion
                     bool esPrimerPlano = EsPropiedadDePrimerPlano(valor.Propiedad.Name);
                     if (esPrimerPlano != soloPrimerPlano) continue;
                     object colorOriginal = valor.ValorOriginal;
+                    if (soloPrimerPlano && colorOriginal is Color)
+                    {
+                        Color colorTextoOriginal = (Color)colorOriginal;
+                        bool esTexto = EsPropiedadDeTexto(valor.Propiedad.Name);
+                        if (esTexto && !DependeDeFondoActualizado(control, rolesFondosActualizados)) continue;
+                        Color colorTexto = !esTexto || colorTextoOriginal.IsEmpty || colorTextoOriginal.A == 0
+                            ? colorTextoOriginal
+                            : PaletaAplicacion.ColorTextoContraste(control, colorTextoOriginal);
+                        valor.Propiedad.SetValue(control, colorTexto, null);
+                        continue;
+                    }
                     if (!modoOscuro)
                     {
                         if (permitirPersonalizacion && PaletaAplicacion.TieneColoresPersonalizados && colorOriginal is Color)
@@ -353,8 +435,6 @@ namespace CapaPresentacion
                 nombrePropiedad.IndexOf("Fill", StringComparison.OrdinalIgnoreCase) >= 0 ||
                 nombrePropiedad.IndexOf("Surface", StringComparison.OrdinalIgnoreCase) >= 0)
                 return PaletaAplicacion.AjustarFondo(original);
-            if (EsPropiedadDePrimerPlano(nombrePropiedad))
-                return PaletaAplicacion.ColorTextoContraste(control);
             return original;
         }
 
@@ -474,6 +554,12 @@ namespace CapaPresentacion
                 nombrePropiedad.IndexOf("Icon", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
+        private static bool EsPropiedadDeTexto(string nombrePropiedad)
+        {
+            return nombrePropiedad.IndexOf("Fore", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                nombrePropiedad.IndexOf("Text", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
         private static bool EsPropiedadDeFondo(string nombrePropiedad)
         {
             return nombrePropiedad.IndexOf("Back", StringComparison.OrdinalIgnoreCase) >= 0 ||
@@ -492,7 +578,7 @@ namespace CapaPresentacion
                 nombrePropiedad.IndexOf("Text", StringComparison.OrdinalIgnoreCase) >= 0 ||
                 nombrePropiedad.IndexOf("Icon", StringComparison.OrdinalIgnoreCase) >= 0)
             {
-                return PaletaAplicacion.ColorTextoContraste(control);
+                return original;
             }
 
             if (nombrePropiedad.IndexOf("Back", StringComparison.OrdinalIgnoreCase) >= 0 ||

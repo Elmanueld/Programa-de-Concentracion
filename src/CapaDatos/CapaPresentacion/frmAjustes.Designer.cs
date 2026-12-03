@@ -28,6 +28,7 @@ namespace CapaPresentacion
         /// </summary>
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(frmAjustes));
             this.cbAutoSesion = new System.Windows.Forms.CheckBox();
             this.pnlTop = new System.Windows.Forms.Panel();
@@ -144,7 +145,7 @@ namespace CapaPresentacion
             // 
             this.pbPanelTop.BackColor = System.Drawing.Color.Transparent;
             this.pbPanelTop.Image = ((System.Drawing.Image)(resources.GetObject("pbPanelTop.Image")));
-            this.pbPanelTop.Location = new System.Drawing.Point(0, 0);
+            this.pbPanelTop.Location = new System.Drawing.Point(12, 0);
             this.pbPanelTop.Name = "pbPanelTop";
             this.pbPanelTop.Size = new System.Drawing.Size(60, 60);
             this.pbPanelTop.TabIndex = 88;
@@ -170,7 +171,7 @@ namespace CapaPresentacion
             this.lblPanelTop.BackColor = System.Drawing.Color.Transparent;
             this.lblPanelTop.Font = new System.Drawing.Font("Inter", 14F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblPanelTop.ForeColor = System.Drawing.Color.White;
-            this.lblPanelTop.Location = new System.Drawing.Point(60, 0);
+            this.lblPanelTop.Location = new System.Drawing.Point(72, 0);
             this.lblPanelTop.Name = "lblPanelTop";
             this.lblPanelTop.Size = new System.Drawing.Size(576, 60);
             this.lblPanelTop.TabIndex = 7;
@@ -281,15 +282,16 @@ namespace CapaPresentacion
             this.nudNotiPrevia.TabIndex = 31;
             this.nudNotiPrevia.Text = "Cada 0 min";
             this.nudNotiPrevia.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
+            this.nudNotiPrevia.UseContextMenu = false;
             // 
             // lblSubtargetaNotiPrevia
             // 
             this.lblSubtargetaNotiPrevia.BackColor = System.Drawing.Color.Transparent;
             this.lblSubtargetaNotiPrevia.Font = new System.Drawing.Font("Inter", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblSubtargetaNotiPrevia.ForeColor = System.Drawing.Color.White;
-            this.lblSubtargetaNotiPrevia.Location = new System.Drawing.Point(60, 12);
+            this.lblSubtargetaNotiPrevia.Location = new System.Drawing.Point(48, 12);
             this.lblSubtargetaNotiPrevia.Name = "lblSubtargetaNotiPrevia";
-            this.lblSubtargetaNotiPrevia.Size = new System.Drawing.Size(264, 36);
+            this.lblSubtargetaNotiPrevia.Size = new System.Drawing.Size(300, 36);
             this.lblSubtargetaNotiPrevia.TabIndex = 30;
             this.lblSubtargetaNotiPrevia.Text = "Notificaciones previas de tareas";
             this.lblSubtargetaNotiPrevia.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;

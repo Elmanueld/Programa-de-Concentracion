@@ -76,15 +76,12 @@ namespace CapaPresentacion
         public static Color AcentoPeligro { get; private set; } = Color.FromArgb(188, 39, 39);
         public static bool TieneColoresPersonalizados { get; private set; }
         private static PreferenciasApariencia aparienciaPersonalizada;
-        private sealed class EstadoContrasteTexto
+        private sealed class ColorTextoOriginal
         {
             public Color Color;
-            public Color Fondo;
-            public int Revision;
         }
-        private static readonly ConditionalWeakTable<Control, EstadoContrasteTexto> ContrastesTexto =
-            new ConditionalWeakTable<Control, EstadoContrasteTexto>();
-        private static int revisionColoresTexto;
+        private static readonly ConditionalWeakTable<Control, ColorTextoOriginal> ColoresTextoOriginales =
+            new ConditionalWeakTable<Control, ColorTextoOriginal>();
 
         public static void Aplicar(PreferenciasApariencia apariencia)
         {
@@ -128,9 +125,6 @@ namespace CapaPresentacion
             BotonRestar = Color.FromArgb(apariencia.BotonRestar);
             Color nuevoTextoOscuro = apariencia.ColorTextoOscuro;
             Color nuevoTextoClaro = apariencia.ColorTextoClaro;
-            if (TextoSobreOscuro.ToArgb() != nuevoTextoOscuro.ToArgb() ||
-                TextoSobreClaro.ToArgb() != nuevoTextoClaro.ToArgb())
-                revisionColoresTexto++;
             TextoSobreOscuro = nuevoTextoOscuro;
             TextoSobreClaro = nuevoTextoClaro;
             TextoTarjetaEjemplo = Color.FromArgb(apariencia.TextoTarjetaEjemplo);
@@ -270,88 +264,72 @@ namespace CapaPresentacion
             return sobreFondoOscuro ? TextoSobreOscuro : TextoSobreClaro;
         }
 
-        /// <summary>Elige entre ambos colores de texto según el contraste real con el fondo.</summary>
-        public static Color ColorTextoContraste(Color fondo)
-        {
-            fondo = NormalizarFondoContraste(fondo);
-
-            double luminanciaFondo = Luminancia(fondo);
-            double luminanciaTextoClaro = Luminancia(Componer(TextoSobreClaro, fondo));
-            double luminanciaTextoOscuro = Luminancia(Componer(TextoSobreOscuro, fondo));
-            double contrasteClaro = RatioContraste(luminanciaFondo, luminanciaTextoClaro);
-            double contrasteOscuro = RatioContraste(luminanciaFondo, luminanciaTextoOscuro);
-            return contrasteClaro >= contrasteOscuro ? TextoSobreClaro : TextoSobreOscuro;
-        }
-
-        public static Color ColorTextoContraste(Color fondo, Color colorActual)
-        {
-            return ColorTextoContraste(fondo, colorActual, 3.0);
-        }
-
         public static Color ColorTextoContraste(Control control)
         {
-            return ColorTextoContraste(control, true);
+            if (control == null) return Color.Empty;
+
+            ColorTextoOriginal referencia = ColoresTextoOriginales.GetValue(control,
+                _ => new ColorTextoOriginal { Color = control.ForeColor });
+            return CalcularColorTextoContraste(control, referencia.Color);
         }
 
-        public static Color ColorTextoContraste(Control control, bool conservarSiLegible)
+        public static Color ColorTextoContraste(Control control, Color colorOriginal)
         {
-            Color fondo = ObtenerFondoTextoVisible(control);
-            fondo = NormalizarFondoContraste(fondo);
-            if (control == null) return ColorTextoContraste(fondo);
+            if (control == null) return colorOriginal;
 
-            EstadoContrasteTexto estado;
-            const double umbralLegible = 3.0;
-            if (conservarSiLegible && ContrastesTexto.TryGetValue(control, out estado) &&
-                estado.Revision == revisionColoresTexto &&
-                control.ForeColor.ToArgb() == estado.Color.ToArgb() && estado.Color.A > 0 &&
-                (estado.Fondo.ToArgb() == fondo.ToArgb() ||
-                 Contraste(estado.Color, fondo) >= umbralLegible))
+            return CalcularColorTextoContraste(control, colorOriginal);
+        }
+
+        public static Color ColorTextoContraste(Color fondo, Color colorOriginal)
+        {
+            const double umbralCambio = 1.20;
+            if (!colorOriginal.IsEmpty && colorOriginal.A > 0 &&
+                Contraste(colorOriginal, fondo) >= umbralCambio)
+                return colorOriginal;
+
+            return Luminancia(fondo) < 0.179
+                ? TextoSobreOscuro
+                : TextoSobreClaro;
+        }
+
+        private static Color CalcularColorTextoContraste(Control control, Color colorOriginal)
+        {
+            Color fondo = ObtenerFondoTexto(control);
+            const double umbralCambio = 1.20;
+
+            if (!colorOriginal.IsEmpty && colorOriginal.A > 0 &&
+                Contraste(colorOriginal, fondo) >= umbralCambio)
+                return colorOriginal;
+
+            return Luminancia(fondo) < 0.179
+                ? TextoSobreOscuro
+                : TextoSobreClaro;
+        }
+
+        private static Color ObtenerFondoTexto(Control control)
+        {
+            if (control is AntdUI.Button || control is Button)
             {
-                estado.Fondo = fondo;
-                return estado.Color;
+                Color fondoBoton;
+                if (TryObtenerFondoPropio(control, out fondoBoton))
+                    return ObtenerFondoVisible(control);
             }
-
-            Color resultado = ColorTextoContraste(fondo);
-            estado = ContrastesTexto.GetValue(control, _ => new EstadoContrasteTexto());
-            estado.Color = resultado;
-            estado.Fondo = fondo;
-            estado.Revision = revisionColoresTexto;
-            return resultado;
-        }
-
-        private static Color ColorTextoContraste(Color fondo, Color colorActual, double umbral)
-        {
-            fondo = NormalizarFondoContraste(fondo);
-            if (!colorActual.IsEmpty && colorActual.A > 0 &&
-                Contraste(colorActual, fondo) >= umbral)
-                return colorActual;
-            return ColorTextoContraste(fondo);
-        }
-
-        private static Color NormalizarFondoContraste(Color fondo)
-        {
-            if (fondo.IsEmpty) fondo = FondoClaro;
-            if (fondo.A < 255) fondo = Componer(fondo, FondoClaro);
-            return fondo;
-        }
-
-        private static Color ObtenerFondoTextoVisible(Control control)
-        {
-            if (control == null) return FondoClaro;
-
-            // Las etiquetas normalmente pintan el texto con fondo transparente:
-            // su superficie es el contenedor inmediatamente detrás, no un color
-            // asignado a la propia etiqueta por un tema o por el diseñador.
-            if ((control is Label || control is AntdUI.Label) && control.Parent != null)
+            else
             {
                 Color fondoPropio;
-                if (!TryObtenerFondoPropio(control, out fondoPropio))
-                    return ObtenerFondoVisible(control.Parent);
+                if (TryObtenerFondoPropio(control, out fondoPropio))
+                    return ObtenerFondoVisible(control);
             }
 
-            // Botones, entradas y etiquetas con fondo opaco usan su propia
-            // superficie, que es la que queda directamente detrás del texto.
-            return ObtenerFondoVisible(control);
+            for (Control actual = control == null ? null : control.Parent;
+                actual != null; actual = actual.Parent)
+            {
+                Color fondo;
+                if (TryObtenerFondoPropio(actual, out fondo))
+                    return ObtenerFondoVisible(actual);
+            }
+
+            return FondoClaro.IsEmpty ? Color.White : FondoClaro;
         }
 
         /// <summary>

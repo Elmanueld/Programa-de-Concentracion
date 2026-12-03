@@ -457,14 +457,40 @@ namespace CapaPresentacion
 
         internal void AplicarTemaCategoria()
         {
+            AplicarTemaCategoria(null);
+        }
+
+        internal void AplicarTemaCategoria(ISet<string> rolesFondosActualizados)
+        {
+            bool actualizarTodos = rolesFondosActualizados == null;
+            bool actualizarPaneles = actualizarTodos ||
+                rolesFondosActualizados.Contains(frmApariencia.RolColor.FondoSubTarjeta.ToString());
+            bool actualizarFondoBotones = actualizarTodos ||
+                rolesFondosActualizados.Contains(frmApariencia.RolColor.Primario.ToString()) ||
+                rolesFondosActualizados.Contains(frmApariencia.RolColor.PrimarioHover.ToString());
+            bool actualizarTextoApps = actualizarTodos ||
+                rolesFondosActualizados.Contains(frmApariencia.RolColor.Primario.ToString()) ||
+                (mostrarAplicaciones && rolesFondosActualizados.Contains(
+                    frmApariencia.RolColor.PrimarioHover.ToString()));
+            bool actualizarTextoWebs = actualizarTodos ||
+                rolesFondosActualizados.Contains(frmApariencia.RolColor.Primario.ToString()) ||
+                (!mostrarAplicaciones && rolesFondosActualizados.Contains(
+                    frmApariencia.RolColor.PrimarioHover.ToString()));
+
             Color normal = PaletaAplicacion.AzulPrimario;
             Color seleccionado = PaletaAplicacion.AzulHover;
             Color fondoApps = mostrarAplicaciones ? seleccionado : normal;
             Color fondoWebs = mostrarAplicaciones ? normal : seleccionado;
-            pnlSubTargetaAgregaApp.Back = PaletaAplicacion.FondoSubTarjeta;
-            pnlSubTargetaAgregarWeb.Back = PaletaAplicacion.FondoSubTarjeta;
-            AplicarColorBotonCategoria(btnAgregarApp, fondoApps);
-            AplicarColorBotonCategoria(btnAgregarWeb, fondoWebs);
+            if (actualizarPaneles)
+            {
+                pnlSubTargetaAgregaApp.Back = PaletaAplicacion.FondoSubTarjeta;
+                pnlSubTargetaAgregarWeb.Back = PaletaAplicacion.FondoSubTarjeta;
+            }
+            if (actualizarFondoBotones)
+            {
+                AplicarColorBotonCategoria(btnAgregarApp, fondoApps, actualizarTextoApps);
+                AplicarColorBotonCategoria(btnAgregarWeb, fondoWebs, actualizarTextoWebs);
+            }
             QuitarFocoVisual(btnAgregarApp);
             QuitarFocoVisual(btnAgregarWeb);
         }
@@ -485,13 +511,15 @@ namespace CapaPresentacion
             if (setter != null) setter.Invoke(boton, new object[] { false });
         }
 
-        private static void AplicarColorBotonCategoria(AntdUI.Button boton, Color fondo)
+        private static void AplicarColorBotonCategoria(AntdUI.Button boton, Color fondo,
+            bool actualizarTexto = true)
         {
             boton.BackColor = fondo;
             boton.BackHover = PaletaAplicacion.ColorHover(fondo);
             boton.BackActive = PaletaAplicacion.ColorPresionado(fondo);
             boton.DefaultBack = fondo;
-            boton.ForeColor = PaletaAplicacion.ColorTextoContraste(boton);
+            if (actualizarTexto)
+                boton.ForeColor = PaletaAplicacion.ColorTextoContraste(boton);
             IconosGoogle.AplicarPaleta(boton);
         }
 

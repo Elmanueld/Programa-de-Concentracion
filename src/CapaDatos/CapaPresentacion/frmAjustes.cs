@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Reflection;
@@ -546,11 +547,19 @@ namespace CapaPresentacion
                     preferencias.ModoOscuro = false;
                     sClaroOscuro.Checked = false;
                     PreferenciasUsuarioApp.Guardar(usuario.IdUsuario, preferencias);
-                    TemaAplicacion.Aplicar(this, false);
+                    HashSet<string> rolesFondosCambiados =
+                        new HashSet<string>(apariencia.RolesFondosCambiados);
+                    TemaAplicacion.Aplicar(this, false, rolesFondosCambiados);
+                    PreferenciasApariencia aparienciaGuardada =
+                        AparienciaUsuarioApp.Cargar(usuario.IdUsuario);
                     Form propietario = Owner;
                     while (propietario != null && !propietario.IsDisposed)
                     {
-                        TemaAplicacion.Aplicar(propietario, false);
+                        TemaAplicacion.Aplicar(propietario, false, rolesFondosCambiados);
+                        PrincipalForm principal = propietario as PrincipalForm;
+                        if (principal != null)
+                            principal.ActualizarColoresDias(aparienciaGuardada,
+                                rolesFondosCambiados);
                         propietario = propietario.Owner;
                     }
                 }

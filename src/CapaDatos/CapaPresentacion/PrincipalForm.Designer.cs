@@ -385,6 +385,7 @@ namespace CapaPresentacion
             // pbFotoDePerfil
             // 
             this.pbFotoDePerfil.BackColor = System.Drawing.Color.Transparent;
+            this.pbFotoDePerfil.Image = ((System.Drawing.Image)(resources.GetObject("pbFotoDePerfil.Image")));
             this.pbFotoDePerfil.Location = new System.Drawing.Point(12, 0);
             this.pbFotoDePerfil.Name = "pbFotoDePerfil";
             this.pbFotoDePerfil.Size = new System.Drawing.Size(57, 57);

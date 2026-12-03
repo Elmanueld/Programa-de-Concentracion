@@ -39,23 +39,29 @@ namespace CapaPresentacion
             ActualizarApariencia();
         }
 
-        internal void ActualizarApariencia()
+        internal void ActualizarApariencia(bool actualizarTexto = true)
         {
             if (Tarea != null && Tarea.Estado == 'X')
             {
                 pnlTargetaTarea.Back = System.Drawing.Color.FromArgb(190, 45, 55);
-                lblTarea.ForeColor = System.Drawing.Color.White;
-                lblHoraInicio.ForeColor = System.Drawing.Color.White;
-                lblHoraFin.ForeColor = System.Drawing.Color.White;
-                lblTarea.Text = Tarea.Nombre + "  ·  DETENIDA";
+                if (actualizarTexto)
+                {
+                    lblTarea.ForeColor = System.Drawing.Color.White;
+                    lblHoraInicio.ForeColor = System.Drawing.Color.White;
+                    lblHoraFin.ForeColor = System.Drawing.Color.White;
+                    lblTarea.Text = Tarea.Nombre + "  ·  DETENIDA";
+                }
             }
             else if (Tarea != null && Tarea.Estado == 'C')
             {
                 pnlTargetaTarea.Back = System.Drawing.Color.FromArgb(46, 160, 85);
-                lblTarea.ForeColor = System.Drawing.Color.White;
-                lblHoraInicio.ForeColor = System.Drawing.Color.White;
-                lblHoraFin.ForeColor = System.Drawing.Color.White;
-                lblTarea.Text = Tarea.Nombre + "  ·  COMPLETADA";
+                if (actualizarTexto)
+                {
+                    lblTarea.ForeColor = System.Drawing.Color.White;
+                    lblHoraInicio.ForeColor = System.Drawing.Color.White;
+                    lblHoraFin.ForeColor = System.Drawing.Color.White;
+                    lblTarea.Text = Tarea.Nombre + "  ·  COMPLETADA";
+                }
             }
         }
 

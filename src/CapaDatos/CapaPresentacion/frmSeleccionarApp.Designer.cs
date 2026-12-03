@@ -28,6 +28,7 @@ namespace CapaPresentacion
         /// </summary>
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(frmSeleccionarApp));
             this.txtBuscar = new AntdUI.Input();
             this.pnlTop = new System.Windows.Forms.Panel();
@@ -53,6 +54,7 @@ namespace CapaPresentacion
             this.txtBuscar.Name = "txtBuscar";
             this.txtBuscar.Size = new System.Drawing.Size(372, 48);
             this.txtBuscar.TabIndex = 73;
+            this.txtBuscar.UseContextMenu = false;
             // 
             // pnlTop
             // 

@@ -28,6 +28,7 @@ namespace CapaPresentacion
         /// </summary>
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(frmSeleccionarWeb));
             this.pnlPequenoLink = new AntdUI.Panel();
             this.lblPequenaLink = new System.Windows.Forms.Label();
@@ -165,6 +166,7 @@ namespace CapaPresentacion
             this.txtLink.Name = "txtLink";
             this.txtLink.Size = new System.Drawing.Size(324, 48);
             this.txtLink.TabIndex = 70;
+            this.txtLink.UseContextMenu = false;
             // 
             // txtBuscar
             // 
@@ -174,6 +176,7 @@ namespace CapaPresentacion
             this.txtBuscar.Name = "txtBuscar";
             this.txtBuscar.Size = new System.Drawing.Size(336, 48);
             this.txtBuscar.TabIndex = 69;
+            this.txtBuscar.UseContextMenu = false;
             // 
             // btnManual
             // 

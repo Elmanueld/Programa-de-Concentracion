@@ -82,7 +82,8 @@ namespace CapaPresentacion
             ActualizarColor();
         }
 
-        private void ActualizarColor()
+        private void ActualizarColor(bool actualizarTextoDia = true,
+            bool actualizarTextoLista = true)
         {
             PreferenciasApariencia aparienciaActiva = TemaAplicacion.ModoOscuroActual
                 ? PreferenciasApariencia.PorDefecto : apariencia;
@@ -109,11 +110,13 @@ namespace CapaPresentacion
             // seleccionado, para que ambos estados sigan siendo reconocibles.
             pnlDia.BorderColor = esHoy ? colorHoy : Color.Transparent;
             pnlDia.BorderWidth = esHoy ? 2F * AjustePantalla.EscalaActual(this) : 0F;
-            lbldia.ForeColor = PaletaAplicacion.ColorTextoContraste(lbldia);
+            if (actualizarTextoDia)
+                lbldia.ForeColor = PaletaAplicacion.ColorTextoContraste(lbldia);
             pnlListTareas.Back = colorPanel;
             pnlListTareas.BorderColor = colorBorde;
             listTareas.BackColor = colorPanel;
-            listTareas.ForeColor = PaletaAplicacion.ColorTextoContraste(listTareas);
+            if (actualizarTextoLista)
+                listTareas.ForeColor = PaletaAplicacion.ColorTextoContraste(listTareas);
             listTareas.Invalidate();
         }
 
@@ -125,7 +128,7 @@ namespace CapaPresentacion
             int margenTexto = Math.Max(0, (int)Math.Round(2 * AjustePantalla.EscalaActual(this)));
             TextRenderer.DrawText(e.Graphics, listTareas.GetItemText(listTareas.Items[e.Index]),
                 listTareas.Font, Rectangle.Inflate(e.Bounds, -margenTexto, 0),
-                PaletaAplicacion.ColorTextoContraste(listTareas), TextFormatFlags.Left |
+                listTareas.ForeColor, TextFormatFlags.Left |
                 TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis |
                 TextFormatFlags.NoPrefix);
         }
@@ -135,10 +138,43 @@ namespace CapaPresentacion
             ActualizarColor();
         }
 
+        public void ActualizarTema(ISet<string> rolesFondosActualizados)
+        {
+            if (rolesFondosActualizados == null)
+            {
+                ActualizarColor();
+                return;
+            }
+
+            bool esHoy = Fecha.Date == RelojNegocio.Hoy;
+            bool actualizarTextoContraste =
+                rolesFondosActualizados.Contains(frmApariencia.RolColor.TextoOscuro.ToString()) ||
+                rolesFondosActualizados.Contains(frmApariencia.RolColor.TextoClaro.ToString());
+            string rolFondoDia = Seleccionado
+                ? frmApariencia.RolColor.DiaSeleccionado.ToString()
+                : esHoy
+                    ? frmApariencia.RolColor.DiaActual.ToString()
+                    : !mesActual
+                        ? frmApariencia.RolColor.DiaFuera.ToString()
+                        : frmApariencia.RolColor.DiaNormal.ToString();
+            bool actualizarTextoDia = actualizarTextoContraste ||
+                rolesFondosActualizados.Contains(rolFondoDia);
+            bool actualizarTextoLista = actualizarTextoContraste ||
+                rolesFondosActualizados.Contains(frmApariencia.RolColor.PanelDia.ToString());
+            ActualizarColor(actualizarTextoDia, actualizarTextoLista);
+        }
+
         public void ActualizarApariencia(PreferenciasApariencia nuevaApariencia)
         {
             if (nuevaApariencia != null) apariencia = nuevaApariencia;
             ActualizarColor();
+        }
+
+        public void ActualizarApariencia(PreferenciasApariencia nuevaApariencia,
+            ISet<string> rolesFondosActualizados)
+        {
+            if (nuevaApariencia != null) apariencia = nuevaApariencia;
+            ActualizarTema(rolesFondosActualizados);
         }
 
         public void Seleccionar(bool seleccionado)

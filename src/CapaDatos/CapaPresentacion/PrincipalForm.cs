@@ -174,7 +174,6 @@ namespace CapaPresentacion
                     aparienciaUsuario = AparienciaUsuarioApp.Cargar(usuario.IdUsuario);
                     PreferenciasUsuario preferencias = ObtenerPreferencias();
                     TemaAplicacion.Aplicar(this, preferencias.ModoOscuro);
-                    ActualizarColoresDias();
                     bloqueador.ActualizarProgramacion();
                     bloqueadorWeb.ActualizarProgramacion();
                 }
@@ -232,10 +231,12 @@ namespace CapaPresentacion
                 anterior.Dispose();
         }
 
-        private void ActualizarColoresDias()
+        internal void ActualizarColoresDias(PreferenciasApariencia nuevaApariencia,
+            ISet<string> rolesFondosActualizados)
         {
+            if (nuevaApariencia != null) aparienciaUsuario = nuevaApariencia;
             foreach (ucDia dia in diasCalendario)
-                dia.ActualizarApariencia(aparienciaUsuario);
+                dia.ActualizarApariencia(aparienciaUsuario, rolesFondosActualizados);
         }
 
         private void PrincipalForm_Shown(object sender, EventArgs e)
@@ -609,7 +610,6 @@ namespace CapaPresentacion
             }
             finally { tlpCalendario.ResumeLayout(true); }
 
-            foreach (ucDia dia in diasCalendario) dia.ActualizarTema();
             }
             finally
             {

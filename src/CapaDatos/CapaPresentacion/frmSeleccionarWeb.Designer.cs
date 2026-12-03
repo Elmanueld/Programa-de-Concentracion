@@ -46,6 +46,7 @@ namespace CapaPresentacion
             this.flBusqueda = new CapaPresentacion.BufferedFlowLayoutPanel();
             this.pnlPequenoBuscar = new AntdUI.Panel();
             this.lblPequenaBuscar = new System.Windows.Forms.Label();
+            this.lblIconoTop = new AntdUI.Image3D();
             this.pnlPequenoLink.SuspendLayout();
             this.pnlLayoutSeleccionadas.SuspendLayout();
             this.pnlTop.SuspendLayout();
@@ -103,6 +104,7 @@ namespace CapaPresentacion
             // pnlTop
             // 
             this.pnlTop.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(104)))), ((int)(((byte)(180)))));
+            this.pnlTop.Controls.Add(this.lblIconoTop);
             this.pnlTop.Controls.Add(this.btnTopMinimizar);
             this.pnlTop.Controls.Add(this.btnCerrar);
             this.pnlTop.Controls.Add(this.lblPanelTop);
@@ -148,9 +150,9 @@ namespace CapaPresentacion
             this.lblPanelTop.BackColor = System.Drawing.Color.Transparent;
             this.lblPanelTop.Font = new System.Drawing.Font("Inter", 14F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblPanelTop.ForeColor = System.Drawing.Color.White;
-            this.lblPanelTop.Location = new System.Drawing.Point(24, 0);
+            this.lblPanelTop.Location = new System.Drawing.Point(72, 0);
             this.lblPanelTop.Name = "lblPanelTop";
-            this.lblPanelTop.Size = new System.Drawing.Size(696, 60);
+            this.lblPanelTop.Size = new System.Drawing.Size(612, 60);
             this.lblPanelTop.TabIndex = 7;
             this.lblPanelTop.Text = "Selector de páginas web";
             this.lblPanelTop.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -271,6 +273,16 @@ namespace CapaPresentacion
             this.lblPequenaBuscar.TabIndex = 2;
             this.lblPequenaBuscar.Text = "Buscar por nombre";
             // 
+            // lblIconoTop
+            // 
+            this.lblIconoTop.BackColor = System.Drawing.Color.Transparent;
+            this.lblIconoTop.Image = ((System.Drawing.Image)(resources.GetObject("lblIconoTop.Image")));
+            this.lblIconoTop.Location = new System.Drawing.Point(12, 0);
+            this.lblIconoTop.Name = "lblIconoTop";
+            this.lblIconoTop.Size = new System.Drawing.Size(60, 60);
+            this.lblIconoTop.TabIndex = 89;
+            this.lblIconoTop.Text = "image3D3";
+            // 
             // frmSeleccionarWeb
             // 
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
@@ -316,5 +328,6 @@ namespace CapaPresentacion
         private AntdUI.Panel pnlPequenoLink;
         private System.Windows.Forms.Label lblPequenaLink;
         private AntdUI.Button btnTopMinimizar;
+        private AntdUI.Image3D lblIconoTop;
     }
 }

@@ -75,6 +75,7 @@ namespace CapaPresentacion
             this.pnlTop = new System.Windows.Forms.Panel();
             this.btnTopMinimizar = new AntdUI.Button();
             this.btnCancelar = new AntdUI.Button();
+            this.lblIconoTop = new AntdUI.Image3D();
             this.pnlLayoutLista.SuspendLayout();
             this.pnlTargetaTiempoDescanso.SuspendLayout();
             this.pnlTargetaDescansos.SuspendLayout();
@@ -640,9 +641,9 @@ namespace CapaPresentacion
             this.lblPanelTop.BackColor = System.Drawing.Color.Transparent;
             this.lblPanelTop.Font = new System.Drawing.Font("Inter", 14F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblPanelTop.ForeColor = System.Drawing.Color.White;
-            this.lblPanelTop.Location = new System.Drawing.Point(24, 0);
+            this.lblPanelTop.Location = new System.Drawing.Point(72, 0);
             this.lblPanelTop.Name = "lblPanelTop";
-            this.lblPanelTop.Size = new System.Drawing.Size(720, 60);
+            this.lblPanelTop.Size = new System.Drawing.Size(744, 60);
             this.lblPanelTop.TabIndex = 7;
             this.lblPanelTop.Text = "Creador de tareas";
             this.lblPanelTop.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -651,6 +652,7 @@ namespace CapaPresentacion
             // 
             this.pnlTop.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(104)))), ((int)(((byte)(180)))));
             this.pnlTop.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlTop.Controls.Add(this.lblIconoTop);
             this.pnlTop.Controls.Add(this.btnTopMinimizar);
             this.pnlTop.Controls.Add(this.btnCerrar);
             this.pnlTop.Controls.Add(this.lblPanelTop);
@@ -688,6 +690,16 @@ namespace CapaPresentacion
             this.btnCancelar.Size = new System.Drawing.Size(168, 60);
             this.btnCancelar.TabIndex = 85;
             this.btnCancelar.Text = "Cancelar";
+            // 
+            // lblIconoTop
+            // 
+            this.lblIconoTop.BackColor = System.Drawing.Color.Transparent;
+            this.lblIconoTop.Image = ((System.Drawing.Image)(resources.GetObject("lblIconoTop.Image")));
+            this.lblIconoTop.Location = new System.Drawing.Point(12, 0);
+            this.lblIconoTop.Name = "lblIconoTop";
+            this.lblIconoTop.Size = new System.Drawing.Size(60, 60);
+            this.lblIconoTop.TabIndex = 89;
+            this.lblIconoTop.Text = "image3D3";
             // 
             // frmTareas
             // 
@@ -768,5 +780,6 @@ namespace CapaPresentacion
         private System.Windows.Forms.Panel pnlTop;
         private AntdUI.Button btnCancelar;
         private AntdUI.Button btnTopMinimizar;
+        private AntdUI.Image3D lblIconoTop;
     }
 }

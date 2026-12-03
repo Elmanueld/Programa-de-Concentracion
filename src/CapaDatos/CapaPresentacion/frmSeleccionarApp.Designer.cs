@@ -40,6 +40,7 @@ namespace CapaPresentacion
             this.chkAppsAbiertas = new System.Windows.Forms.CheckBox();
             this.pnlLayoutApp = new AntdUI.Panel();
             this.flApps = new CapaPresentacion.BufferedFlowLayoutPanel();
+            this.lblIconoTop = new AntdUI.Image3D();
             this.pnlTop.SuspendLayout();
             this.pnlLayoutApp.SuspendLayout();
             this.SuspendLayout();
@@ -57,6 +58,7 @@ namespace CapaPresentacion
             // 
             this.pnlTop.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(104)))), ((int)(((byte)(180)))));
             this.pnlTop.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlTop.Controls.Add(this.lblIconoTop);
             this.pnlTop.Controls.Add(this.btnTopMinimizar);
             this.pnlTop.Controls.Add(this.btnCerrar);
             this.pnlTop.Controls.Add(this.lblPanelTop);
@@ -102,7 +104,7 @@ namespace CapaPresentacion
             this.lblPanelTop.BackColor = System.Drawing.Color.Transparent;
             this.lblPanelTop.Font = new System.Drawing.Font("Inter", 14F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblPanelTop.ForeColor = System.Drawing.Color.White;
-            this.lblPanelTop.Location = new System.Drawing.Point(24, 0);
+            this.lblPanelTop.Location = new System.Drawing.Point(72, 0);
             this.lblPanelTop.Name = "lblPanelTop";
             this.lblPanelTop.Size = new System.Drawing.Size(552, 60);
             this.lblPanelTop.TabIndex = 7;
@@ -192,6 +194,16 @@ namespace CapaPresentacion
             this.flApps.Size = new System.Drawing.Size(1140, 576);
             this.flApps.TabIndex = 0;
             // 
+            // lblIconoTop
+            // 
+            this.lblIconoTop.BackColor = System.Drawing.Color.Transparent;
+            this.lblIconoTop.Image = ((System.Drawing.Image)(resources.GetObject("lblIconoTop.Image")));
+            this.lblIconoTop.Location = new System.Drawing.Point(12, 0);
+            this.lblIconoTop.Name = "lblIconoTop";
+            this.lblIconoTop.Size = new System.Drawing.Size(60, 60);
+            this.lblIconoTop.TabIndex = 89;
+            this.lblIconoTop.Text = "image3D3";
+            // 
             // frmSeleccionarApp
             // 
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
@@ -229,5 +241,6 @@ namespace CapaPresentacion
         private System.Windows.Forms.FlowLayoutPanel flApp;
         private BufferedFlowLayoutPanel flApps;
         private AntdUI.Button btnTopMinimizar;
+        private AntdUI.Image3D lblIconoTop;
     }
 }

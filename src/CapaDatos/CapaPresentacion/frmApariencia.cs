@@ -204,70 +204,34 @@ namespace CapaPresentacion
 
         private static Cursor CrearCursorCuentagotas()
         {
-            const int lado = 32;
-            const int bytesMascaraFila = 4;
-            using (var imagen = new Bitmap(lado, lado))
-            using (Graphics g = Graphics.FromImage(imagen))
-            {
-                g.Clear(Color.Transparent);
-                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-                g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
-                // Pipeta diagonal al estilo de la herramienta Cuentagotas de Photoshop.
-                // El cuerpo ancho y el cabezal separado evitan que se confunda con un lápiz.
-                using (var cuerpo = new System.Drawing.Drawing2D.GraphicsPath())
-                using (var cabezal = new System.Drawing.Drawing2D.GraphicsPath())
-                {
-                    cuerpo.AddPolygon(new[]
-                    {
-                        new PointF(3f, 17f), new PointF(13.7f, 6.3f),
-                        new PointF(18f, 10.6f), new PointF(7.3f, 21.3f),
-                        new PointF(3f, 21.3f)
-                    });
-                    cabezal.AddPolygon(new[]
-                    {
-                        new PointF(13.8f, 6.2f), new PointF(18f, 2f),
-                        new PointF(22.2f, 6.2f), new PointF(18f, 10.4f)
-                    });
-                    using (var transformar = new System.Drawing.Drawing2D.Matrix())
-                    {
-                        transformar.Scale(1.2f, 1.2f);
-                        transformar.Translate(0.5f, 2f, System.Drawing.Drawing2D.MatrixOrder.Append);
-                        cuerpo.Transform(transformar);
-                        cabezal.Transform(transformar);
-                    }
+            const string nombreRecurso = "CapaPresentacion.Recursos.cursor-color-picker.png";
+            Stream recurso = typeof(frmApariencia).Assembly.GetManifestResourceStream(nombreRecurso);
+            if (recurso == null) return Cursors.Cross;
 
-                    using (var rellenoCuerpo = new SolidBrush(Color.FromArgb(224, 232, 244)))
-                    using (var rellenoCabezal = new SolidBrush(Color.FromArgb(75, 119, 209)))
-                    using (var sombra = new Pen(Color.White, 5f))
-                    using (var contorno = new Pen(Color.FromArgb(24, 31, 43), 2f))
-                    using (var brillo = new Pen(Color.White, 1f))
-                    {
-                        g.FillPath(rellenoCuerpo, cuerpo);
-                        g.FillPath(rellenoCabezal, cabezal);
-                        g.DrawPath(sombra, cuerpo);
-                        g.DrawPath(sombra, cabezal);
-                        g.DrawPath(contorno, cuerpo);
-                        g.DrawPath(contorno, cabezal);
-                        g.DrawLine(brillo, 8f, 20f, 17f, 11f);
-                        g.DrawLine(contorno, 18f, 6f, 20f, 8f);
-                    }
-                }
-                var pixeles = new byte[lado * lado * 4];
-                var mascara = new byte[bytesMascaraFila * lado];
-                var datos = imagen.LockBits(new Rectangle(0, 0, lado, lado),
+            using (recurso)
+            using (var imagen = new Bitmap(recurso))
+            {
+                int ancho = imagen.Width;
+                int alto = imagen.Height;
+                if (ancho > 256 || alto > 256) return Cursors.Cross;
+
+                int bytesMascaraFila = ((ancho + 31) / 32) * 4;
+                var pixeles = new byte[ancho * alto * 4];
+                var mascara = new byte[bytesMascaraFila * alto];
+                var datos = imagen.LockBits(new Rectangle(0, 0, ancho, alto),
                     System.Drawing.Imaging.ImageLockMode.ReadOnly,
                     System.Drawing.Imaging.PixelFormat.Format32bppArgb);
                 try
                 {
                     var fila = new byte[Math.Abs(datos.Stride)];
-                    for (int y = 0; y < lado; y++)
+                    for (int y = 0; y < alto; y++)
                     {
                         Marshal.Copy(IntPtr.Add(datos.Scan0, y * datos.Stride), fila, 0, fila.Length);
-                        int destinoY = lado - 1 - y;
-                        for (int x = 0; x < lado; x++)
+                        int destinoY = alto - 1 - y;
+                        for (int x = 0; x < ancho; x++)
                         {
                             int origen = x * 4;
-                            int destino = (destinoY * lado + x) * 4;
+                            int destino = (destinoY * ancho + x) * 4;
                             Buffer.BlockCopy(fila, origen, pixeles, destino, 4);
                             if (fila[origen + 3] < 8)
                                 mascara[destinoY * bytesMascaraFila + x / 8] |= (byte)(0x80 >> (x % 8));
@@ -285,17 +249,17 @@ namespace CapaPresentacion
                     escritor.Write((ushort)0); // ICONDIR reservado
                     escritor.Write((ushort)2); // tipo cursor
                     escritor.Write((ushort)1); // una imagen
-                    escritor.Write((byte)lado);
-                    escritor.Write((byte)lado);
+                    escritor.Write((byte)(ancho == 256 ? 0 : ancho));
+                    escritor.Write((byte)(alto == 256 ? 0 : alto));
                     escritor.Write((byte)0);
                     escritor.Write((byte)0);
-                    escritor.Write((ushort)4); // punto activo X: punta de la pipeta
-                    escritor.Write((ushort)27); // punto activo Y
+                    escritor.Write((ushort)1); // punto activo original de GIMP: punta de la pipeta
+                    escritor.Write((ushort)30);
                     escritor.Write(tamanoContenido);
                     escritor.Write((uint)22); // ICONDIR + una entrada
                     escritor.Write(tamanoCabeceraDib);
-                    escritor.Write((int)lado);
-                    escritor.Write((int)(lado * 2)); // mapa de color y máscara
+                    escritor.Write(ancho);
+                    escritor.Write(alto * 2); // mapa de color y máscara
                     escritor.Write((ushort)1);
                     escritor.Write((ushort)32);
                     escritor.Write((uint)0); // BI_RGB

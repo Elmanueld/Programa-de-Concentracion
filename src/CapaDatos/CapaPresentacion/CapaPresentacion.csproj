@@ -202,6 +202,9 @@
     <EmbeddedResource Include="frmApariencia.resx">
       <DependentUpon>frmApariencia.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="Recursos\cursor-color-picker.png">
+      <LogicalName>CapaPresentacion.Recursos.cursor-color-picker.png</LogicalName>
+    </EmbeddedResource>
     <EmbeddedResource Include="frmDescanso.resx">
       <DependentUpon>frmDescanso.cs</DependentUpon>
     </EmbeddedResource>

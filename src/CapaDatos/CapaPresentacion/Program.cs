@@ -22,6 +22,19 @@ namespace CapaPresentacion
             "Local\\ProgramaDeConcentracion.MostrarVentana" + CanalActualizaciones.SufijoInstancia;
         private static PrincipalForm principalActual;
         private static frmLogin loginActual;
+        private static string correoCambioPendiente;
+
+        internal static void PrepararConfirmacionCambioCorreo(string correo)
+        {
+            correoCambioPendiente = (correo ?? String.Empty).Trim();
+        }
+
+        internal static string ConsumirConfirmacionCambioCorreo()
+        {
+            string correo = correoCambioPendiente;
+            correoCambioPendiente = null;
+            return correo;
+        }
 
         internal static void RegistrarPrincipal(PrincipalForm formulario) { principalActual = formulario; }
         internal static void QuitarPrincipal(PrincipalForm formulario)

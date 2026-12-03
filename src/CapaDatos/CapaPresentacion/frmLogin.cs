@@ -15,6 +15,7 @@ namespace CapaPresentacion
         private System.Windows.Forms.Timer timerRegistroPendiente;
         private int reintentoRegistroEnCurso;
         private bool avisoRegistroPendienteMostrado;
+        private bool cambioCorreoPendiente;
         private E_Usuario sesionAutomatica;
         private PrincipalForm principalActivo;
 
@@ -140,6 +141,8 @@ namespace CapaPresentacion
             if (usuarios.AdvertenciaCacheLocal != null)
                 OperacionUI.ReportarError(this, usuarios.AdvertenciaCacheLocal, "Inicio de sesión completado con aviso",
                     "La cuenta se abrió correctamente, pero no se actualizó toda la información guardada en este equipo. Inicia sesión con Internet para volver a prepararla.", true);
+            cambioCorreoPendiente = false;
+            btnEnviarCodigo.Enabled = true;
             clave.Clear();
             try
             {
@@ -200,6 +203,18 @@ namespace CapaPresentacion
             PrepararParaMostrar();
             if (!Visible) Show();
             Activate();
+            string correoCambio = Program.ConsumirConfirmacionCambioCorreo();
+            if (!String.IsNullOrWhiteSpace(correoCambio))
+            {
+                cambioCorreoPendiente = true;
+                correoVerificacion.Text = correoCambio;
+                codigoVerificacion.Clear();
+                estadoVerificacion.Text = "Tienes 5 minutos desde la solicitud para confirmar. Si vence, tu correo anterior seguirá activo.";
+                btnEnviarCodigo.Enabled = false;
+                ActualizarVista(tabVerificacion, true);
+                lblDescripcion.Text = "Confirma el nuevo correo para completar el cambio.";
+                correoVerificacion.Focus();
+            }
         }
 
         private void EnlaceRecuperacion_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
@@ -366,9 +381,12 @@ namespace CapaPresentacion
                 string emailVerificacion = correoVerificacion.Text;
                 string codigo = codigoVerificacion.Text;
                 bool restaurandoCuenta = verificacion.RestauracionCuentaPendiente;
+                bool correoCambiado = cambioCorreoPendiente;
                 Exception errorConfirmacion = null;
                 if (!await OperacionUI.EjecutarAsync(this,
-                    () => Task.Run(() => errorConfirmacion = verificacion.ConfirmarCodigo(emailVerificacion, codigo))))
+                    () => Task.Run(() => errorConfirmacion = correoCambiado
+                        ? verificacion.ConfirmarCambioCorreo(emailVerificacion, codigo)
+                        : verificacion.ConfirmarCodigo(emailVerificacion, codigo))))
                     return;
                 if (errorConfirmacion != null)
                 {
@@ -379,13 +397,19 @@ namespace CapaPresentacion
                 correo.Text = emailVerificacion.Trim();
                 codigoVerificacion.Clear();
                 clave.Clear();
+                cambioCorreoPendiente = false;
+                btnEnviarCodigo.Enabled = true;
                 estadoVerificacion.Text = restaurandoCuenta
                     ? "Cuenta recuperada. Ya puedes iniciar sesión con el nombre y la contraseña nuevos."
+                    : correoCambiado
+                        ? "Correo nuevo confirmado. El cambio se aplicó; ya puedes iniciar sesión con el correo nuevo."
                     : "Correo verificado.";
                 ActualizarVista(tabAcceso, true);
                 MessageBox.Show(this,
                     restaurandoCuenta
                         ? "Cuenta recuperada. Ya puede iniciar sesión con la contraseña que ingresó al registrarse."
+                        : correoCambiado
+                            ? "El correo se confirmó correctamente. Ya puedes iniciar sesión con el correo nuevo."
                         : "Correo verificado. Ya puede iniciar sesión.",
                     restaurandoCuenta ? "Cuenta recuperada" : "Verificación");
                 clave.Focus();

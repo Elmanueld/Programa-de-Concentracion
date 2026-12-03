@@ -26,6 +26,23 @@ CREATE TABLE Usuarios(
 );
 GO
 
+CREATE TABLE CambiosCorreoPendientes(
+	IdUsuario INT NOT NULL,
+	CorreoNuevo VARCHAR(254) NOT NULL,
+	Sal VARCHAR(24) NOT NULL,
+	CodigoHash CHAR(64) NOT NULL,
+	ExpiraUtc DATETIME2(3) NOT NULL,
+	UltimoEnvioUtc DATETIME2(3) NOT NULL,
+	Intentos TINYINT NOT NULL DEFAULT 0,
+
+	CONSTRAINT PK_CambiosCorreoPendientes PRIMARY KEY(IdUsuario),
+	CONSTRAINT UQ_CambiosCorreoPendientes_CorreoNuevo UNIQUE(CorreoNuevo),
+	CONSTRAINT FK_CambiosCorreoPendientes_Usuario FOREIGN KEY(IdUsuario)
+		REFERENCES Usuarios(IdUsuario) ON DELETE CASCADE,
+	CONSTRAINT CK_CambiosCorreoPendientes_Intentos CHECK(Intentos <= 5)
+);
+GO
+
 CREATE TABLE Configuraciones(
 	IdConfiguracion INT IDENTITY(1,1),
 	IdUsuario INT NOT NULL,

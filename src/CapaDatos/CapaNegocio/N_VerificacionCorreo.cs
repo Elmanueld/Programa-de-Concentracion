@@ -2,6 +2,7 @@ using System;
 using System.Net.Http;
 using System.Threading.Tasks;
 using System.Net;
+using System.Linq;
 using CapaDatos;
 
 namespace CapaNegocio
@@ -97,6 +98,24 @@ namespace CapaNegocio
                 {
                     ClienteApiVerificacion.ConfirmarCodigo(correo, codigo);
                 }
+                return null;
+            }
+            catch (Exception ex)
+            {
+                return ex;
+            }
+        }
+
+        public Exception ConfirmarCambioCorreo(string correo, string codigo)
+        {
+            try
+            {
+                correo = (correo ?? "").Trim();
+                N_Usuario.ValidarCorreo(correo);
+                codigo = (codigo ?? "").Trim();
+                if (codigo.Length != 6 || codigo.Any(digito => digito < '0' || digito > '9'))
+                    return new ArgumentException("Introduzca el código numérico de seis dígitos.");
+                ClienteApiVerificacion.ConfirmarCambioCorreo(correo, codigo);
                 return null;
             }
             catch (Exception ex)

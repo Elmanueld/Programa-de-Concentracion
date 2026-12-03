@@ -300,8 +300,28 @@ namespace CapaPresentacion
                 // Cambiar el correo también exige la contraseña actual
                 string actual = SolicitarTexto("Contraseña actual:", "", true);
                 if (actual == null || !VerificarContrasenaActual(actual, "Cambiar correo")) return;
+
+                Tuple<string, string> correos = SolicitarCorreosNuevos();
+                if (correos == null) return;
+                try
+                {
+                    negocioUsuario.SolicitarCambioCorreo(usuario.IdUsuario, correos.Item1, correos.Item2);
+                    Program.PrepararConfirmacionCambioCorreo(correos.Item1);
+                    string mensaje = "Enviamos un código al nuevo correo. Tienes 5 minutos desde este momento para introducirlo en la pantalla de verificación. " +
+                        "Hasta que lo confirmes, seguirá activo tu correo anterior. Si el plazo vence, la solicitud se cancela, el correo anterior permanece y podrás solicitar el cambio otra vez.";
+                    if (negocioUsuario.AdvertenciaCacheLocal != null)
+                        mensaje += Environment.NewLine + Environment.NewLine + "Aviso: " + OperacionUI.DescribirError(negocioUsuario.AdvertenciaCacheLocal);
+                    MessageBox.Show(this, mensaje, "Confirma el nuevo correo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    DialogResult = DialogResult.Abort;
+                    Close();
+                }
+                catch (Exception ex)
+                {
+                    OperacionUI.ReportarError(this, ex, "No se pudo iniciar el cambio de correo");
+                }
+                return;
             }
-            string valor = SolicitarTexto(nombre ? "Nuevo nombre de usuario:" : "Nuevo correo:", nombre ? usuario.Nombre : usuario.Correo);
+            string valor = SolicitarTexto("Nuevo nombre de usuario:", usuario.Nombre);
             if (valor == null) return;
             string nuevoNombreUsuario = valor.Trim().Normalize(System.Text.NormalizationForm.FormC);
             string errorNombreUsuario = String.IsNullOrWhiteSpace(nuevoNombreUsuario) ? "El nombre de usuario es obligatorio." :
@@ -317,15 +337,67 @@ namespace CapaPresentacion
             }
             try
             {
-                var actualizado = new E_Usuario { IdUsuario = usuario.IdUsuario, Nombre = nombre ? valor.Trim() : usuario.Nombre, Correo = nombre ? usuario.Correo : valor.Trim() };
+                var actualizado = new E_Usuario { IdUsuario = usuario.IdUsuario, Nombre = valor.Trim(), Correo = usuario.Correo };
                 negocioUsuario.ModificarUsuario(actualizado);
                 usuario.Nombre = actualizado.Nombre;
-                usuario.Correo = actualizado.Correo;
                 MostrarAdvertenciaCacheLocal("El cambio de cuenta se guardó, pero la copia de este equipo quedó desactualizada. Conéctate a Internet antes de usar esta cuenta sin conexión.");
-                MessageBox.Show(this, nombre ? "Nombre de usuario actualizado." : "Correo actualizado. Debes verificar el nuevo correo para volver a iniciar sesión.",
+                MessageBox.Show(this, "Nombre de usuario actualizado.",
                     "Cuenta", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex) { OperacionUI.ReportarError(this, ex, "No se pudo actualizar la cuenta"); }
+        }
+
+        private Tuple<string, string> SolicitarCorreosNuevos()
+        {
+            using (var dialogo = new Form
+            {
+                Text = "Cambiar correo electrónico",
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                StartPosition = FormStartPosition.CenterParent,
+                ClientSize = new Size(470, 300),
+                MinimizeBox = false,
+                MaximizeBox = false,
+                ShowInTaskbar = false
+            })
+            using (var aviso = new Label
+            {
+                Text = "Escribe cuidadosamente el nuevo correo dos veces. Debes confirmar el código enviado en un máximo de 5 minutos. Si no lo confirmas, tu correo actual seguirá activo y podrás volver a intentarlo.",
+                Location = new Point(18, 14),
+                Size = new Size(434, 64),
+                AutoSize = false
+            })
+            using (var etiquetaCorreo = new Label { Text = "Nuevo correo electrónico", Location = new Point(18, 88), Size = new Size(434, 22) })
+            using (var correo = new TextBox { Location = new Point(18, 111), Size = new Size(434, 28), MaxLength = 254 })
+            using (var etiquetaConfirmacion = new Label { Text = "Repite el nuevo correo electrónico", Location = new Point(18, 150), Size = new Size(434, 22) })
+            using (var confirmacion = new TextBox { Location = new Point(18, 173), Size = new Size(434, 28), MaxLength = 254 })
+            using (var aceptar = new Button { Text = "Enviar código y cerrar sesión", DialogResult = DialogResult.OK, Location = new Point(190, 245), Size = new Size(262, 34) })
+            using (var cancelar = new Button { Text = "Cancelar", DialogResult = DialogResult.Cancel, Location = new Point(18, 245), Size = new Size(150, 34) })
+            {
+                dialogo.Controls.AddRange(new Control[] { aviso, etiquetaCorreo, correo, etiquetaConfirmacion, confirmacion, aceptar, cancelar });
+                dialogo.AcceptButton = aceptar;
+                dialogo.CancelButton = cancelar;
+                AjustePantalla.Preparar(dialogo);
+                if (dialogo.ShowDialog(this) != DialogResult.OK) return null;
+                string primero = (correo.Text ?? String.Empty).Trim();
+                string segundo = (confirmacion.Text ?? String.Empty).Trim();
+                try
+                {
+                    N_Usuario.ValidarCorreo(primero);
+                    N_Usuario.ValidarCorreo(segundo);
+                }
+                catch (ArgumentException ex)
+                {
+                    MessageBox.Show(this, ex.Message, "Revisa el correo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return null;
+                }
+                if (!String.Equals(primero, segundo, StringComparison.OrdinalIgnoreCase))
+                {
+                    MessageBox.Show(this, "Los correos no coinciden. Revisa cada carácter antes de continuar.",
+                        "Los correos son distintos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return null;
+                }
+                return Tuple.Create(primero, segundo);
+            }
         }
 
         // Comprueba la contraseña actual con el inicio de sesión y avisa si falla

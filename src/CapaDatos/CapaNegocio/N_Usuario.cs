@@ -378,6 +378,30 @@ namespace CapaNegocio
             catch (CryptographicException ex) { AgregarAdvertenciaCacheLocal(ex); }
         }
 
+        public void SolicitarCambioCorreo(int idUsuario, string correoNuevo, string confirmacionCorreo)
+        {
+            AdvertenciaCacheLocal = null;
+            ValidarId(idUsuario);
+            correoNuevo = (correoNuevo ?? string.Empty).Trim();
+            confirmacionCorreo = (confirmacionCorreo ?? string.Empty).Trim();
+            ValidarCorreo(correoNuevo);
+            if (!String.Equals(correoNuevo, confirmacionCorreo, StringComparison.OrdinalIgnoreCase))
+                throw new ArgumentException("Los dos correos no coinciden. Revísalos para evitar errores de escritura.");
+            if (!ConexionRemotaConfigurada || ModoDemostracion)
+                throw new InvalidOperationException("El cambio de correo requiere conexión con el servicio de cuenta.");
+
+            Datos.SolicitarCambioCorreo(correoNuevo, confirmacionCorreo);
+            Datos.CerrarSesionRemota();
+            try
+            {
+                CredencialOfflineLocal.DeshabilitarInicioAutomatico(idUsuario);
+                CredencialOfflineLocal.Eliminar(idUsuario);
+            }
+            catch (IOException ex) { AgregarAdvertenciaCacheLocal(ex); }
+            catch (UnauthorizedAccessException ex) { AgregarAdvertenciaCacheLocal(ex); }
+            catch (CryptographicException ex) { AgregarAdvertenciaCacheLocal(ex); }
+        }
+
         public void EliminarUsuario(int idUsuario)
         {
             AdvertenciaCacheLocal = null;
@@ -428,7 +452,7 @@ namespace CapaNegocio
             if (incluirHash) ValidarHash(usuario.ContrasenaHash);
         }
 
-        internal static void ValidarCorreo(string correo)
+        public static void ValidarCorreo(string correo)
         {
             if (String.IsNullOrWhiteSpace(correo))
                 throw new ArgumentException("El correo es obligatorio.");

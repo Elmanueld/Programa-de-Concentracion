@@ -68,6 +68,16 @@ namespace CapaNegocio
                 AsegurarStatus(respuesta, HttpStatusCode.NoContent);
         }
 
+        public static void ConfirmarCambioCorreo(string correo, string codigo)
+        {
+            using (HttpResponseMessage respuesta = Post("api/accounts/email-change/confirm", new
+            {
+                email = correo,
+                code = codigo
+            }))
+                AsegurarStatus(respuesta, HttpStatusCode.NoContent);
+        }
+
         public static int ConfirmarRestauracion(
             string nombre, string correo, string codigo, string hashContrasena)
         {

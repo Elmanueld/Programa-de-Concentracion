@@ -71,6 +71,11 @@ namespace CapaDatos
             });
         }
 
+        public void SolicitarCambioCorreo(string correo, string confirmacionCorreo)
+        {
+            ClienteApiDatos.SolicitarCambioCorreo(correo, confirmacionCorreo);
+        }
+
         public void EliminarUsuario(int idUsuario)
         {
             D_Comun.Ejecutar("sp_EliminarUsuario", comando =>

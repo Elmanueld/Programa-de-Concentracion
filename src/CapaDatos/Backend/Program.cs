@@ -34,6 +34,8 @@ builder.Services.AddScoped<IAccountRegistrationRepository, SqlAccountRegistratio
 builder.Services.AddScoped<IAccountRegistrationService, AccountRegistrationService>();
 builder.Services.AddScoped<IPasswordRecoveryRepository, SqlPasswordRecoveryRepository>();
 builder.Services.AddScoped<IPasswordRecoveryService, PasswordRecoveryService>();
+builder.Services.AddScoped<Backend.EmailChange.IEmailChangeRepository, Backend.EmailChange.SqlEmailChangeRepository>();
+builder.Services.AddScoped<Backend.EmailChange.IEmailChangeService, Backend.EmailChange.EmailChangeService>();
 
 builder.Services.AddRateLimiter(options =>
 {
@@ -78,6 +80,22 @@ builder.Services.AddRateLimiter(options =>
             QueueLimit = 0,
             AutoReplenishment = true
         }));
+    options.AddPolicy("email-change-send", context => RateLimitPartition.GetFixedWindowLimiter(
+        GetClientKey(context), _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 5,
+            Window = TimeSpan.FromMinutes(10),
+            QueueLimit = 0,
+            AutoReplenishment = true
+        }));
+    options.AddPolicy("email-change-confirm", context => RateLimitPartition.GetFixedWindowLimiter(
+        GetClientKey(context), _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 20,
+            Window = TimeSpan.FromMinutes(10),
+            QueueLimit = 0,
+            AutoReplenishment = true
+        }));
 });
 
 var app = builder.Build();
@@ -102,6 +120,7 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
     {
         VerificationRateLimitException => (StatusCodes.Status429TooManyRequests,
             "Espera un minuto antes de solicitar otro código."),
+        Backend.EmailChange.EmailChangeConflictException conflict => (StatusCodes.Status409Conflict, conflict.Message),
         EmailDeliveryException => (StatusCodes.Status503ServiceUnavailable,
             "No se pudo enviar el correo. Inténtalo más tarde."),
         PasswordRecoveryEmailDeliveryException => (StatusCodes.Status503ServiceUnavailable,

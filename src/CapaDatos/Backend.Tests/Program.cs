@@ -206,6 +206,13 @@ internal sealed class RemitenteCorreoFalso : IEmailSender
         CodigoRecuperacion = code;
         return Task.CompletedTask;
     }
+
+    public Task SendEmailChangeCodeAsync(string recipient, string code, CancellationToken cancellationToken)
+    {
+        EmailVerificacion = recipient;
+        CodigoVerificacion = code;
+        return Task.CompletedTask;
+    }
 }
 
 internal sealed class RepositorioVerificacionFalso : IVerificationRepository

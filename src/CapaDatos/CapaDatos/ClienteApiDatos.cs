@@ -31,6 +31,11 @@ namespace CapaDatos
         public static void CerrarSesion() { token = null; tokenValidoHastaUtc = DateTime.MinValue; }
         public static bool TieneSesionValida => !String.IsNullOrWhiteSpace(token) && tokenValidoHastaUtc > DateTime.UtcNow.AddMinutes(1);
 
+        public static void SolicitarCambioCorreo(string correo, string confirmacionCorreo)
+        {
+            Enviar("api/accounts/email-change/send", new { email = correo, confirmationEmail = confirmacionCorreo }, true, HttpMethod.Post);
+        }
+
         public static string BuscarNombreUsuario(int idUsuario)
         {
             string contenido = Enviar("api/accounts/me", null, true, HttpMethod.Get);

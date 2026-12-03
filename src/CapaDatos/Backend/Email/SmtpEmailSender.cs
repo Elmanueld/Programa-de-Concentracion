@@ -34,6 +34,15 @@ public sealed class SmtpEmailSender(IOptions<SmtpOptions> options) : IEmailSende
             cancellationToken);
     }
 
+    public async Task SendEmailChangeCodeAsync(string recipient, string code, CancellationToken cancellationToken)
+    {
+        await SendCodeAsync(
+            recipient,
+            "Confirma el cambio de correo - Programa de Concentración",
+            $"Se solicitó cambiar el correo de una cuenta a esta dirección. Tu código es {code} y vence en 5 minutos. El cambio solo se aplicará al confirmar el código. Si no se confirma dentro de esos 5 minutos, se cancela la solicitud y el correo anterior seguirá activo. Si no solicitaste este cambio, ignora este mensaje.",
+            cancellationToken);
+    }
+
     private async Task SendCodeAsync(
         string recipient,
         string subject,

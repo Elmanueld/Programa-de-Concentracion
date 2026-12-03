@@ -140,6 +140,10 @@ public sealed class ProcedureController(VerificationDbContext db, ILogger<Proced
         {
             return Conflict(new { message = SafeBusinessMessage(ex.Number) });
         }
+        catch (SqlException ex) when (ex.Number == 50020)
+        {
+            return Conflict(new { message = "El correo solo puede cambiarse con el código de verificación enviado a la dirección nueva." });
+        }
         catch (Exception ex)
         {
             logger.LogError(ex, "Remote data procedure failed. Procedure: {Procedure}; UserId: {UserId}; TraceId: {TraceId}",

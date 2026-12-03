@@ -95,6 +95,7 @@
   <ItemGroup>
     <Compile Include="ActualizadorGithub.cs" />
     <Compile Include="CanalActualizaciones.cs" />
+    <Compile Include="MenuContextualEspanol.cs" />
     <Compile Include="frmLogin.cs">
       <SubType>Form</SubType>
     </Compile>

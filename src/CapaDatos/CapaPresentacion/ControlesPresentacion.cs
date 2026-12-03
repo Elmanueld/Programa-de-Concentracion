@@ -32,6 +32,12 @@ namespace CapaPresentacion
             AjustePantalla.Preparar(this);
         }
 
+        protected override void OnLoad(EventArgs e)
+        {
+            MenuContextualEspanol.PrepararArbol(this);
+            base.OnLoad(e);
+        }
+
         protected override void OnResize(EventArgs e)
         {
             base.OnResize(e);

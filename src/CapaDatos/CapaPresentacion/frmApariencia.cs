@@ -28,6 +28,7 @@ namespace CapaPresentacion
         private PreferenciasApariencia preferencias;
         private bool cierreAutorizado;
         private readonly System.Windows.Forms.Timer temporizadorVistaColor = new System.Windows.Forms.Timer { Interval = 65 };
+        private Cursor cursorCuentagotas;
         private Panel muestraColorTextoOscuro;
         private Panel muestraColorTextoClaro;
         private static bool selectorColorAbierto;
@@ -83,7 +84,11 @@ namespace CapaPresentacion
             btnRestablecerApariencia.Click += BtnRestablecer_Click;
             btnCancelar.Click += BtnCancelar_Click;
             FormClosing += FrmApariencia_FormClosing;
-            FormClosed += (s, e) => temporizadorVistaColor.Dispose();
+            FormClosed += (s, e) =>
+            {
+                temporizadorVistaColor.Dispose();
+                if (cursorCuentagotas != null) cursorCuentagotas.Dispose();
+            };
             AplicarVistaPrevia();
         }
 
@@ -148,6 +153,7 @@ namespace CapaPresentacion
 
         private void ConfigurarCuentagotas()
         {
+            cursorCuentagotas = CrearCursorCuentagotas();
             RegistrarCursorYSeleccionColor(this);
             pnlEditor.Cursor = Cursors.Default;
             EstablecerCursorEditor(pnlEditor);
@@ -156,6 +162,15 @@ namespace CapaPresentacion
         private void RegistrarCursorYSeleccionColor(Control control)
         {
             if (control == pnlEditor) return;
+            if (EsControlInteractuable(control))
+            {
+                control.Cursor = control is ButtonBase || control is AntdUI.Button
+                    ? Cursors.Hand
+                    : control is TextBoxBase || control is AntdUI.Input
+                        ? Cursors.IBeam
+                        : Cursors.Default;
+                return;
+            }
             if (String.Equals(control.Name, "btnTopMinimizar", StringComparison.Ordinal))
             {
                 control.Cursor = Cursors.Hand;
@@ -172,11 +187,103 @@ namespace CapaPresentacion
                 control.Cursor = Cursors.Hand;
                 return;
             }
-            control.Cursor = Cursors.Cross;
+            control.Cursor = cursorCuentagotas ?? Cursors.Cross;
             control.Click += ControlVistaPrevia_Click;
             foreach (Control hijo in control.Controls)
                 RegistrarCursorYSeleccionColor(hijo);
         }
+
+        private static bool EsControlInteractuable(Control control)
+        {
+            return control is ButtonBase || control is TextBoxBase || control is ComboBox ||
+                control is ListBox || control is NumericUpDown || control is CheckBox ||
+                control is RadioButton || control is AntdUI.Button || control is AntdUI.Input ||
+                control.TabStop;
+        }
+
+        private static Cursor CrearCursorCuentagotas()
+        {
+            const int lado = 32;
+            using (var imagen = new Bitmap(lado, lado))
+            using (Graphics g = Graphics.FromImage(imagen))
+            {
+                g.Clear(Color.Transparent);
+                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                g.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+                // Silueta clásica de cuentagotas, orientada hacia el punto de selección.
+                using (var sombra = new Pen(Color.White, 7f))
+                using (var contorno = new Pen(Color.FromArgb(25, 31, 42), 4.5f))
+                using (var cuerpo = new Pen(Color.FromArgb(75, 119, 209), 2.4f))
+                using (var bordePunta = new Pen(Color.FromArgb(25, 31, 42), 3f))
+                using (var punta = new Pen(Color.White, 1.2f))
+                {
+                    g.DrawLine(sombra, 4, 27, 22, 9);
+                    g.DrawLine(contorno, 4, 27, 22, 9);
+                    g.DrawLine(cuerpo, 4, 27, 22, 9);
+                    g.DrawLine(sombra, 18, 7, 25, 14);
+                    g.DrawLine(contorno, 18, 7, 25, 14);
+                    g.DrawLine(punta, 18, 7, 25, 14);
+                    g.DrawLine(bordePunta, 3, 28, 1, 31);
+                    g.DrawLine(punta, 3, 28, 1, 31);
+                }
+                IntPtr colorBitmap = imagen.GetHbitmap(Color.Transparent);
+                IntPtr maskBitmap = CrearMascaraCursor(imagen);
+                try
+                {
+                    var info = new IconInfo { IsIcon = false, HotspotX = 1, HotspotY = 30,
+                        MaskBitmap = maskBitmap, ColorBitmap = colorBitmap };
+                    IntPtr handle = CrearIconoIndirecto(ref info);
+                    return handle == IntPtr.Zero ? Cursors.Cross : new Cursor(handle);
+                }
+                finally
+                {
+                    EliminarObjetoGdi(colorBitmap);
+                    EliminarObjetoGdi(maskBitmap);
+                }
+            }
+        }
+
+        private static IntPtr CrearMascaraCursor(Bitmap imagen)
+        {
+            int bytesPorFila = ((imagen.Width + 31) / 32) * 4;
+            var bits = new byte[bytesPorFila * imagen.Height];
+            for (int y = 0; y < imagen.Height; y++)
+            {
+                int filaInvertida = imagen.Height - 1 - y;
+                for (int x = 0; x < imagen.Width; x++)
+                {
+                    if (imagen.GetPixel(x, y).A > 32) continue;
+                    bits[filaInvertida * bytesPorFila + x / 8] |= (byte)(0x80 >> (x % 8));
+                }
+            }
+            IntPtr memoria = Marshal.AllocHGlobal(bits.Length);
+            try
+            {
+                Marshal.Copy(bits, 0, memoria, bits.Length);
+                return CrearBitmapCursor(imagen.Width, imagen.Height, 1, 1, memoria);
+            }
+            finally { Marshal.FreeHGlobal(memoria); }
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct IconInfo
+        {
+            [MarshalAs(UnmanagedType.Bool)] public bool IsIcon;
+            public int HotspotX;
+            public int HotspotY;
+            public IntPtr MaskBitmap;
+            public IntPtr ColorBitmap;
+        }
+
+        [DllImport("user32.dll", EntryPoint = "CreateIconIndirect", SetLastError = true)]
+        private static extern IntPtr CrearIconoIndirecto(ref IconInfo info);
+
+        [DllImport("gdi32.dll", EntryPoint = "DeleteObject")]
+        private static extern bool EliminarObjetoGdi(IntPtr objeto);
+
+        [DllImport("gdi32.dll", EntryPoint = "CreateBitmap", SetLastError = true)]
+        private static extern IntPtr CrearBitmapCursor(int ancho, int alto, uint planos,
+            uint bitsPorPixel, IntPtr bits);
 
         private static void EstablecerCursorEditor(Control control)
         {

@@ -56,6 +56,7 @@ namespace CapaPresentacion
         {
             if (control == null || control.IsDisposed) return;
             if (control is Form) IconosGoogle.PrepararIconosBarraSuperior(control);
+            MenuContextualEspanol.Preparar(control);
             Originales.GetValue(control, CapturarControl);
             foreach (Control hijo in control.Controls) Preparar(hijo);
         }

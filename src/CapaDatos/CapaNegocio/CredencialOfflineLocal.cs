@@ -79,11 +79,9 @@ namespace CapaNegocio
                     if (File.Exists(ruta)) File.Replace(temporal, ruta, null);
                     else File.Move(temporal, ruta);
 
-                    // Solo se reactiva el auto inicio de esta cuenta después de
-                    // haber persistido correctamente su credencial. Así un
-                    // cambio de cuenta fallido no deja una sesión anterior a medias.
-                    string marcaDeshabilitada = RutaAutoInicioDeshabilitado(usuario.IdUsuario);
-                    if (File.Exists(marcaDeshabilitada)) File.Delete(marcaDeshabilitada);
+                    // Guardar una credencial para permitir el acceso manual no
+                    // expresa consentimiento para el inicio automático. Solo
+                    // HabilitarInicioAutomatico elimina la marca de desactivación.
                     System.Diagnostics.Trace.TraceInformation(
                         "Credencial local actualizada para la última cuenta usada (IdUsuario=" + usuario.IdUsuario + ").");
                 }

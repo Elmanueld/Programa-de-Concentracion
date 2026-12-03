@@ -139,6 +139,8 @@ namespace CapaPresentacion
                 }
                 if (cbAutoSesion.Checked)
                     negocioUsuario.HabilitarInicioAutomatico(usuario.IdUsuario);
+                else
+                    negocioUsuario.DeshabilitarInicioAutomatico(usuario.IdUsuario);
 
                 preferencias.NoMostrarAnuncios = cbMostrarAnuncios.Checked;
                 preferencias.MostrarComoVentana = cbMostrarComoVentana.Checked;

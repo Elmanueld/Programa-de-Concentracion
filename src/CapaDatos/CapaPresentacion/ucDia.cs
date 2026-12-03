@@ -109,11 +109,11 @@ namespace CapaPresentacion
             // seleccionado, para que ambos estados sigan siendo reconocibles.
             pnlDia.BorderColor = esHoy ? colorHoy : Color.Transparent;
             pnlDia.BorderWidth = esHoy ? 2F * AjustePantalla.EscalaActual(this) : 0F;
-            lbldia.ForeColor = PaletaAplicacion.ColorTextoContraste(colorDiaActual);
+            lbldia.ForeColor = PaletaAplicacion.ColorTextoContraste(lbldia);
             pnlListTareas.Back = colorPanel;
             pnlListTareas.BorderColor = colorBorde;
             listTareas.BackColor = colorPanel;
-            listTareas.ForeColor = PaletaAplicacion.ColorTextoContraste(colorPanel);
+            listTareas.ForeColor = PaletaAplicacion.ColorTextoContraste(listTareas);
             listTareas.Invalidate();
         }
 
@@ -125,7 +125,7 @@ namespace CapaPresentacion
             int margenTexto = Math.Max(0, (int)Math.Round(2 * AjustePantalla.EscalaActual(this)));
             TextRenderer.DrawText(e.Graphics, listTareas.GetItemText(listTareas.Items[e.Index]),
                 listTareas.Font, Rectangle.Inflate(e.Bounds, -margenTexto, 0),
-                PaletaAplicacion.ColorTextoContraste(fondo), TextFormatFlags.Left |
+                PaletaAplicacion.ColorTextoContraste(listTareas), TextFormatFlags.Left |
                 TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis |
                 TextFormatFlags.NoPrefix);
         }

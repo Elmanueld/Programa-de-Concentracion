@@ -76,6 +76,14 @@ namespace CapaPresentacion
         public static Color AcentoPeligro { get; private set; } = Color.FromArgb(188, 39, 39);
         public static bool TieneColoresPersonalizados { get; private set; }
         private static PreferenciasApariencia aparienciaPersonalizada;
+        private sealed class EstadoContrasteTexto
+        {
+            public Color Color;
+            public int Revision;
+        }
+        private static readonly ConditionalWeakTable<Control, EstadoContrasteTexto> ContrastesTexto =
+            new ConditionalWeakTable<Control, EstadoContrasteTexto>();
+        private static int revisionColoresTexto;
 
         public static void Aplicar(PreferenciasApariencia apariencia)
         {
@@ -117,8 +125,12 @@ namespace CapaPresentacion
             SuperficieTarea = Color.FromArgb(apariencia.SuperficieTarea);
             BotonSumar = Color.FromArgb(apariencia.BotonSumar);
             BotonRestar = Color.FromArgb(apariencia.BotonRestar);
-            TextoSobreOscuro = apariencia.ColorTextoOscuro;
-            TextoSobreClaro = apariencia.ColorTextoClaro;
+            Color nuevoTextoOscuro = apariencia.ColorTextoOscuro;
+            Color nuevoTextoClaro = apariencia.ColorTextoClaro;
+            if (TextoSobreOscuro != nuevoTextoOscuro || TextoSobreClaro != nuevoTextoClaro)
+                revisionColoresTexto++;
+            TextoSobreOscuro = nuevoTextoOscuro;
+            TextoSobreClaro = nuevoTextoClaro;
             TextoTarjetaEjemplo = Color.FromArgb(apariencia.TextoTarjetaEjemplo);
             TextoDescripcionTarjeta = Color.FromArgb(apariencia.TextoDescripcionTarjeta);
             FondoTextoGrande = Color.FromArgb(apariencia.FondoTextoGrande);
@@ -259,8 +271,7 @@ namespace CapaPresentacion
         /// <summary>Elige entre ambos colores de texto según el contraste real con el fondo.</summary>
         public static Color ColorTextoContraste(Color fondo)
         {
-            if (fondo.IsEmpty) fondo = FondoClaro;
-            if (fondo.A < 255) fondo = Componer(fondo, FondoClaro);
+            fondo = NormalizarFondoContraste(fondo);
 
             double luminanciaFondo = Luminancia(fondo);
             double luminanciaTextoClaro = Luminancia(Componer(TextoSobreClaro, fondo));
@@ -270,9 +281,53 @@ namespace CapaPresentacion
             return contrasteClaro >= contrasteOscuro ? TextoSobreClaro : TextoSobreOscuro;
         }
 
+        public static Color ColorTextoContraste(Color fondo, Color colorActual)
+        {
+            return ColorTextoContraste(fondo, colorActual, 3.5);
+        }
+
         public static Color ColorTextoContraste(Control control)
         {
-            return ColorTextoContraste(ObtenerFondoTextoVisible(control));
+            return ColorTextoContraste(control, true);
+        }
+
+        public static Color ColorTextoContraste(Control control, bool conservarSiLegible)
+        {
+            Color fondo = ObtenerFondoTextoVisible(control);
+            fondo = NormalizarFondoContraste(fondo);
+            if (control == null) return ColorTextoContraste(fondo);
+
+            EstadoContrasteTexto estado;
+            double umbral = control.Font != null &&
+                (control.Font.SizeInPoints >= 18 ||
+                 (control.Font.SizeInPoints >= 14 && control.Font.Bold)) ? 3.0 : 3.5;
+            if (conservarSiLegible && ContrastesTexto.TryGetValue(control, out estado) &&
+                estado.Revision == revisionColoresTexto &&
+                control.ForeColor == estado.Color && estado.Color.A > 0 &&
+                Contraste(estado.Color, fondo) >= umbral)
+                return estado.Color;
+
+            Color resultado = ColorTextoContraste(fondo);
+            estado = ContrastesTexto.GetValue(control, _ => new EstadoContrasteTexto());
+            estado.Color = resultado;
+            estado.Revision = revisionColoresTexto;
+            return resultado;
+        }
+
+        private static Color ColorTextoContraste(Color fondo, Color colorActual, double umbral)
+        {
+            fondo = NormalizarFondoContraste(fondo);
+            if (!colorActual.IsEmpty && colorActual.A > 0 &&
+                Contraste(colorActual, fondo) >= umbral)
+                return colorActual;
+            return ColorTextoContraste(fondo);
+        }
+
+        private static Color NormalizarFondoContraste(Color fondo)
+        {
+            if (fondo.IsEmpty) fondo = FondoClaro;
+            if (fondo.A < 255) fondo = Componer(fondo, FondoClaro);
+            return fondo;
         }
 
         private static Color ObtenerFondoTextoVisible(Control control)

@@ -141,7 +141,7 @@ namespace CapaPresentacion
         {
             panel1.BackColor = permitirSeleccion && Seleccionada
                 ? PaletaAplicacion.AzulHover : Color.Transparent;
-            lblNombreApp.ForeColor = PaletaAplicacion.ColorTextoContraste(panel1);
+            lblNombreApp.ForeColor = PaletaAplicacion.ColorTextoContraste(lblNombreApp);
         }
 
         [DllImport("shell32.dll", CharSet = CharSet.Unicode)]

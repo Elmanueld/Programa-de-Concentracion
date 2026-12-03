@@ -529,8 +529,7 @@ namespace CapaPresentacion
             Color fondo = contenedor.BackColor;
             for (Control actual = contenedor; actual != null && fondo.A < 255; actual = actual.Parent)
                 fondo = actual.BackColor;
-            Color tinta = PaletaAplicacion.ColorTextoContraste(fondo);
-            pagina.ForeColor = tinta;
+            pagina.ForeColor = PaletaAplicacion.ColorTextoContraste(pagina);
             Color hover = PaletaAplicacion.ColorHover(fondo);
             foreach (AntdUI.Button boton in new[] { anterior, siguiente })
             {
@@ -538,7 +537,7 @@ namespace CapaPresentacion
                 boton.DefaultBack = fondo;
                 boton.BackHover = hover;
                 boton.BackActive = PaletaAplicacion.ColorPresionado(fondo);
-                boton.ForeColor = tinta;
+                boton.ForeColor = PaletaAplicacion.ColorTextoContraste(boton);
                 boton.DefaultBorderColor = Color.Transparent;
                 boton.BorderWidth = 0F;
                 boton.Radius = 14;

@@ -491,7 +491,7 @@ namespace CapaPresentacion
             boton.BackHover = PaletaAplicacion.ColorHover(fondo);
             boton.BackActive = PaletaAplicacion.ColorPresionado(fondo);
             boton.DefaultBack = fondo;
-            boton.ForeColor = PaletaAplicacion.ColorTextoContraste(fondo);
+            boton.ForeColor = PaletaAplicacion.ColorTextoContraste(boton);
             IconosGoogle.AplicarPaleta(boton);
         }
 
@@ -518,17 +518,18 @@ namespace CapaPresentacion
                 Margin = new Padding(6),
                 Padding = new Padding(8)
             };
-            panel.Controls.Add(new Label
+            var etiqueta = new Label
             {
                 Dock = DockStyle.Fill,
                 BackColor = Color.Transparent,
                 Font = flLista.Font,
                 Text = texto,
                 TextAlign = ContentAlignment.MiddleCenter,
-                ForeColor = PaletaAplicacion.ColorTextoContraste(color),
                 AutoEllipsis = true,
                 Margin = Padding.Empty
-            });
+            };
+            panel.Controls.Add(etiqueta);
+            etiqueta.ForeColor = PaletaAplicacion.ColorTextoContraste(etiqueta);
             return panel;
         }
 

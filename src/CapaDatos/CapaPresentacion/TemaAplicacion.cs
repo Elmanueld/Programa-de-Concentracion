@@ -166,8 +166,7 @@ namespace CapaPresentacion
             if (control == null || control.IsDisposed) return;
             if (control.Name == "nudNotiPrevia")
             {
-                Color fondo = PaletaAplicacion.ObtenerFondoVisible(control.Parent);
-                control.ForeColor = PaletaAplicacion.ColorTextoContraste(fondo);
+                control.ForeColor = PaletaAplicacion.ColorTextoContraste(control);
             }
             ucDia dia = control as ucDia;
             if (dia != null)

@@ -37,14 +37,18 @@ namespace CapaPresentacion
         {
             if (String.Equals(Environment.GetEnvironmentVariable("PC_SKIP_UPDATE_CHECK"), "true",
                 StringComparison.OrdinalIgnoreCase)) return;
+            if (!PropietarioVisible(propietario)) return;
             if (Interlocked.Exchange(ref comprobacionIniciada, 1) != 0) return;
 
             try
             {
                 Publicacion publicada = await Task.Run(ConsultarUltimaPublicacion);
-                if (publicada == null || propietario == null ||
-                    (propietario is Form formulario && (formulario.IsDisposed || !formulario.IsHandleCreated)))
+                if (publicada == null) return;
+                if (!PropietarioVisible(propietario))
+                {
+                    Interlocked.Exchange(ref comprobacionIniciada, 0);
                     return;
+                }
 
                 string versionTexto = publicada.EsDev
                     ? "DEV " + publicada.Commit.Substring(0, 8)
@@ -54,6 +58,11 @@ namespace CapaPresentacion
                 Trace.TraceInformation("Hay una actualización disponible: {0}.", versionTexto);
                 DialogResult respuesta = MostrarPreguntaActualizacion(propietario, mensaje);
                 Trace.TraceInformation("Respuesta a la oferta de actualización: {0}.", respuesta);
+                if (respuesta == DialogResult.None)
+                {
+                    Interlocked.Exchange(ref comprobacionIniciada, 0);
+                    return;
+                }
                 if (respuesta != DialogResult.Yes) return;
 
                 string carpeta = PrepararPaquetePortable(publicada);
@@ -94,11 +103,19 @@ namespace CapaPresentacion
             catch (Exception ex)
             {
                 ErroresAplicacion.Registrar(ex, "Comprobación o descarga de actualización desde GitHub");
-                if (propietario is Form formulario && (formulario.IsDisposed || !formulario.IsHandleCreated)) return;
+                if (!PropietarioVisible(propietario)) return;
                 MessageBox.Show(propietario,
                     "No se pudo preparar la actualización. El programa seguirá abierto; puedes intentarlo de nuevo más tarde.",
                     "No se pudo actualizar", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
+        }
+
+        private static bool PropietarioVisible(IWin32Window propietario)
+        {
+            if (propietario == null) return false;
+            var formulario = propietario as Form;
+            return formulario == null || (!formulario.IsDisposed && formulario.IsHandleCreated &&
+                formulario.Visible && formulario.WindowState != FormWindowState.Minimized);
         }
 
         private static DialogResult MostrarPreguntaActualizacion(IWin32Window propietario, string mensaje)
@@ -112,7 +129,7 @@ namespace CapaPresentacion
                 dialogo.MaximizeBox = false;
                 dialogo.MinimizeBox = false;
                 dialogo.ShowInTaskbar = false;
-                dialogo.TopMost = true;
+                dialogo.TopMost = false;
                 dialogo.Font = new Font("Segoe UI", 10F);
 
                 var texto = new Label
@@ -148,14 +165,12 @@ namespace CapaPresentacion
                 dialogo.CancelButton = despues;
 
                 Form formularioPropietario = propietario as Form;
-                if (formularioPropietario != null && !formularioPropietario.IsDisposed &&
-                    formularioPropietario.Visible && formularioPropietario.WindowState != FormWindowState.Minimized &&
-                    formularioPropietario.ShowInTaskbar)
-                    return dialogo.ShowDialog(formularioPropietario);
+                if (formularioPropietario == null || formularioPropietario.IsDisposed ||
+                    !formularioPropietario.IsHandleCreated || !formularioPropietario.Visible ||
+                    formularioPropietario.WindowState == FormWindowState.Minimized)
+                    return DialogResult.None;
 
-                // Un diálogo independiente y siempre visible evita que la oferta
-                // quede detrás de una ventana oculta en la bandeja.
-                return dialogo.ShowDialog();
+                return dialogo.ShowDialog(formularioPropietario);
             }
         }
 

@@ -184,16 +184,12 @@ namespace CapaPresentacion
             if (control == pnlEditor) return;
             if (EsControlInteractuable(control))
             {
-                control.Cursor = control is ButtonBase || control is AntdUI.Button
-                    ? Cursors.Hand
-                    : control is TextBoxBase || control is AntdUI.Input
-                        ? Cursors.IBeam
-                        : Cursors.Default;
+                control.Cursor = Cursors.Default;
                 return;
             }
             if (String.Equals(control.Name, "btnTopMinimizar", StringComparison.Ordinal))
             {
-                control.Cursor = Cursors.Hand;
+                control.Cursor = Cursors.Default;
                 control.MouseDown += (s, e) =>
                 {
                     if (e.Button == MouseButtons.Right)
@@ -204,7 +200,7 @@ namespace CapaPresentacion
             if (control == lblFuenteActual || control == lblTamanoFuente ||
                 control == lblFondoOscuro || control == lblFondoClaro)
             {
-                control.Cursor = Cursors.Hand;
+                control.Cursor = Cursors.Default;
                 return;
             }
             control.Cursor = cursorCuentagotas ?? Cursors.Cross;
@@ -644,6 +640,7 @@ namespace CapaPresentacion
                     return;
                 }
                 Form popup = selectorColorPopup;
+                MenuContextualEspanol.PrepararArbol(popup);
                 popup.FormClosed += (s, e) => LiberarSelectorColor(popup);
                 popup.Disposed += (s, e) => LiberarSelectorColor(popup);
                 popup.VisibleChanged += (s, e) =>

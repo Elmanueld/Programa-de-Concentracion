@@ -23,6 +23,8 @@ namespace CapaPresentacion
         private readonly NotifyIcon iconoNotificacion;
         private readonly ContextMenuStrip menuBandeja;
         private bool permitirCierreCompleto;
+        private bool refrescarVistaPendiente;
+        private bool abrirPantallaTareaPendiente;
 
         private readonly N_Tarea tareas;
         private readonly N_BloqueoApp bloqueador;
@@ -238,19 +240,22 @@ namespace CapaPresentacion
 
         private void PrincipalForm_Shown(object sender, EventArgs e)
         {
-            ActualizadorGithub.ComprobarYOfrecer(this);
             PreferenciasUsuario preferencias = ObtenerPreferencias();
-            if (Program.InicioDesdeWindows && preferencias.IniciarConWindows && preferencias.IniciarMinimizado)
+            bool iniciarMinimizado = Program.InicioDesdeWindows && preferencias.IniciarConWindows &&
+                preferencias.IniciarMinimizado;
+            if (iniciarMinimizado)
                 MinimizarEnBandeja();
+            else
+            {
+                AplicarRefrescoPendiente();
+                ActualizadorGithub.ComprobarYOfrecer(this);
+            }
 
             if (String.Equals((preferencias.PantallaInicio ?? String.Empty).Trim(),
                 "Tarea", StringComparison.OrdinalIgnoreCase))
             {
-                BeginInvoke(new Action(() =>
-                {
-                    using (var formulario = new frmTareas(usuario.IdUsuario, RelojNegocio.Hoy))
-                        NavegacionFormularios.MostrarModal(this, formulario);
-                }));
+                abrirPantallaTareaPendiente = iniciarMinimizado;
+                if (!iniciarMinimizado) AbrirPantallaTareaInicial();
             }
         }
 
@@ -262,6 +267,34 @@ namespace CapaPresentacion
             if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
             BringToFront();
             Activate();
+            AplicarRefrescoPendiente();
+            ActualizadorGithub.ComprobarYOfrecer(this);
+            if (abrirPantallaTareaPendiente) AbrirPantallaTareaInicial();
+        }
+
+        private void AbrirPantallaTareaInicial()
+        {
+            abrirPantallaTareaPendiente = false;
+            BeginInvoke(new Action(() =>
+            {
+                if (IsDisposed) return;
+                if (!Visible || WindowState == FormWindowState.Minimized)
+                {
+                    abrirPantallaTareaPendiente = true;
+                    return;
+                }
+                using (var formulario = new frmTareas(usuario.IdUsuario, RelojNegocio.Hoy))
+                    NavegacionFormularios.MostrarModal(this, formulario);
+            }));
+        }
+
+        private void AplicarRefrescoPendiente()
+        {
+            if (!refrescarVistaPendiente || !Visible || WindowState == FormWindowState.Minimized) return;
+            refrescarVistaPendiente = false;
+            tareasCache = null;
+            DateTime fecha = diaSeleccionado == null ? RelojNegocio.Hoy : diaSeleccionado.Fecha;
+            ActualizarCalendarioYDia(fecha);
         }
 
         private void SolicitarMostrarVentanaPrincipal()
@@ -653,9 +686,8 @@ namespace CapaPresentacion
                 if (!sincronizada) return;
                 errorSincronizacionNotificado = false;
                 errorCopiaLocalNotificado = false;
-                DateTime fecha = diaSeleccionado == null ? RelojNegocio.Hoy : diaSeleccionado.Fecha;
-                tareasCache = null;
-                ActualizarCalendarioYDia(fecha);
+                refrescarVistaPendiente = true;
+                AplicarRefrescoPendiente();
                 bloqueador.ActualizarProgramacion();
                 bloqueadorWeb.ActualizarProgramacion();
             }

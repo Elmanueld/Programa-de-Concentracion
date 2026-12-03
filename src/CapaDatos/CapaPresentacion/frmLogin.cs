@@ -88,6 +88,7 @@ namespace CapaPresentacion
             if (!Visible) Show();
             if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
             Activate();
+            ActualizadorGithub.ComprobarYOfrecer(this);
         }
 
         private void FrmLogin_Shown(object sender, EventArgs e)

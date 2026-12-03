@@ -202,8 +202,8 @@
     <EmbeddedResource Include="frmApariencia.resx">
       <DependentUpon>frmApariencia.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Recursos\cursor-color-sampler-krita.cur">
-      <LogicalName>CapaPresentacion.Recursos.cursor-color-sampler-krita.cur</LogicalName>
+    <EmbeddedResource Include="Recursos\cursor-color-sampler-krita.png">
+      <LogicalName>CapaPresentacion.Recursos.cursor-color-sampler-krita.png</LogicalName>
     </EmbeddedResource>
     <None Include="Recursos\cursor-color-sampler-krita.svg" />
     <EmbeddedResource Include="frmDescanso.resx">

@@ -14,6 +14,25 @@ namespace CapaPresentacion
         [DllImport("user32.dll")]
         private static extern bool GetCursorPos(out Point point);
 
+        [StructLayout(LayoutKind.Sequential)]
+        private struct IconInfo
+        {
+            [MarshalAs(UnmanagedType.Bool)] public bool EsIcono;
+            public uint PuntoActivoX;
+            public uint PuntoActivoY;
+            public IntPtr Mascara;
+            public IntPtr ImagenColor;
+        }
+
+        [DllImport("user32.dll", SetLastError = true)]
+        private static extern IntPtr CreateIconIndirect(ref IconInfo iconInfo);
+
+        [DllImport("user32.dll", SetLastError = true)]
+        private static extern bool DestroyCursor(IntPtr cursor);
+
+        [DllImport("gdi32.dll")]
+        private static extern bool DeleteObject(IntPtr objeto);
+
         private enum RolColor
         {
             FondoVentana, Cabecera, TextoCabecera, BotonCerrar, BotonMinimizar, BotonBorrar, BotonAgregarTarea,
@@ -204,14 +223,67 @@ namespace CapaPresentacion
 
         private static Cursor CrearCursorCuentagotas()
         {
-            const string nombreRecurso = "CapaPresentacion.Recursos.cursor-color-sampler-krita.cur";
+            const string nombreRecurso = "CapaPresentacion.Recursos.cursor-color-sampler-krita.png";
             Stream recurso = typeof(frmApariencia).Assembly.GetManifestResourceStream(nombreRecurso);
             if (recurso == null) return Cursors.Cross;
 
             try
             {
                 using (recurso)
-                    return new Cursor(recurso);
+                using (var imagen = new Bitmap(recurso))
+                using (var mascara = new Bitmap(imagen.Width, imagen.Height,
+                    System.Drawing.Imaging.PixelFormat.Format1bppIndexed))
+                {
+                    var rectangulo = new Rectangle(0, 0, imagen.Width, imagen.Height);
+                    var datosMascara = mascara.LockBits(rectangulo,
+                        System.Drawing.Imaging.ImageLockMode.WriteOnly,
+                        System.Drawing.Imaging.PixelFormat.Format1bppIndexed);
+                    try
+                    {
+                        var fila = new byte[Math.Abs(datosMascara.Stride)];
+                        for (int y = 0; y < imagen.Height; y++)
+                        {
+                            Array.Clear(fila, 0, fila.Length);
+                            for (int x = 0; x < imagen.Width; x++)
+                            {
+                                if (imagen.GetPixel(x, y).A < 8)
+                                    fila[x / 8] |= (byte)(0x80 >> (x % 8));
+                            }
+                            Marshal.Copy(fila, 0,
+                                IntPtr.Add(datosMascara.Scan0, y * datosMascara.Stride), fila.Length);
+                        }
+                    }
+                    finally { mascara.UnlockBits(datosMascara); }
+
+                    IntPtr imagenColor = imagen.GetHbitmap(Color.Transparent);
+                    IntPtr imagenMascara = mascara.GetHbitmap();
+                    IntPtr cursorNativo = IntPtr.Zero;
+                    try
+                    {
+                        var datos = new IconInfo
+                        {
+                            EsIcono = false,
+                            PuntoActivoX = 2,
+                            PuntoActivoY = 1,
+                            Mascara = imagenMascara,
+                            ImagenColor = imagenColor
+                        };
+                        cursorNativo = CreateIconIndirect(ref datos);
+                    }
+                    finally
+                    {
+                        DeleteObject(imagenColor);
+                        DeleteObject(imagenMascara);
+                    }
+
+                    if (cursorNativo == IntPtr.Zero) return Cursors.Cross;
+                    try { return new Cursor(cursorNativo); }
+                    catch
+                    {
+                        DestroyCursor(cursorNativo);
+                        return Cursors.Cross;
+                    }
+                }
             }
             catch { return Cursors.Cross; }
         }

@@ -72,6 +72,7 @@ namespace CapaPresentacion
                 Tipografia.Aplicar(lblBienvenida);
             };
             pbFotoDePerfil.Radius = 12;
+            AjustePantalla.Preparar(this);
             Icon iconoPrograma = Icon.ExtractAssociatedIcon(Application.ExecutablePath) ?? SystemIcons.Application;
             Icon = iconoPrograma;
             menuBandeja = new ContextMenuStrip();
@@ -408,6 +409,7 @@ namespace CapaPresentacion
                 if (avisoTareaProxima == null || avisoTareaProxima.IsDisposed)
                 {
                     avisoTareaProxima = new frmAviso();
+                    AjustePantalla.Preparar(avisoTareaProxima);
                     avisoTareaProxima.FormClosed += (s, args) => avisoTareaProxima = null;
                 }
                 TemaAplicacion.Aplicar(avisoTareaProxima, TemaAplicacion.ModoOscuroActual);
@@ -939,6 +941,7 @@ namespace CapaPresentacion
             if (avisoBloqueo == null || avisoBloqueo.IsDisposed)
             {
                 avisoBloqueo = new frmAviso();
+                AjustePantalla.Preparar(avisoBloqueo);
 
                 avisoBloqueo.FormClosed += (s, args) =>
                 {
@@ -1123,6 +1126,7 @@ namespace CapaPresentacion
                 formularioDescanso.IsDisposed)
             {
                 formularioDescanso = new frmDescanso();
+                AjustePantalla.Preparar(formularioDescanso);
 
                 formularioDescanso.FormClosed += (s, args) =>
                 {

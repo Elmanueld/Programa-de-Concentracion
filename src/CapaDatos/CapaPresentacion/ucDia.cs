@@ -23,7 +23,6 @@ namespace CapaPresentacion
         {
             InitializeComponent();
             if (FormularioSuave.EnModoDiseno) return;
-            DpiChangedAfterParent += UcDia_DpiChangedAfterParent;
             TemaAplicacion.Preparar(this);
             listTareas.DrawMode = DrawMode.OwnerDrawFixed;
             listTareas.SelectionMode = SelectionMode.None;
@@ -110,7 +109,7 @@ namespace CapaPresentacion
             // El día de hoy conserva un borde propio incluso cuando está
             // seleccionado, para que ambos estados sigan siendo reconocibles.
             pnlDia.BorderColor = esHoy ? colorHoy : Color.Transparent;
-            pnlDia.BorderWidth = esHoy ? pnlDia.LogicalToDeviceUnits(2) : 0F;
+            pnlDia.BorderWidth = esHoy ? 2F * AjustePantalla.EscalaActual(this) : 0F;
             if (actualizarTextoDia)
                 lbldia.ForeColor = PaletaAplicacion.ColorTextoContraste(lbldia);
             pnlListTareas.Back = colorPanel;
@@ -121,19 +120,12 @@ namespace CapaPresentacion
             listTareas.Invalidate();
         }
 
-        private void UcDia_DpiChangedAfterParent(object sender, EventArgs e)
-        {
-            pnlDia.BorderWidth = Fecha.Date == RelojNegocio.Hoy
-                ? pnlDia.LogicalToDeviceUnits(2)
-                : 0F;
-        }
-
         private void ListTareas_DrawItem(object sender, DrawItemEventArgs e)
         {
             if (e.Index < 0 || e.Index >= listTareas.Items.Count) return;
             Color fondo = pnlListTareas.Back.GetValueOrDefault(listTareas.BackColor);
             using (var pincel = new SolidBrush(fondo)) e.Graphics.FillRectangle(pincel, e.Bounds);
-            int margenTexto = listTareas.LogicalToDeviceUnits(2);
+            int margenTexto = Math.Max(0, (int)Math.Round(2 * AjustePantalla.EscalaActual(this)));
             TextRenderer.DrawText(e.Graphics, listTareas.GetItemText(listTareas.Items[e.Index]),
                 listTareas.Font, Rectangle.Inflate(e.Bounds, -margenTexto, 0),
                 listTareas.ForeColor, TextFormatFlags.Left |

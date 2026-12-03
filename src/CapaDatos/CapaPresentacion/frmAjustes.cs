@@ -350,8 +350,6 @@ namespace CapaPresentacion
         {
             using (var dialogo = new Form())
             {
-                dialogo.AutoScaleDimensions = new SizeF(96F, 96F);
-                dialogo.AutoScaleMode = AutoScaleMode.Dpi;
                 dialogo.Text = "Cambiar correo electrónico";
                 dialogo.FormBorderStyle = FormBorderStyle.FixedDialog;
                 dialogo.StartPosition = FormStartPosition.CenterParent;
@@ -393,6 +391,7 @@ namespace CapaPresentacion
                     dialogo.Controls.AddRange(new Control[] { aviso, etiquetaCorreo, correo, etiquetaConfirmacion, confirmacion, aceptar, cancelar });
                     dialogo.AcceptButton = aceptar;
                     dialogo.CancelButton = cancelar;
+                    AjustePantalla.Preparar(dialogo);
                     if (dialogo.ShowDialog(this) != DialogResult.OK) return null;
                     string primero = (correo.Text ?? String.Empty).Trim();
                     string segundo = (confirmacion.Text ?? String.Empty).Trim();
@@ -639,7 +638,7 @@ namespace CapaPresentacion
 
         private string SolicitarTexto(string mensaje, string valorInicial, bool ocultar = false)
         {
-            using (var dialogo = new Form { AutoScaleDimensions = new SizeF(96F, 96F), AutoScaleMode = AutoScaleMode.Dpi, Font = SystemFonts.MessageBoxFont, Text = "Cuenta", FormBorderStyle = FormBorderStyle.FixedDialog, StartPosition = FormStartPosition.CenterParent, MinimizeBox = false, MaximizeBox = false, ClientSize = new Size(380, 132) })
+            using (var dialogo = new Form { Text = "Cuenta", FormBorderStyle = FormBorderStyle.FixedDialog, StartPosition = FormStartPosition.CenterParent, MinimizeBox = false, MaximizeBox = false, ClientSize = new Size(380, 132) })
             using (var etiqueta = new Label { Text = mensaje, AutoSize = false, Location = new Point(12, 12), Size = new Size(350, 24) })
             using (var entrada = new TextBox { Text = valorInicial ?? "", Location = new Point(12, 42), Width = 350, UseSystemPasswordChar = ocultar })
             using (var aceptar = new Button { Text = "Aceptar", DialogResult = DialogResult.OK, Location = new Point(196, 84), Width = 80 })
@@ -648,6 +647,7 @@ namespace CapaPresentacion
                 dialogo.Controls.AddRange(new Control[] { etiqueta, entrada, aceptar, cancelar });
                 dialogo.AcceptButton = aceptar;
                 dialogo.CancelButton = cancelar;
+                AjustePantalla.Preparar(dialogo);
                 return dialogo.ShowDialog(this) == DialogResult.OK ? entrada.Text : null;
             }
         }

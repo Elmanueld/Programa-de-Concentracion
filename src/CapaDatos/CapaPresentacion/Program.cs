@@ -133,6 +133,7 @@ namespace CapaPresentacion
                 loginActual = inicio;
                 inicio.FormClosed += (s, e) => { if (ReferenceEquals(loginActual, inicio)) loginActual = null; };
                 if (!String.IsNullOrWhiteSpace(avisoInicio)) inicio.MostrarAvisoInicial(avisoInicio);
+                AjustePantalla.Preparar(inicio);
                 Application.Run(inicio);
                 detectorInstancia.Stop();
                 detectorInstancia.Dispose();

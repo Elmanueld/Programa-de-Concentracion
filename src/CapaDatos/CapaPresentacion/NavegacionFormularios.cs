@@ -42,6 +42,7 @@ namespace CapaPresentacion
             if (anterior != null && !anterior.IsDisposed && actual.Owner == null)
                 actual.Owner = anterior;
 
+            AjustePantalla.Preparar(actual);
             TemaAplicacion.Aplicar(actual, TemaAplicacion.ModoOscuroActual);
 
             bool restaurarAnterior = anterior != null &&

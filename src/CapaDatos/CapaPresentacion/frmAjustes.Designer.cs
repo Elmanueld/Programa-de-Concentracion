@@ -645,7 +645,7 @@ namespace CapaPresentacion
             // 
             this.rbUltimaPantalla.AutoSize = true;
             this.rbUltimaPantalla.BackColor = System.Drawing.Color.Transparent;
-            this.rbUltimaPantalla.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.rbUltimaPantalla.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.rbUltimaPantalla.ForeColor = System.Drawing.Color.White;
             this.rbUltimaPantalla.Location = new System.Drawing.Point(24, 72);
             this.rbUltimaPantalla.Name = "rbUltimaPantalla";
@@ -659,7 +659,7 @@ namespace CapaPresentacion
             // 
             this.rbTarea.AutoSize = true;
             this.rbTarea.BackColor = System.Drawing.Color.Transparent;
-            this.rbTarea.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.rbTarea.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.rbTarea.ForeColor = System.Drawing.Color.White;
             this.rbTarea.Location = new System.Drawing.Point(24, 48);
             this.rbTarea.Name = "rbTarea";
@@ -673,7 +673,7 @@ namespace CapaPresentacion
             // 
             this.rbCalendario.AutoSize = true;
             this.rbCalendario.BackColor = System.Drawing.Color.Transparent;
-            this.rbCalendario.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.rbCalendario.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.rbCalendario.ForeColor = System.Drawing.Color.White;
             this.rbCalendario.Location = new System.Drawing.Point(24, 24);
             this.rbCalendario.Name = "rbCalendario";
@@ -836,16 +836,7 @@ namespace CapaPresentacion
             // 
             // frmAjustes
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
-            this.pnlTop.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
-            this.pnlTargetaCuenta.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left;
-            this.pnlTargetaAnuncios.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
-            this.pnlTargetaInicio.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
-            this.pnlTargetaApariencia.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right;
-            this.btnPlantilla.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
-            this.btnGuardar.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right;
-            this.btnCancelar.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right;
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
             this.BackColor = System.Drawing.Color.Lavender;
             this.ClientSize = new System.Drawing.Size(800, 930);
             this.Controls.Add(this.pnlTargetaApariencia);

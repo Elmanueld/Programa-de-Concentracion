@@ -204,82 +204,14 @@ namespace CapaPresentacion
 
         private static Cursor CrearCursorCuentagotas()
         {
+            const string nombreRecurso = "CapaPresentacion.Recursos.cursor-color-sampler-krita.cur";
+            Stream recurso = typeof(frmApariencia).Assembly.GetManifestResourceStream(nombreRecurso);
+            if (recurso == null) return Cursors.Cross;
+
             try
             {
-                const string nombreRecurso = "CapaPresentacion.Recursos.cursor-color-sampler-krita.svg";
-                Stream recurso = typeof(frmApariencia).Assembly.GetManifestResourceStream(nombreRecurso);
-                if (recurso == null) return Cursors.Cross;
-
                 using (recurso)
-                {
-                    var documento = Svg.SvgDocument.Open<Svg.SvgDocument>(recurso);
-                    using (Bitmap imagen = documento.Draw())
-                    {
-                        int ancho = imagen.Width;
-                        int alto = imagen.Height;
-                        if (ancho > 256 || alto > 256) return Cursors.Cross;
-
-                        int bytesMascaraFila = ((ancho + 31) / 32) * 4;
-                        var pixeles = new byte[ancho * alto * 4];
-                        var mascara = new byte[bytesMascaraFila * alto];
-                        var datos = imagen.LockBits(new Rectangle(0, 0, ancho, alto),
-                            System.Drawing.Imaging.ImageLockMode.ReadOnly,
-                            System.Drawing.Imaging.PixelFormat.Format32bppArgb);
-                        try
-                        {
-                            var fila = new byte[Math.Abs(datos.Stride)];
-                            for (int y = 0; y < alto; y++)
-                            {
-                                Marshal.Copy(IntPtr.Add(datos.Scan0, y * datos.Stride), fila, 0, fila.Length);
-                                int destinoY = alto - 1 - y;
-                                for (int x = 0; x < ancho; x++)
-                                {
-                                    int origen = x * 4;
-                                    int destino = (destinoY * ancho + x) * 4;
-                                    Buffer.BlockCopy(fila, origen, pixeles, destino, 4);
-                                    if (fila[origen + 3] < 8)
-                                        mascara[destinoY * bytesMascaraFila + x / 8] |= (byte)(0x80 >> (x % 8));
-                                }
-                            }
-                        }
-                        finally { imagen.UnlockBits(datos); }
-
-                        using (var contenido = new MemoryStream())
-                        using (var escritor = new BinaryWriter(contenido))
-                        {
-                            const uint tamanoCabeceraDib = 40;
-                            uint tamanoImagen = (uint)pixeles.Length;
-                            uint tamanoContenido = tamanoCabeceraDib + tamanoImagen + (uint)mascara.Length;
-                            escritor.Write((ushort)0);
-                            escritor.Write((ushort)2);
-                            escritor.Write((ushort)1);
-                            escritor.Write((byte)(ancho == 256 ? 0 : ancho));
-                            escritor.Write((byte)(alto == 256 ? 0 : alto));
-                            escritor.Write((byte)0);
-                            escritor.Write((byte)0);
-                            escritor.Write((ushort)2); // punta del cursor original de Krita
-                            escritor.Write((ushort)1);
-                            escritor.Write(tamanoContenido);
-                            escritor.Write((uint)22);
-                            escritor.Write(tamanoCabeceraDib);
-                            escritor.Write(ancho);
-                            escritor.Write(alto * 2);
-                            escritor.Write((ushort)1);
-                            escritor.Write((ushort)32);
-                            escritor.Write((uint)0);
-                            escritor.Write(tamanoImagen);
-                            escritor.Write(0);
-                            escritor.Write(0);
-                            escritor.Write((uint)0);
-                            escritor.Write((uint)0);
-                            escritor.Write(pixeles);
-                            escritor.Write(mascara);
-                            escritor.Flush();
-                            contenido.Position = 0;
-                            return new Cursor(contenido);
-                        }
-                    }
-                }
+                    return new Cursor(recurso);
             }
             catch { return Cursors.Cross; }
         }

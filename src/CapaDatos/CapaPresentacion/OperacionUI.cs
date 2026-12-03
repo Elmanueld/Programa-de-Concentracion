@@ -160,7 +160,7 @@ namespace CapaPresentacion
                     case 403:
                         return "Tu cuenta no puede realizar esta acción. Comprueba que hayas iniciado sesión con la cuenta correcta." + referenciaApi;
                     case 404:
-                        return "Esta función no está disponible ahora. Inténtalo más tarde o contacta con soporte." + referenciaApi;
+                        return "El servicio en línea todavía no tiene publicada esta función. Actualiza el Backend y vuelve a intentarlo." + referenciaApi;
                     case 409:
                         return String.IsNullOrWhiteSpace(errorApi.Mensaje)
                             ? "La información cambió y no se pudo completar la acción. Actualízala e inténtalo de nuevo." + referenciaApi

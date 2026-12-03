@@ -29,6 +29,7 @@ namespace CapaPresentacion
         {
             InitializeComponent();
             if (EnModoDiseno) return;
+            AjustarEtiquetaNotificacionesPrevias();
             IconosGoogle.Aplicar(pbPanelTop, "settings");
             IconosGoogle.Aplicar(pbSubTargetaNotiPrevia, "notification_important");
             IconosGoogle.Aplicar(pbTargetaAnuncios, "notifications");
@@ -349,55 +350,108 @@ namespace CapaPresentacion
 
         private Tuple<string, string> SolicitarCorreosNuevos()
         {
-            using (var dialogo = new Form
+            using (var dialogo = new Form())
             {
-                Text = "Cambiar correo electrónico",
-                FormBorderStyle = FormBorderStyle.FixedDialog,
-                StartPosition = FormStartPosition.CenterParent,
-                ClientSize = new Size(470, 300),
-                MinimizeBox = false,
-                MaximizeBox = false,
-                ShowInTaskbar = false
-            })
-            using (var aviso = new Label
-            {
-                Text = "Escribe cuidadosamente el nuevo correo dos veces. Debes confirmar el código enviado en un máximo de 5 minutos. Si no lo confirmas, tu correo actual seguirá activo y podrás volver a intentarlo.",
-                Location = new Point(18, 14),
-                Size = new Size(434, 64),
-                AutoSize = false
-            })
-            using (var etiquetaCorreo = new Label { Text = "Nuevo correo electrónico", Location = new Point(18, 88), Size = new Size(434, 22) })
-            using (var correo = new TextBox { Location = new Point(18, 111), Size = new Size(434, 28), MaxLength = 254 })
-            using (var etiquetaConfirmacion = new Label { Text = "Repite el nuevo correo electrónico", Location = new Point(18, 150), Size = new Size(434, 22) })
-            using (var confirmacion = new TextBox { Location = new Point(18, 173), Size = new Size(434, 28), MaxLength = 254 })
-            using (var aceptar = new Button { Text = "Enviar código y cerrar sesión", DialogResult = DialogResult.OK, Location = new Point(190, 245), Size = new Size(262, 34) })
-            using (var cancelar = new Button { Text = "Cancelar", DialogResult = DialogResult.Cancel, Location = new Point(18, 245), Size = new Size(150, 34) })
-            {
-                dialogo.Controls.AddRange(new Control[] { aviso, etiquetaCorreo, correo, etiquetaConfirmacion, confirmacion, aceptar, cancelar });
-                dialogo.AcceptButton = aceptar;
-                dialogo.CancelButton = cancelar;
-                AjustePantalla.Preparar(dialogo);
-                if (dialogo.ShowDialog(this) != DialogResult.OK) return null;
-                string primero = (correo.Text ?? String.Empty).Trim();
-                string segundo = (confirmacion.Text ?? String.Empty).Trim();
-                try
+                dialogo.Text = "Cambiar correo electrónico";
+                dialogo.FormBorderStyle = FormBorderStyle.FixedDialog;
+                dialogo.StartPosition = FormStartPosition.CenterParent;
+                dialogo.ClientSize = new Size(470, 300);
+                dialogo.MinimizeBox = false;
+                dialogo.MaximizeBox = false;
+                dialogo.ShowInTaskbar = false;
+                dialogo.Font = SystemFonts.MessageBoxFont;
+
+                const int margen = 18;
+                const int anchoContenido = 434;
+                const int margenEntre = 9;
+                string textoAviso = "Escribe el correo nuevo dos veces. Confirma el código que enviaremos en 5 minutos. Si vence, seguirá activo tu correo actual y podrás volver a solicitar el cambio.";
+                Size textoMedido = TextRenderer.MeasureText(textoAviso, dialogo.Font,
+                    new Size(anchoContenido, 1000), TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl);
+                int altoAviso = Math.Max(44, textoMedido.Height + 8);
+                int etiquetaCorreoY = margen + altoAviso + margenEntre;
+                int correoY = etiquetaCorreoY + 24;
+                int etiquetaConfirmacionY = correoY + 38;
+                int confirmacionY = etiquetaConfirmacionY + 24;
+                int botonesY = confirmacionY + 44;
+
+                using (var aviso = new Label
                 {
-                    N_Usuario.ValidarCorreo(primero);
-                    N_Usuario.ValidarCorreo(segundo);
-                }
-                catch (ArgumentException ex)
+                    Text = textoAviso,
+                    Location = new Point(margen, 14),
+                    Size = new Size(anchoContenido, altoAviso),
+                    AutoSize = false,
+                    TextAlign = ContentAlignment.TopLeft
+                })
+                using (var etiquetaCorreo = new Label { Text = "Nuevo correo electrónico", Location = new Point(margen, etiquetaCorreoY), Size = new Size(anchoContenido, 22) })
+                using (var correo = new TextBox { Location = new Point(margen, correoY), Size = new Size(anchoContenido, 28), MaxLength = 254 })
+                using (var etiquetaConfirmacion = new Label { Text = "Repite el nuevo correo electrónico", Location = new Point(margen, etiquetaConfirmacionY), Size = new Size(anchoContenido, 22) })
+                using (var confirmacion = new TextBox { Location = new Point(margen, confirmacionY), Size = new Size(anchoContenido, 28), MaxLength = 254 })
+                using (var aceptar = new Button { Text = "Enviar código y cerrar sesión", DialogResult = DialogResult.OK, Location = new Point(190, botonesY), Size = new Size(262, 34) })
+                using (var cancelar = new Button { Text = "Cancelar", DialogResult = DialogResult.Cancel, Location = new Point(margen, botonesY), Size = new Size(150, 34) })
                 {
-                    MessageBox.Show(this, ex.Message, "Revisa el correo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return null;
+                    dialogo.ClientSize = new Size(470, botonesY + aceptar.Height + 18);
+                    dialogo.Controls.AddRange(new Control[] { aviso, etiquetaCorreo, correo, etiquetaConfirmacion, confirmacion, aceptar, cancelar });
+                    dialogo.AcceptButton = aceptar;
+                    dialogo.CancelButton = cancelar;
+                    AjustePantalla.Preparar(dialogo);
+                    if (dialogo.ShowDialog(this) != DialogResult.OK) return null;
+                    string primero = (correo.Text ?? String.Empty).Trim();
+                    string segundo = (confirmacion.Text ?? String.Empty).Trim();
+                    try
+                    {
+                        N_Usuario.ValidarCorreo(primero);
+                        N_Usuario.ValidarCorreo(segundo);
+                    }
+                    catch (ArgumentException ex)
+                    {
+                        MessageBox.Show(this, ex.Message, "Revisa el correo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return null;
+                    }
+                    if (!String.Equals(primero, segundo, StringComparison.OrdinalIgnoreCase))
+                    {
+                        MessageBox.Show(this, "Los correos no coinciden. Revisa cada carácter antes de continuar.",
+                            "Los correos son distintos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return null;
+                    }
+                    return Tuple.Create(primero, segundo);
                 }
-                if (!String.Equals(primero, segundo, StringComparison.OrdinalIgnoreCase))
-                {
-                    MessageBox.Show(this, "Los correos no coinciden. Revisa cada carácter antes de continuar.",
-                        "Los correos son distintos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return null;
-                }
-                return Tuple.Create(primero, segundo);
             }
+        }
+
+        private void AjustarEtiquetaNotificacionesPrevias()
+        {
+            if (lblSubtargetaNotiPrevia == null) return;
+            lblSubtargetaNotiPrevia.AutoEllipsis = false;
+            lblSubtargetaNotiPrevia.AutoSize = false;
+            lblSubtargetaNotiPrevia.TextAlign = ContentAlignment.MiddleLeft;
+
+            // Conserva una sola línea para que el título no invada el valor
+            // de minutos aunque el usuario haya elegido una fuente más ancha.
+            int anchoDisponible = Math.Max(40, pnlSubTargetaNotiPrevia.ClientSize.Width -
+                lblSubtargetaNotiPrevia.Left - 12);
+            lblSubtargetaNotiPrevia.Width = anchoDisponible;
+            using (Graphics graphics = lblSubtargetaNotiPrevia.CreateGraphics())
+            {
+                float tamano = lblSubtargetaNotiPrevia.Font.Size;
+                while (tamano > 7f)
+                {
+                    bool cabe;
+                    using (var fuentePrueba = new Font(lblSubtargetaNotiPrevia.Font.FontFamily,
+                        tamano, lblSubtargetaNotiPrevia.Font.Style))
+                        cabe = TextRenderer.MeasureText(graphics, lblSubtargetaNotiPrevia.Text,
+                            fuentePrueba, Size.Empty,
+                            TextFormatFlags.SingleLine | TextFormatFlags.NoPadding).Width <= anchoDisponible;
+                    if (cabe) break;
+                    tamano = Math.Max(7f, tamano - 0.25f);
+                }
+
+                if (tamano < lblSubtargetaNotiPrevia.Font.Size)
+                    lblSubtargetaNotiPrevia.Font = new Font(lblSubtargetaNotiPrevia.Font.FontFamily,
+                        tamano, lblSubtargetaNotiPrevia.Font.Style, lblSubtargetaNotiPrevia.Font.Unit);
+            }
+            lblSubtargetaNotiPrevia.Height = 32;
+            lblSubtargetaNotiPrevia.Location = new Point(lblSubtargetaNotiPrevia.Left, 8);
+            nudNotiPrevia.Location = new Point(nudNotiPrevia.Left, 44);
         }
 
         // Comprueba la contraseña actual con el inicio de sesión y avisa si falla

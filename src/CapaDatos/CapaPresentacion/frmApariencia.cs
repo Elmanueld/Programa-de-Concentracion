@@ -205,13 +205,16 @@ namespace CapaPresentacion
             if (!botonAbajo && m.Msg != MensajeBotonIzquierdoArriba)
                 return false;
 
-            Control destino = Control.FromChildHandle(m.HWnd);
+            Control destino = ObtenerControlBajoPuntero(m.HWnd);
             if (m.Msg == MensajeBotonIzquierdoArriba)
             {
                 Control presionado = controlPresionadoParaColor;
                 if (presionado == null) return false;
 
                 controlPresionadoParaColor = null;
+                if (destino == null || !ReferenceEquals(destino.FindForm(), this))
+                    return false;
+
                 if (EsMismoControlDeSeleccion(destino, presionado) && PuedeSeleccionarColor(destino))
                     ControlVistaPrevia_Click(destino, EventArgs.Empty);
 
@@ -226,6 +229,34 @@ namespace CapaPresentacion
 
             controlPresionadoParaColor = destino;
             return true;
+        }
+
+        private Control ObtenerControlBajoPuntero(IntPtr handleMensaje)
+        {
+            Control destinoMensaje = Control.FromChildHandle(handleMensaje);
+            if (destinoMensaje != null && !ReferenceEquals(destinoMensaje.FindForm(), this))
+                return destinoMensaje;
+
+            Point posicionPantalla;
+            if (!GetCursorPos(out posicionPantalla) || IsDisposed || !IsHandleCreated ||
+                !RectangleToScreen(ClientRectangle).Contains(posicionPantalla))
+                return destinoMensaje;
+
+            Point posicionCliente = PointToClient(posicionPantalla);
+            return ObtenerControlMasProfundo(this, posicionCliente) ?? destinoMensaje;
+        }
+
+        private static Control ObtenerControlMasProfundo(Control contenedor, Point punto)
+        {
+            if (contenedor == null || contenedor.IsDisposed) return null;
+
+            // No se omiten los hijos deshabilitados: también deben ser seleccionables
+            // para personalización aunque Windows les redirija el clic al padre.
+            Control hijo = contenedor.GetChildAtPoint(punto, GetChildAtPointSkip.Invisible);
+            if (hijo == null) return contenedor;
+
+            var puntoHijo = new Point(punto.X - hijo.Left, punto.Y - hijo.Top);
+            return ObtenerControlMasProfundo(hijo, puntoHijo) ?? hijo;
         }
 
         private bool PuedeSeleccionarColor(Control control)

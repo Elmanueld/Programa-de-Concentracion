@@ -35,12 +35,6 @@ namespace CapaNegocio
             }
         }
 
-        private static string RutaAutoInicioDeshabilitado(int idUsuario)
-        {
-            string carpeta = ObtenerCarpetaSesion();
-            return Path.Combine(carpeta, "sin-auto-inicio-" + idUsuario + ".flag");
-        }
-
         private static string ObtenerCarpetaSesion()
         {
             string raiz = String.Equals(Environment.GetEnvironmentVariable("PC_BUILD_CHANNEL"),
@@ -79,9 +73,6 @@ namespace CapaNegocio
                     if (File.Exists(ruta)) File.Replace(temporal, ruta, null);
                     else File.Move(temporal, ruta);
 
-                    // Guardar una credencial para permitir el acceso manual no
-                    // expresa consentimiento para el inicio automático. Solo
-                    // HabilitarInicioAutomatico elimina la marca de desactivación.
                     System.Diagnostics.Trace.TraceInformation(
                         "Credencial local actualizada para la última cuenta usada (IdUsuario=" + usuario.IdUsuario + ").");
                 }
@@ -129,43 +120,6 @@ namespace CapaNegocio
                     Nombre = registro.Nombre,
                     Correo = registro.Correo
                 };
-            }
-        }
-
-        public static bool InicioAutomaticoDeshabilitado(int idUsuario)
-        {
-            if (idUsuario <= 0) return true;
-            lock (Sincronizador)
-            {
-                try { return File.Exists(RutaAutoInicioDeshabilitado(idUsuario)); }
-                catch (IOException) { return true; }
-                catch (UnauthorizedAccessException) { return true; }
-            }
-        }
-
-        public static void DeshabilitarInicioAutomatico(int idUsuario)
-        {
-            if (idUsuario <= 0) throw new ArgumentException("El ID del usuario no es válido.");
-            lock (Sincronizador)
-            {
-                string ruta = RutaAutoInicioDeshabilitado(idUsuario);
-                Directory.CreateDirectory(Path.GetDirectoryName(ruta));
-                File.WriteAllText(ruta, DateTime.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture));
-            }
-        }
-
-        public static void HabilitarInicioAutomatico(int idUsuario)
-        {
-            if (idUsuario <= 0) throw new ArgumentException("El ID del usuario no es válido.");
-            lock (Sincronizador)
-            {
-                string ruta = RutaAutoInicioDeshabilitado(idUsuario);
-                try
-                {
-                    if (File.Exists(ruta)) File.Delete(ruta);
-                }
-                catch (IOException) { throw; }
-                catch (UnauthorizedAccessException) { throw; }
             }
         }
 

@@ -158,37 +158,35 @@ namespace CapaNegocio
             }
             System.Diagnostics.Trace.TraceInformation(
                 "Inicio automático: se evaluará la última cuenta guardada (IdUsuario=" + cuenta.IdUsuario + ").");
-            if (CredencialOfflineLocal.InicioAutomaticoDeshabilitado(cuenta.IdUsuario))
+            if (ConexionRemotaConfigurada)
             {
-                System.Diagnostics.Trace.TraceInformation("Inicio automático omitido: está deshabilitado localmente para la cuenta recordada.");
+                // El servidor es la fuente de verdad. Solo una modificación del
+                // checkbox que aún no llegó al servidor puede prevalecer temporalmente.
+                if (D_SincronizacionOffline.TieneConfiguracionPendiente(cuenta.IdUsuario))
+                {
+                    E_Configuracion pendiente = D_SincronizacionOffline.BuscarConfiguracion(cuenta.IdUsuario);
+                    if (pendiente == null || !pendiente.AutoSesion)
+                    {
+                        System.Diagnostics.Trace.TraceInformation(
+                            "Inicio automático omitido: hay una preferencia local desactivada pendiente de sincronizar (IdUsuario=" + cuenta.IdUsuario + ").");
+                        return false;
+                    }
+                }
+                System.Diagnostics.Trace.TraceInformation("Inicio automático: se verificará la preferencia remota de la cuenta recordada.");
+                return true;
+            }
+
+            if (!D_SincronizacionOffline.TieneCopiaCompleta(cuenta.IdUsuario))
+            {
+                System.Diagnostics.Trace.TraceInformation("Inicio automático sin conexión omitido: falta la copia local completa.");
                 return false;
             }
             E_Configuracion configuracionLocal = D_SincronizacionOffline.BuscarConfiguracion(cuenta.IdUsuario);
             if (configuracionLocal == null || !configuracionLocal.AutoSesion)
             {
-                System.Diagnostics.Trace.TraceInformation(
-                    "Inicio automático omitido: esta cuenta no tiene la opción habilitada en este equipo (IdUsuario=" + cuenta.IdUsuario + ").");
+                System.Diagnostics.Trace.TraceInformation("Inicio automático sin conexión omitido: AutoSesion no está habilitado en la copia local.");
                 return false;
             }
-            // En línea, la configuración puede estar en el servicio remoto aunque
-            // este perfil aún no tenga una copia local completa. Solo se exige
-            // la copia para poder iniciar sesión automáticamente sin conexión.
-            if (!ConexionRemotaConfigurada &&
-                !D_SincronizacionOffline.TieneCopiaCompleta(cuenta.IdUsuario))
-            {
-                System.Diagnostics.Trace.TraceInformation("Inicio automático omitido: falta la copia local completa y el servicio en línea no está configurado.");
-                return false;
-            }
-
-            // En línea, no descartes el intento usando una copia local que puede
-            // estar desactualizada. IniciarSesionAutomatico autentica esta única
-            // cuenta recordada y luego valida AutoSesion en el servicio remoto.
-            if (ConexionRemotaConfigurada)
-            {
-                System.Diagnostics.Trace.TraceInformation("Inicio automático: se verificará la preferencia remota de la cuenta recordada.");
-                return true;
-            }
-
             System.Diagnostics.Trace.TraceInformation(
                 "Inicio automático habilitado localmente para IdUsuario=" + cuenta.IdUsuario + ".");
             return true;
@@ -210,16 +208,14 @@ namespace CapaNegocio
             string contrasena;
             E_Usuario cuenta = CredencialOfflineLocal.ObtenerSesionRecordada(out contrasena);
             if (cuenta == null) return null;
-            if (CredencialOfflineLocal.InicioAutomaticoDeshabilitado(cuenta.IdUsuario)) return null;
-            E_Configuracion preferenciaLocal = D_SincronizacionOffline.BuscarConfiguracion(cuenta.IdUsuario);
-            if (preferenciaLocal == null || !preferenciaLocal.AutoSesion)
-            {
-                System.Diagnostics.Trace.TraceInformation(
-                    "Inicio automático cancelado antes de autenticar: la opción está desactivada localmente (IdUsuario=" + cuenta.IdUsuario + ").");
-                return null;
-            }
             if (!ConexionRemotaConfigurada)
                 return ObtenerSesionAutomaticaOffline(cuenta);
+
+            if (D_SincronizacionOffline.TieneConfiguracionPendiente(cuenta.IdUsuario))
+            {
+                E_Configuracion pendiente = D_SincronizacionOffline.BuscarConfiguracion(cuenta.IdUsuario);
+                if (pendiente == null || !pendiente.AutoSesion) return null;
+            }
 
             if (String.IsNullOrEmpty(contrasena))
                 return ObtenerSesionAutomaticaOffline(cuenta);
@@ -248,7 +244,7 @@ namespace CapaNegocio
             }
             catch (ApiDatosException ex) when (ex.StatusCode == System.Net.HttpStatusCode.Unauthorized)
             {
-                CredencialOfflineLocal.DeshabilitarInicioAutomatico(cuenta.IdUsuario);
+                CredencialOfflineLocal.Eliminar(cuenta.IdUsuario);
                 throw new InvalidOperationException(
                     "No se pudo iniciar sesión automáticamente. Inicia sesión con tu correo y contraseña para actualizar el acceso.", ex);
             }
@@ -281,20 +277,7 @@ namespace CapaNegocio
         public void CerrarSesion(int idUsuario)
         {
             ValidarId(idUsuario);
-            CredencialOfflineLocal.DeshabilitarInicioAutomatico(idUsuario);
             Datos.CerrarSesionRemota();
-        }
-
-        public void HabilitarInicioAutomatico(int idUsuario)
-        {
-            ValidarId(idUsuario);
-            CredencialOfflineLocal.HabilitarInicioAutomatico(idUsuario);
-        }
-
-        public void DeshabilitarInicioAutomatico(int idUsuario)
-        {
-            ValidarId(idUsuario);
-            CredencialOfflineLocal.DeshabilitarInicioAutomatico(idUsuario);
         }
 
         public void RegistrarUsuario(E_Usuario usuario)
@@ -410,7 +393,6 @@ namespace CapaNegocio
             Datos.CerrarSesionRemota();
             try
             {
-                CredencialOfflineLocal.DeshabilitarInicioAutomatico(idUsuario);
                 CredencialOfflineLocal.Eliminar(idUsuario);
             }
             catch (IOException ex) { AgregarAdvertenciaCacheLocal(ex); }

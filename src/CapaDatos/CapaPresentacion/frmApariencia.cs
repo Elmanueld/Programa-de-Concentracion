@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using CapaEntidades;
@@ -189,6 +190,7 @@ namespace CapaPresentacion
             }
             control.Cursor = cursorCuentagotas ?? Cursors.Cross;
             control.Click += ControlVistaPrevia_Click;
+            control.ControlAdded += (s, e) => RegistrarCursorYSeleccionColor(e.Control);
             foreach (Control hijo in control.Controls)
                 RegistrarCursorYSeleccionColor(hijo);
         }
@@ -204,6 +206,7 @@ namespace CapaPresentacion
         private static Cursor CrearCursorCuentagotas()
         {
             const int lado = 32;
+            const int bytesMascaraFila = 4;
             using (var imagen = new Bitmap(lado, lado))
             using (Graphics g = Graphics.FromImage(imagen))
             {
@@ -226,64 +229,67 @@ namespace CapaPresentacion
                     g.DrawLine(bordePunta, 3, 28, 1, 31);
                     g.DrawLine(punta, 3, 28, 1, 31);
                 }
-                IntPtr colorBitmap = imagen.GetHbitmap(Color.Transparent);
-                IntPtr maskBitmap = CrearMascaraCursor(imagen);
+                var pixeles = new byte[lado * lado * 4];
+                var mascara = new byte[bytesMascaraFila * lado];
+                var datos = imagen.LockBits(new Rectangle(0, 0, lado, lado),
+                    System.Drawing.Imaging.ImageLockMode.ReadOnly,
+                    System.Drawing.Imaging.PixelFormat.Format32bppArgb);
                 try
                 {
-                    var info = new IconInfo { IsIcon = false, HotspotX = 1, HotspotY = 30,
-                        MaskBitmap = maskBitmap, ColorBitmap = colorBitmap };
-                    IntPtr handle = CrearIconoIndirecto(ref info);
-                    return handle == IntPtr.Zero ? Cursors.Cross : new Cursor(handle);
+                    var fila = new byte[Math.Abs(datos.Stride)];
+                    for (int y = 0; y < lado; y++)
+                    {
+                        Marshal.Copy(IntPtr.Add(datos.Scan0, y * datos.Stride), fila, 0, fila.Length);
+                        int destinoY = lado - 1 - y;
+                        for (int x = 0; x < lado; x++)
+                        {
+                            int origen = x * 4;
+                            int destino = (destinoY * lado + x) * 4;
+                            Buffer.BlockCopy(fila, origen, pixeles, destino, 4);
+                            if (fila[origen + 3] < 8)
+                                mascara[destinoY * bytesMascaraFila + x / 8] |= (byte)(0x80 >> (x % 8));
+                        }
+                    }
                 }
-                finally
+                finally { imagen.UnlockBits(datos); }
+
+                using (var contenido = new MemoryStream())
+                using (var escritor = new BinaryWriter(contenido))
                 {
-                    EliminarObjetoGdi(colorBitmap);
-                    EliminarObjetoGdi(maskBitmap);
+                    const uint tamanoCabeceraDib = 40;
+                    uint tamanoImagen = (uint)pixeles.Length;
+                    uint tamanoContenido = tamanoCabeceraDib + tamanoImagen + (uint)mascara.Length;
+                    escritor.Write((ushort)0); // ICONDIR reservado
+                    escritor.Write((ushort)2); // tipo cursor
+                    escritor.Write((ushort)1); // una imagen
+                    escritor.Write((byte)lado);
+                    escritor.Write((byte)lado);
+                    escritor.Write((byte)0);
+                    escritor.Write((byte)0);
+                    escritor.Write((ushort)1); // punto activo X
+                    escritor.Write((ushort)30); // punto activo Y
+                    escritor.Write(tamanoContenido);
+                    escritor.Write((uint)22); // ICONDIR + una entrada
+                    escritor.Write(tamanoCabeceraDib);
+                    escritor.Write((int)lado);
+                    escritor.Write((int)(lado * 2)); // mapa de color y máscara
+                    escritor.Write((ushort)1);
+                    escritor.Write((ushort)32);
+                    escritor.Write((uint)0); // BI_RGB
+                    escritor.Write(tamanoImagen);
+                    escritor.Write(0);
+                    escritor.Write(0);
+                    escritor.Write((uint)0);
+                    escritor.Write((uint)0);
+                    escritor.Write(pixeles);
+                    escritor.Write(mascara);
+                    escritor.Flush();
+                    contenido.Position = 0;
+                    try { return new Cursor(contenido); }
+                    catch { return Cursors.Cross; }
                 }
             }
         }
-
-        private static IntPtr CrearMascaraCursor(Bitmap imagen)
-        {
-            int bytesPorFila = ((imagen.Width + 31) / 32) * 4;
-            var bits = new byte[bytesPorFila * imagen.Height];
-            for (int y = 0; y < imagen.Height; y++)
-            {
-                int filaInvertida = imagen.Height - 1 - y;
-                for (int x = 0; x < imagen.Width; x++)
-                {
-                    if (imagen.GetPixel(x, y).A > 32) continue;
-                    bits[filaInvertida * bytesPorFila + x / 8] |= (byte)(0x80 >> (x % 8));
-                }
-            }
-            IntPtr memoria = Marshal.AllocHGlobal(bits.Length);
-            try
-            {
-                Marshal.Copy(bits, 0, memoria, bits.Length);
-                return CrearBitmapCursor(imagen.Width, imagen.Height, 1, 1, memoria);
-            }
-            finally { Marshal.FreeHGlobal(memoria); }
-        }
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct IconInfo
-        {
-            [MarshalAs(UnmanagedType.Bool)] public bool IsIcon;
-            public int HotspotX;
-            public int HotspotY;
-            public IntPtr MaskBitmap;
-            public IntPtr ColorBitmap;
-        }
-
-        [DllImport("user32.dll", EntryPoint = "CreateIconIndirect", SetLastError = true)]
-        private static extern IntPtr CrearIconoIndirecto(ref IconInfo info);
-
-        [DllImport("gdi32.dll", EntryPoint = "DeleteObject")]
-        private static extern bool EliminarObjetoGdi(IntPtr objeto);
-
-        [DllImport("gdi32.dll", EntryPoint = "CreateBitmap", SetLastError = true)]
-        private static extern IntPtr CrearBitmapCursor(int ancho, int alto, uint planos,
-            uint bitsPorPixel, IntPtr bits);
 
         private static void EstablecerCursorEditor(Control control)
         {

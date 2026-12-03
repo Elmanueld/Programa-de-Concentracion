@@ -190,9 +190,12 @@ namespace CapaPresentacion
         private void RegistrarCursorYSeleccionColor(Control control)
         {
             if (control == pnlEditor) return;
-            control.Cursor = EsControlInteractuable(control)
-                ? Cursors.Default
-                : cursorCuentagotas ?? Cursors.Cross;
+            if (control is AntdUI.Button botonAntd)
+                botonAntd.HandCursor = null;
+
+            // Quitar el cursor local permite heredar el cuentagotas del formulario.
+            // pnlEditor y todo su contenido se mantienen fuera de esta configuración.
+            control.Cursor = control == this ? cursorCuentagotas ?? Cursors.Cross : null;
             control.ControlAdded += (s, e) => RegistrarCursorYSeleccionColor(e.Control);
             foreach (Control hijo in control.Controls)
                 RegistrarCursorYSeleccionColor(hijo);
@@ -282,13 +285,6 @@ namespace CapaPresentacion
             for (Control elemento = presionado; elemento != null; elemento = elemento.Parent)
                 if (elemento == actual) return true;
             return false;
-        }
-
-        private static bool EsControlInteractuable(Control control)
-        {
-            return control is ButtonBase || control is TextBoxBase || control is ComboBox ||
-                control is ListBox || control is NumericUpDown || control is CheckBox ||
-                control is RadioButton || control is AntdUI.Button || control is AntdUI.Input;
         }
 
         private static Cursor CrearCursorCuentagotas()

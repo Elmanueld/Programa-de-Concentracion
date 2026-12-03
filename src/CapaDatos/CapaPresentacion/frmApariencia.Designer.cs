@@ -400,7 +400,7 @@ namespace CapaPresentacion
             // lblFondoClaro
             //
             this.lblFondoClaro.BackColor = System.Drawing.Color.Transparent;
-            this.lblFondoClaro.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblFondoClaro.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblFondoClaro.Location = new System.Drawing.Point(36, 264);
             this.lblFondoClaro.Name = "lblFondoClaro";
             this.lblFondoClaro.Size = new System.Drawing.Size(168, 24);
@@ -410,7 +410,7 @@ namespace CapaPresentacion
             // lblFondoOscuro
             //
             this.lblFondoOscuro.BackColor = System.Drawing.Color.Transparent;
-            this.lblFondoOscuro.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblFondoOscuro.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblFondoOscuro.Location = new System.Drawing.Point(36, 192);
             this.lblFondoOscuro.Name = "lblFondoOscuro";
             this.lblFondoOscuro.Size = new System.Drawing.Size(168, 24);
@@ -483,7 +483,7 @@ namespace CapaPresentacion
             // lblTamanoFuente
             //
             this.lblTamanoFuente.BackColor = System.Drawing.Color.Transparent;
-            this.lblTamanoFuente.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblTamanoFuente.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblTamanoFuente.Location = new System.Drawing.Point(36, 120);
             this.lblTamanoFuente.Name = "lblTamanoFuente";
             this.lblTamanoFuente.Size = new System.Drawing.Size(168, 24);
@@ -517,7 +517,7 @@ namespace CapaPresentacion
             // lblFuenteActual
             //
             this.lblFuenteActual.BackColor = System.Drawing.Color.Transparent;
-            this.lblFuenteActual.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblFuenteActual.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblFuenteActual.Location = new System.Drawing.Point(36, 48);
             this.lblFuenteActual.Name = "lblFuenteActual";
             this.lblFuenteActual.Size = new System.Drawing.Size(168, 24);
@@ -849,7 +849,7 @@ namespace CapaPresentacion
             //
             // lblNombreTarea
             //
-            this.lblNombreTarea.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblNombreTarea.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblNombreTarea.Location = new System.Drawing.Point(12, 12);
             this.lblNombreTarea.Name = "lblNombreTarea";
             this.lblNombreTarea.Size = new System.Drawing.Size(228, 24);
@@ -859,7 +859,7 @@ namespace CapaPresentacion
             //
             // lblFinTarea
             //
-            this.lblFinTarea.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblFinTarea.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblFinTarea.Location = new System.Drawing.Point(21, 72);
             this.lblFinTarea.Name = "lblFinTarea";
             this.lblFinTarea.Size = new System.Drawing.Size(228, 24);
@@ -868,7 +868,7 @@ namespace CapaPresentacion
             //
             // lblInicioTarea
             //
-            this.lblInicioTarea.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblInicioTarea.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblInicioTarea.Location = new System.Drawing.Point(21, 48);
             this.lblInicioTarea.Name = "lblInicioTarea";
             this.lblInicioTarea.Size = new System.Drawing.Size(228, 24);
@@ -877,7 +877,19 @@ namespace CapaPresentacion
             //
             // frmApariencia
             //
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
+            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
+            this.pnlTop.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+            this.pnlTarjeta.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left;
+            this.pnlTareaDiaMes.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
+            this.pnlTareaDiaActual.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
+            this.pnlTareaDiaSeleccionado.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
+            this.pnlTareaFueraDelMes.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
+            this.pnlLayoutLista.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
+            this.pnlEditor.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right;
+            this.btnAgregarTarea.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
+            this.pnlTextoGrande.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
+            this.pnlTextoPequeño.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
             this.BackColor = System.Drawing.Color.Lavender;
             this.ClientSize = new System.Drawing.Size(996, 677);
             this.Controls.Add(this.pnlTextoPequeño);

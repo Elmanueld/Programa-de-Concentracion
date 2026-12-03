@@ -951,6 +951,9 @@ namespace CapaPresentacion
             using (var cancelar = new Button())
             using (var etiqueta = new Label())
             {
+                selector.AutoScaleDimensions = new SizeF(96F, 96F);
+                selector.AutoScaleMode = AutoScaleMode.Dpi;
+                selector.Font = SystemFonts.MessageBoxFont;
                 selector.Text = "Elegir fuente";
                 selector.FormBorderStyle = FormBorderStyle.FixedDialog;
                 selector.StartPosition = FormStartPosition.CenterParent;
@@ -979,7 +982,6 @@ namespace CapaPresentacion
                 selector.Controls.AddRange(new Control[] { etiqueta, fuentes, aceptar, cancelar });
                 selector.AcceptButton = aceptar;
                 selector.CancelButton = cancelar;
-                AjustePantalla.Preparar(selector);
                 if (selector.ShowDialog(this) != DialogResult.OK || fuentes.SelectedItem == null) return;
                 preferencias.FuenteActual = fuentes.SelectedItem.ToString();
                 AplicarVistaPrevia();
@@ -990,6 +992,9 @@ namespace CapaPresentacion
         {
             using (var selector = new Form())
             {
+                selector.AutoScaleDimensions = new SizeF(96F, 96F);
+                selector.AutoScaleMode = AutoScaleMode.Dpi;
+                selector.Font = SystemFonts.MessageBoxFont;
                 selector.Text = "Tamaño de fuente";
                 selector.FormBorderStyle = FormBorderStyle.FixedDialog;
                 selector.StartPosition = FormStartPosition.CenterParent;
@@ -1024,7 +1029,6 @@ namespace CapaPresentacion
                 selector.Controls.Add(cancelar);
                 selector.AcceptButton = aceptar;
                 selector.CancelButton = cancelar;
-                AjustePantalla.Preparar(selector);
                 if (selector.ShowDialog(this) != DialogResult.OK) return;
                 RadioButton seleccion = selector.Controls.OfType<RadioButton>().FirstOrDefault(r => r.Checked);
                 if (seleccion == null || seleccion.Text == preferencias.TamanoFuente) return;

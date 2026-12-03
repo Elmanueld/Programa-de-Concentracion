@@ -19,6 +19,8 @@ namespace CapaPresentacion
 
         public frmRecuperarContrasena(string correoInicial)
         {
+            AutoScaleDimensions = new SizeF(96F, 96F);
+            AutoScaleMode = AutoScaleMode.Dpi;
             Text = "Recuperar contraseña";
             StartPosition = FormStartPosition.CenterParent;
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -82,7 +84,6 @@ namespace CapaPresentacion
 
             AcceptButton = restablecer;
             CancelButton = cancelar;
-            AjustePantalla.Preparar(this);
             FormClosed += (sender, args) =>
             {
                 nuevaContrasena.Clear();

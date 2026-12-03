@@ -122,6 +122,8 @@ namespace CapaPresentacion
         {
             using (var dialogo = new Form())
             {
+                dialogo.AutoScaleDimensions = new SizeF(96F, 96F);
+                dialogo.AutoScaleMode = AutoScaleMode.Dpi;
                 dialogo.Text = "Actualización disponible";
                 dialogo.FormBorderStyle = FormBorderStyle.FixedDialog;
                 dialogo.StartPosition = FormStartPosition.CenterScreen;

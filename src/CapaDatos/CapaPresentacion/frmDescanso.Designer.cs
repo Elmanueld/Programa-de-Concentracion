@@ -106,7 +106,10 @@
             // 
             // frmDescanso
             // 
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
+            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
+            this.pnlTop.Dock = System.Windows.Forms.DockStyle.Top;
+            this.panel1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.ClientSize = new System.Drawing.Size(800, 450);
             this.Controls.Add(this.pnlTop);
             this.Controls.Add(this.panel1);

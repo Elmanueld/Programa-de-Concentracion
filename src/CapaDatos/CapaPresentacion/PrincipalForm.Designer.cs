@@ -5,6 +5,7 @@ namespace CapaPresentacion
     public sealed partial class PrincipalForm
     {
         private TableLayoutPanel tlpCalendario;
+        private TableLayoutPanel tlpEncabezadosDias;
         private Label lblPequenaLunes;
         private Label lblPequenaMartes;
         private Label lblPequenaMiercoles;
@@ -19,6 +20,7 @@ namespace CapaPresentacion
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(PrincipalForm));
             this.tlpCalendario = new System.Windows.Forms.TableLayoutPanel();
+            this.tlpEncabezadosDias = new System.Windows.Forms.TableLayoutPanel();
             this.lblPequenaLunes = new System.Windows.Forms.Label();
             this.lblPequenaMartes = new System.Windows.Forms.Label();
             this.lblPequenaMiercoles = new System.Windows.Forms.Label();
@@ -64,6 +66,7 @@ namespace CapaPresentacion
             this.pnlPequenoDiaSeleccionado.SuspendLayout();
             this.pnlLayoutTareas.SuspendLayout();
             this.pnlLayoutCalendario.SuspendLayout();
+            this.tlpEncabezadosDias.SuspendLayout();
             this.SuspendLayout();
             // 
             // tlpCalendario
@@ -90,6 +93,8 @@ namespace CapaPresentacion
             this.tlpCalendario.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 16.66667F));
             this.tlpCalendario.Size = new System.Drawing.Size(1560, 828);
             this.tlpCalendario.TabIndex = 2;
+            this.tlpCalendario.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tlpCalendario.Margin = System.Windows.Forms.Padding.Empty;
             // 
             // lblPequenaLunes
             // 
@@ -194,7 +199,7 @@ namespace CapaPresentacion
             // 
             // lblPequenaDiaSeleccionado
             // 
-            this.lblPequenaDiaSeleccionado.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblPequenaDiaSeleccionado.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblPequenaDiaSeleccionado.ForeColor = System.Drawing.Color.White;
             this.lblPequenaDiaSeleccionado.ImageAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.lblPequenaDiaSeleccionado.Location = new System.Drawing.Point(12, 0);
@@ -498,6 +503,7 @@ namespace CapaPresentacion
             this.pnlPequenoDiaSeleccionado.BorderWidth = 1F;
             this.pnlPequenoDiaSeleccionado.Controls.Add(this.lblPequenaDiaSeleccionado);
             this.pnlPequenoDiaSeleccionado.Location = new System.Drawing.Point(1608, 140);
+            this.pnlPequenoDiaSeleccionado.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
             this.pnlPequenoDiaSeleccionado.Name = "pnlPequenoDiaSeleccionado";
             this.pnlPequenoDiaSeleccionado.Radius = 15;
             this.pnlPequenoDiaSeleccionado.Size = new System.Drawing.Size(324, 36);
@@ -510,6 +516,8 @@ namespace CapaPresentacion
             this.pnlLayoutTareas.BackColor = System.Drawing.Color.Transparent;
             this.pnlLayoutTareas.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
             this.pnlLayoutTareas.BorderWidth = 1F;
+            this.pnlLayoutTareas.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right | System.Windows.Forms.AnchorStyles.Bottom;
+            this.pnlLayoutTareas.Padding = new System.Windows.Forms.Padding(12);
             this.pnlLayoutTareas.Controls.Add(this.flTareas);
             this.pnlLayoutTareas.Location = new System.Drawing.Point(1608, 180);
             this.pnlLayoutTareas.Name = "pnlLayoutTareas";
@@ -524,6 +532,8 @@ namespace CapaPresentacion
             this.pnlLayoutCalendario.BackColor = System.Drawing.Color.Transparent;
             this.pnlLayoutCalendario.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
             this.pnlLayoutCalendario.BorderWidth = 1F;
+            this.pnlLayoutCalendario.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+            this.pnlLayoutCalendario.Padding = new System.Windows.Forms.Padding(12);
             this.pnlLayoutCalendario.Controls.Add(this.tlpCalendario);
             this.pnlLayoutCalendario.Location = new System.Drawing.Point(12, 180);
             this.pnlLayoutCalendario.Name = "pnlLayoutCalendario";
@@ -531,9 +541,60 @@ namespace CapaPresentacion
             this.pnlLayoutCalendario.Size = new System.Drawing.Size(1584, 852);
             this.pnlLayoutCalendario.TabIndex = 94;
             this.pnlLayoutCalendario.Text = "panel9";
+            this.flTareas.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.flTareas.AutoScroll = true;
+            this.pnlTop.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+            this.flTopText.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+            this.btnTopCerrar.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            this.btnTopMinimizar.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            this.btnTopConfiguracion.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            this.btnTopCerrarSesion.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            this.btnAgregarTarea.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right;
+            this.btnDetener.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            this.btnAnterior.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left;
+            this.btnSiguiente.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            this.lblMesAnio.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+            this.tlpEncabezadosDias.ColumnCount = 7;
+            this.tlpEncabezadosDias.RowCount = 1;
+            this.tlpEncabezadosDias.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 14.28571F));
+            this.tlpEncabezadosDias.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 14.28571F));
+            this.tlpEncabezadosDias.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 14.28571F));
+            this.tlpEncabezadosDias.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 14.28571F));
+            this.tlpEncabezadosDias.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 14.28571F));
+            this.tlpEncabezadosDias.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 14.28571F));
+            this.tlpEncabezadosDias.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 14.28571F));
+            this.tlpEncabezadosDias.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpEncabezadosDias.Location = new System.Drawing.Point(12, 132);
+            this.tlpEncabezadosDias.Size = new System.Drawing.Size(1584, 36);
+            this.tlpEncabezadosDias.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+            this.tlpEncabezadosDias.Name = "tlpEncabezadosDias";
+            this.tlpEncabezadosDias.TabIndex = 95;
+            this.tlpEncabezadosDias.Controls.Add(this.pnlPequenoLunes, 0, 0);
+            this.tlpEncabezadosDias.Controls.Add(this.pnlPequenoMartes, 1, 0);
+            this.tlpEncabezadosDias.Controls.Add(this.pnlPequenoMiercoles, 2, 0);
+            this.tlpEncabezadosDias.Controls.Add(this.pnlPequenoJueves, 3, 0);
+            this.tlpEncabezadosDias.Controls.Add(this.pnlPequenoViernes, 4, 0);
+            this.tlpEncabezadosDias.Controls.Add(this.pnlPequenoSabado, 5, 0);
+            this.tlpEncabezadosDias.Controls.Add(this.pnlPequenoDomingo, 6, 0);
+            this.pnlPequenoLunes.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlPequenoMartes.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlPequenoMiercoles.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlPequenoJueves.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlPequenoViernes.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlPequenoSabado.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlPequenoDomingo.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblPequenaLunes.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblPequenaMartes.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblPequenaMiercoles.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblPequenaJueves.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblPequenaViernes.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblPequenaSabado.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblPequenaDomingo.Dock = System.Windows.Forms.DockStyle.Fill;
             // 
             // PrincipalForm
             // 
+            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.BackColor = System.Drawing.Color.Lavender;
             this.ClientSize = new System.Drawing.Size(1946, 1050);
             this.Controls.Add(this.pnlPequenoDiaSeleccionado);
@@ -542,19 +603,14 @@ namespace CapaPresentacion
             this.Controls.Add(this.btnDetener);
             this.Controls.Add(this.btnAnterior);
             this.Controls.Add(this.btnSiguiente);
-            this.Controls.Add(this.pnlPequenoDomingo);
-            this.Controls.Add(this.pnlPequenoSabado);
-            this.Controls.Add(this.pnlPequenoViernes);
-            this.Controls.Add(this.pnlPequenoJueves);
-            this.Controls.Add(this.pnlPequenoLunes);
-            this.Controls.Add(this.pnlPequenoMiercoles);
-            this.Controls.Add(this.pnlPequenoMartes);
+            this.Controls.Add(this.tlpEncabezadosDias);
             this.Controls.Add(this.lblMesAnio);
             this.Controls.Add(this.pnlLayoutTareas);
             this.Controls.Add(this.pnlLayoutCalendario);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
             this.Name = "PrincipalForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
+            this.WindowState = System.Windows.Forms.FormWindowState.Maximized;
             this.Text = "Calendario de Tareas";
             this.pnlPequenoMartes.ResumeLayout(false);
             this.pnlPequenoMiercoles.ResumeLayout(false);
@@ -569,6 +625,7 @@ namespace CapaPresentacion
             this.pnlPequenoDiaSeleccionado.ResumeLayout(false);
             this.pnlLayoutTareas.ResumeLayout(false);
             this.pnlLayoutCalendario.ResumeLayout(false);
+            this.tlpEncabezadosDias.ResumeLayout(false);
             this.ResumeLayout(false);
 
         }

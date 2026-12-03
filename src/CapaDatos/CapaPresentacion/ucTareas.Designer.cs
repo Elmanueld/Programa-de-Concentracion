@@ -71,7 +71,7 @@ namespace CapaPresentacion
             //
             // lblTarea
             //
-            this.lblTarea.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblTarea.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblTarea.Location = new System.Drawing.Point(12, 12);
             this.lblTarea.Name = "lblTarea";
             this.lblTarea.Size = new System.Drawing.Size(276, 24);
@@ -81,7 +81,7 @@ namespace CapaPresentacion
             //
             // lblHoraFin
             //
-            this.lblHoraFin.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblHoraFin.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblHoraFin.Location = new System.Drawing.Point(21, 72);
             this.lblHoraFin.Name = "lblHoraFin";
             this.lblHoraFin.Size = new System.Drawing.Size(228, 24);
@@ -90,7 +90,7 @@ namespace CapaPresentacion
             //
             // lblHoraInicio
             //
-            this.lblHoraInicio.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblHoraInicio.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblHoraInicio.Location = new System.Drawing.Point(21, 48);
             this.lblHoraInicio.Name = "lblHoraInicio";
             this.lblHoraInicio.Size = new System.Drawing.Size(228, 24);
@@ -111,8 +111,8 @@ namespace CapaPresentacion
             //
             // ucTareas
             //
-            this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
+            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.Controls.Add(this.pnlTargetaTarea);
             this.Name = "ucTareas";
             this.Size = new System.Drawing.Size(292, 129);

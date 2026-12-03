@@ -69,8 +69,12 @@ public static class PruebasInterfaz
 
     public static void EjecutarPaginador(Action<bool, string> comprobar)
     {
+        using (var fuenteDiseno = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point))
         using (var ventana = new FormularioSuave())
         {
+            // A fixed font keeps this layout test independent of the persisted
+            // font size selected by earlier appearance tests.
+            ventana.Font = fuenteDiseno;
             ventana.FormBorderStyle = FormBorderStyle.None;
             ventana.ClientSize = new Size(300, 230);
             var contenedor = new Panel
@@ -103,7 +107,9 @@ public static class PruebasInterfaz
                 tarjeta.Controls.Add(new Label
                 {
                     Text = "Aplicación " + i,
-                    AutoSize = true,
+                    AutoSize = false,
+                    AutoEllipsis = true,
+                    Size = new Size(93, 24),
                     Location = new Point(4, 4)
                 });
                 lista.Controls.Add(tarjeta);
@@ -132,7 +138,9 @@ public static class PruebasInterfaz
 
             Label pagina = barra.Controls.OfType<Label>().FirstOrDefault(label => label.Text.Contains("/"));
             comprobar(pagina != null && pagina.Text == "1 / 2",
-                "El tamaño de página usa las dimensiones de las tarjetas, no las del encabezado (" + (pagina == null ? "sin contador" : pagina.Text) + ")");
+                "El tamaño de página usa las dimensiones de las tarjetas, no las del encabezado (" +
+                (pagina == null ? "sin contador" : pagina.Text) + "; lista " + lista.ClientSize +
+                "; contenedor " + contenedor.ClientSize + "; DPI " + lista.DeviceDpi + ")");
             comprobar(barra.Controls.OfType<Label>().Any(label =>
                 label.Text == "Mostrando aplicaciones") && lista.Controls.Count == 2,
                 "El encabezado queda en la barra y las tarjetas no pierden espacio de contenido");

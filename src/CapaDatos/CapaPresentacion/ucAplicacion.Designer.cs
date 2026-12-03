@@ -49,7 +49,7 @@ namespace CapaPresentacion
             // lblNombreApp
             //
             this.lblNombreApp.BackColor = System.Drawing.Color.Transparent;
-            this.lblNombreApp.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblNombreApp.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblNombreApp.Location = new System.Drawing.Point(0, 132);
             this.lblNombreApp.Name = "lblNombreApp";
             this.lblNombreApp.Size = new System.Drawing.Size(168, 36);
@@ -81,8 +81,8 @@ namespace CapaPresentacion
             //
             // ucAplicacion
             //
-            this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
+            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.BackColor = System.Drawing.Color.Transparent;
             this.Controls.Add(this.panel1);
             this.Name = "ucAplicacion";

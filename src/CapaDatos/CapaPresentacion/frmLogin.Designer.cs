@@ -692,13 +692,13 @@ namespace CapaPresentacion
             // frmLogin
             // 
             this.AcceptButton = this.btnEntrar;
-            this.AutoScaleDimensions = new System.Drawing.SizeF(11F, 26F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
+            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.BackColor = System.Drawing.Color.Lavender;
             this.ClientSize = new System.Drawing.Size(1060, 700);
             this.Controls.Add(this.pnlTarjeta);
             this.Controls.Add(this.pnlMarca);
-            this.Font = new System.Drawing.Font("Inter", 9F);
+            this.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
             this.MinimumSize = new System.Drawing.Size(980, 680);
             this.Name = "frmLogin";

@@ -513,6 +513,7 @@ namespace CapaPresentacion
                     AltoAplicado = recurso.Height
                 };
                 Estados.Add(control, estado);
+                control.DpiChangedAfterParent += Control_DpiChangedAfterParent;
                 control.Disposed += (s, e) =>
                 {
                     EstadoIcono eliminado;
@@ -608,31 +609,19 @@ namespace CapaPresentacion
             foreach (Control hijo in raiz.Controls) AplicarPaleta(hijo);
         }
 
-        internal static void AplicarEscala(Control control, float escala)
+        private static void Control_DpiChangedAfterParent(object sender, EventArgs e)
         {
+            Control control = sender as Control;
             EstadoIcono estado;
-            if (control == null || !Estados.TryGetValue(control, out estado) ||
-                estado.ImagenPersonalizada) return;
-            Size tamano = new Size(Math.Max(1, (int)Math.Round(estado.Ancho * escala)),
-                Math.Max(1, (int)Math.Round(estado.Alto * escala)));
-            if (tamano.Width == estado.AnchoAplicado && tamano.Height == estado.AltoAplicado) return;
-            Image nuevo;
-            try { nuevo = Renderizar(estado.Nombre, tamano.Width, tamano.Height, estado.ColorActual); }
-            catch { return; }
-            if (nuevo == null) return;
-            Image anterior = estado.Generado;
-            AsignarImagen(control, nuevo);
-            estado.Generado = nuevo;
-            estado.AnchoAplicado = tamano.Width;
-            estado.AltoAplicado = tamano.Height;
-            if (anterior != null && !ReferenceEquals(anterior, nuevo)) anterior.Dispose();
+            if (control == null || !Estados.TryGetValue(control, out estado) || estado.ImagenPersonalizada)
+                return;
+            Aplicar(control, estado.Nombre);
         }
 
         private static Size TamanoRenderizado(Control control, EstadoIcono estado)
         {
-            float escala = AjustePantalla.EscalaActual(control);
-            return new Size(Math.Max(1, (int)Math.Round(estado.Ancho * escala)),
-                Math.Max(1, (int)Math.Round(estado.Alto * escala)));
+            return new Size(Math.Max(1, control.LogicalToDeviceUnits(estado.Ancho)),
+                Math.Max(1, control.LogicalToDeviceUnits(estado.Alto)));
         }
 
         public static void EstablecerImagenPersonalizada(Control control, Image imagen)

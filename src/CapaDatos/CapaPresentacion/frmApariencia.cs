@@ -9,8 +9,12 @@ using CapaEntidades;
 
 namespace CapaPresentacion
 {
-    public partial class frmApariencia : FormularioSuave
+    public partial class frmApariencia : FormularioSuave, IMessageFilter
     {
+        private const int MensajeBotonIzquierdoAbajo = 0x0201;
+        private const int MensajeDobleClicIzquierdo = 0x0203;
+        private const int MensajeBotonIzquierdoArriba = 0x0202;
+
         [DllImport("user32.dll")]
         private static extern bool GetCursorPos(out Point point);
 
@@ -49,6 +53,7 @@ namespace CapaPresentacion
         private bool cierreAutorizado;
         private readonly System.Windows.Forms.Timer temporizadorVistaColor = new System.Windows.Forms.Timer { Interval = 65 };
         private Cursor cursorCuentagotas;
+        private Control controlPresionadoParaColor;
         private Panel muestraColorTextoOscuro;
         private Panel muestraColorTextoClaro;
         private static bool selectorColorAbierto;
@@ -106,6 +111,8 @@ namespace CapaPresentacion
             FormClosing += FrmApariencia_FormClosing;
             FormClosed += (s, e) =>
             {
+                Application.RemoveMessageFilter(this);
+                controlPresionadoParaColor = null;
                 temporizadorVistaColor.Dispose();
                 if (cursorCuentagotas != null) cursorCuentagotas.Dispose();
             };
@@ -174,6 +181,7 @@ namespace CapaPresentacion
         private void ConfigurarCuentagotas()
         {
             cursorCuentagotas = CrearCursorCuentagotas();
+            Application.AddMessageFilter(this);
             RegistrarCursorYSeleccionColor(this);
             pnlEditor.Cursor = Cursors.Default;
             EstablecerCursorEditor(pnlEditor);
@@ -182,32 +190,67 @@ namespace CapaPresentacion
         private void RegistrarCursorYSeleccionColor(Control control)
         {
             if (control == pnlEditor) return;
-            if (EsControlInteractuable(control))
-            {
-                control.Cursor = Cursors.Default;
-                return;
-            }
-            if (String.Equals(control.Name, "btnTopMinimizar", StringComparison.Ordinal))
-            {
-                control.Cursor = Cursors.Default;
-                control.MouseDown += (s, e) =>
-                {
-                    if (e.Button == MouseButtons.Right)
-                        ControlVistaPrevia_Click(s, EventArgs.Empty);
-                };
-                return;
-            }
-            if (control == lblFuenteActual || control == lblTamanoFuente ||
-                control == lblFondoOscuro || control == lblFondoClaro)
-            {
-                control.Cursor = Cursors.Default;
-                return;
-            }
-            control.Cursor = cursorCuentagotas ?? Cursors.Cross;
-            control.Click += ControlVistaPrevia_Click;
+            control.Cursor = EsControlInteractuable(control)
+                ? Cursors.Default
+                : cursorCuentagotas ?? Cursors.Cross;
             control.ControlAdded += (s, e) => RegistrarCursorYSeleccionColor(e.Control);
             foreach (Control hijo in control.Controls)
                 RegistrarCursorYSeleccionColor(hijo);
+        }
+
+        public bool PreFilterMessage(ref Message m)
+        {
+            bool botonAbajo = m.Msg == MensajeBotonIzquierdoAbajo ||
+                m.Msg == MensajeDobleClicIzquierdo;
+            if (!botonAbajo && m.Msg != MensajeBotonIzquierdoArriba)
+                return false;
+
+            Control destino = Control.FromChildHandle(m.HWnd);
+            if (m.Msg == MensajeBotonIzquierdoArriba)
+            {
+                Control presionado = controlPresionadoParaColor;
+                if (presionado == null) return false;
+
+                controlPresionadoParaColor = null;
+                if (EsMismoControlDeSeleccion(destino, presionado) && PuedeSeleccionarColor(destino))
+                    ControlVistaPrevia_Click(destino, EventArgs.Empty);
+
+                // Se consumen ambos mensajes para que el control de vista previa
+                // no ejecute también su acción normal (cerrar, incrementar, etc.).
+                return true;
+            }
+
+            controlPresionadoParaColor = null;
+            if (!PuedeSeleccionarColor(destino))
+                return false;
+
+            controlPresionadoParaColor = destino;
+            return true;
+        }
+
+        private bool PuedeSeleccionarColor(Control control)
+        {
+            return control != null && !control.IsDisposed &&
+                ReferenceEquals(control.FindForm(), this) &&
+                control != nudNotiPrevia && !EstaDentroDelEditor(control) &&
+                ObtenerRol(control).HasValue;
+        }
+
+        private bool EstaDentroDelEditor(Control control)
+        {
+            for (Control actual = control; actual != null && actual != this; actual = actual.Parent)
+                if (actual == pnlEditor) return true;
+            return false;
+        }
+
+        private static bool EsMismoControlDeSeleccion(Control actual, Control presionado)
+        {
+            if (actual == null || presionado == null) return false;
+            for (Control elemento = actual; elemento != null; elemento = elemento.Parent)
+                if (elemento == presionado) return true;
+            for (Control elemento = presionado; elemento != null; elemento = elemento.Parent)
+                if (elemento == actual) return true;
+            return false;
         }
 
         private static bool EsControlInteractuable(Control control)

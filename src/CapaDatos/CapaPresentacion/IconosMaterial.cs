@@ -79,6 +79,7 @@ namespace CapaPresentacion
         private sealed class EstadoContrasteTexto
         {
             public Color Color;
+            public Color Fondo;
             public int Revision;
         }
         private static readonly ConditionalWeakTable<Control, EstadoContrasteTexto> ContrastesTexto =
@@ -127,7 +128,8 @@ namespace CapaPresentacion
             BotonRestar = Color.FromArgb(apariencia.BotonRestar);
             Color nuevoTextoOscuro = apariencia.ColorTextoOscuro;
             Color nuevoTextoClaro = apariencia.ColorTextoClaro;
-            if (TextoSobreOscuro != nuevoTextoOscuro || TextoSobreClaro != nuevoTextoClaro)
+            if (TextoSobreOscuro.ToArgb() != nuevoTextoOscuro.ToArgb() ||
+                TextoSobreClaro.ToArgb() != nuevoTextoClaro.ToArgb())
                 revisionColoresTexto++;
             TextoSobreOscuro = nuevoTextoOscuro;
             TextoSobreClaro = nuevoTextoClaro;
@@ -283,7 +285,7 @@ namespace CapaPresentacion
 
         public static Color ColorTextoContraste(Color fondo, Color colorActual)
         {
-            return ColorTextoContraste(fondo, colorActual, 3.5);
+            return ColorTextoContraste(fondo, colorActual, 3.0);
         }
 
         public static Color ColorTextoContraste(Control control)
@@ -298,18 +300,21 @@ namespace CapaPresentacion
             if (control == null) return ColorTextoContraste(fondo);
 
             EstadoContrasteTexto estado;
-            double umbral = control.Font != null &&
-                (control.Font.SizeInPoints >= 18 ||
-                 (control.Font.SizeInPoints >= 14 && control.Font.Bold)) ? 3.0 : 3.5;
+            const double umbralLegible = 3.0;
             if (conservarSiLegible && ContrastesTexto.TryGetValue(control, out estado) &&
                 estado.Revision == revisionColoresTexto &&
-                control.ForeColor == estado.Color && estado.Color.A > 0 &&
-                Contraste(estado.Color, fondo) >= umbral)
+                control.ForeColor.ToArgb() == estado.Color.ToArgb() && estado.Color.A > 0 &&
+                (estado.Fondo.ToArgb() == fondo.ToArgb() ||
+                 Contraste(estado.Color, fondo) >= umbralLegible))
+            {
+                estado.Fondo = fondo;
                 return estado.Color;
+            }
 
             Color resultado = ColorTextoContraste(fondo);
             estado = ContrastesTexto.GetValue(control, _ => new EstadoContrasteTexto());
             estado.Color = resultado;
+            estado.Fondo = fondo;
             estado.Revision = revisionColoresTexto;
             return resultado;
         }

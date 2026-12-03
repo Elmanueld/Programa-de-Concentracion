@@ -520,7 +520,8 @@ namespace CapaPresentacion
                         ? PaletaAplicacion.IconosPrincipal
                         : PaletaAplicacion.IconosTarjeta)
                     : estado.Color;
-                color = PaletaAplicacion.ColorIconoContraste(raiz, color);
+                if (!iconoBarraSuperior)
+                    color = PaletaAplicacion.ColorIconoContraste(raiz, color);
                 Image actual = ObtenerImagen(raiz);
                 if (color == estado.ColorActual || actual == null)
                 {

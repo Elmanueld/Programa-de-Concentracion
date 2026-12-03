@@ -309,7 +309,8 @@ namespace CapaPresentacion
         /// <summary>
         /// Calcula el color que realmente queda detrás de un control. Recorre
         /// la jerarquía desde el Form hasta el control y compone fondos con
-        /// transparencia, incluyendo la propiedad Back nullable de AntdUI.
+        /// transparencia. Solo considera propiedades que dibujan el fondo
+        /// completo; Fill puede ser únicamente un indicador de AntdUI.
         /// </summary>
         public static Color ObtenerFondoVisible(Control control)
         {
@@ -343,10 +344,8 @@ namespace CapaPresentacion
             color = control.BackColor;
             if (color.A > 0 && !color.IsEmpty) return true;
 
-            string[] propiedades = { "Back", "Fill", "Surface" };
-            foreach (string nombre in propiedades)
-                if (TryLeerColor(control, nombre, out color) && color.A > 0 && !color.IsEmpty)
-                    return true;
+            if (TryLeerColor(control, "Back", out color) && color.A > 0 && !color.IsEmpty)
+                return true;
 
             color = Color.Empty;
             return false;

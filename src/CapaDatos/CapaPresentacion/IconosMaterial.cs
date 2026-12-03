@@ -272,7 +272,26 @@ namespace CapaPresentacion
 
         public static Color ColorTextoContraste(Control control)
         {
-            return ColorTextoContraste(ObtenerFondoVisible(control));
+            return ColorTextoContraste(ObtenerFondoTextoVisible(control));
+        }
+
+        private static Color ObtenerFondoTextoVisible(Control control)
+        {
+            if (control == null) return FondoClaro;
+
+            // Las etiquetas normalmente pintan el texto con fondo transparente:
+            // su superficie es el contenedor inmediatamente detrás, no un color
+            // asignado a la propia etiqueta por un tema o por el diseñador.
+            if ((control is Label || control is AntdUI.Label) && control.Parent != null)
+            {
+                Color fondoPropio;
+                if (!TryObtenerFondoPropio(control, out fondoPropio))
+                    return ObtenerFondoVisible(control.Parent);
+            }
+
+            // Botones, entradas y etiquetas con fondo opaco usan su propia
+            // superficie, que es la que queda directamente detrás del texto.
+            return ObtenerFondoVisible(control);
         }
 
         /// <summary>
